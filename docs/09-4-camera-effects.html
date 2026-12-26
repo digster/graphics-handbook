@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>9.4 Camera effects · Graphics Handbook</title>
   <meta name="description" content="Bloom, lens flare, depth of field, bokeh, motion blur, film grain, vignette, chromatic aberration and lens distortion: how each is computed, where it runs in the frame, what it costs, how it breaks, the settings players need, and how to brief the work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/09-4-camera-effects.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="9.4 Camera effects">
+  <meta property="og:description" content="Bloom, lens flare, depth of field, bokeh, motion blur, film grain, vignette, chromatic aberration and lens distortion: how each is computed, where it runs in the frame, what it costs, how it breaks, the settings players need, and how to brief the work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/09-4-camera-effects.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">9.4</span> Camera effects</h1>
             <p class="lead">A game camera is perfect: no glass, an instant shutter, a flawless sensor. Players read that as artificial, so renderers add back the flaws of real cameras on purpose. This chapter covers bloom, lens flare, depth of field, motion blur and the smaller lens effects: how each is computed from the finished image, in what order, at what cost, and which of them players need to be able to turn off.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="9.1">9.1 HDR, exposure and tone mapping</a>, <a class="xref" data-ch="9.2">9.2 Anti-aliasing</a>, <a class="xref" data-ch="9.3">9.3 Upscaling and frame generation</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.5">9.5 Atmosphere</a>, <a class="xref" data-ch="10.1">10.1 A deferred frame, pass by pass</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="9.1" href="09-1-tone-mapping.html">9.1 HDR, exposure and tone mapping</a>, <a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a>, <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.5" href="09-5-atmosphere.html">9.5 Atmosphere</a>, <a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Lantern Courtyard effect stack</dd></div>
             </dl>
           </header>
@@ -721,7 +735,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Most camera-effect bugs are an effect reading the wrong input, at the wrong point in the chain, or with too few samples.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-milky-washed-out-picture">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A whole scene washed with a milky glow, every surface bleeding light, not just the lamp.">
                     <defs><filter id="sy94-haze" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>
@@ -732,13 +746,13 @@
                     <g filter="url(#sy94-haze)"><rect class="f-buf-hi" fill-opacity="0.45" x="20" y="30" width="200" height="100"/><circle class="f-paint-tungsten" cx="120" cy="30" r="24"/></g>
                   </svg>
                 </div>
-                <h4>A milky, washed-out picture</h4>
+                <h3>A milky, washed-out picture</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Bloom threshold too low or intensity too high, so ordinary surfaces bloom; or bloom applied after the tone curve, where everything bright looks equal.</dd></div>
                   <div><dt>Ask for</dt><dd>Bloom on HDR values before the tone curve, a threshold or energy-conserving setup chosen deliberately, and a test scene with a dark room and one bright light.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-flickering-bloom-on-small-highlights">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Water with small bright glints, each surrounded by a halo that appears in one frame and is gone in the next.">
                     <defs><filter id="sy94-fl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="6"/></filter></defs>
@@ -749,13 +763,13 @@
                     <text class="t-small t-on-buf-dark" x="8" y="122">halos blink on and off</text>
                   </svg>
                 </div>
-                <h4>Flickering bloom on small highlights</h4>
+                <h3>Flickering bloom on small highlights</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>One-pixel highlights (fireflies, glints on water or metal) fall on different downsampled texels each frame, so their bloom appears and disappears.</dd></div>
                   <div><dt>Ask for</dt><dd>A wider downsample filter and reduced weight for the brightest pixels in the first downsample (HDRP: High Quality Prefiltering), and stable input from TAA.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-halos-around-in-focus-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A sharp character in front of a blurred background, with a thin sharp outline of background detail around the character instead of a soft blend.">
                     <defs><filter id="sy94-dof" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter></defs>
@@ -765,13 +779,13 @@
                     <path class="s-pix w2" d="M120,16 C143,16 146,38 142,48 C157,55 161,76 157,130 M83,130 C79,76 83,55 98,48 C94,38 97,16 120,16"/>
                   </svg>
                 </div>
-                <h4>Halos around in-focus objects</h4>
+                <h3>Halos around in-focus objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The gather mixes sharp foreground pixels into the blurred background, or the reverse, because near and far fields are not separated or depth is ignored at edges.</dd></div>
                   <div><dt>Ask for</dt><dd>Separate near and far layers, depth-aware sample weighting, and a test shot with a sharp character against a distant blurred background and against a blurred foreground.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-motion-blur-on-the-weapon-or-the-interface">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A first-person view where the held weapon and the ammunition counter are smeared sideways along with the background.">
                     <defs><linearGradient id="sy94-smear" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="stop-ink" stop-opacity="0"/><stop offset="1" class="stop-ink" stop-opacity="0.7"/></linearGradient></defs>
@@ -782,13 +796,13 @@
                     <text class="t-head" x="170" y="27">30 / 90</text>
                   </svg>
                 </div>
-                <h4>Motion blur on the weapon or the interface</h4>
+                <h3>Motion blur on the weapon or the interface</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>First-person arms and weapons move with the camera but get camera-rotation vectors, or world-space interface is drawn before motion blur.</dd></div>
                   <div><dt>Ask for</dt><dd>Correct vectors (or a mask) for first-person geometry, camera motion clamped separately, and all interface drawn after post-processing.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-lens-flares-through-walls">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wall hides the sun, yet a row of lens flare ghosts still crosses the screen.">
                     <rect class="f-buf-lo" x="0" y="0" width="240" height="130"/>
@@ -799,7 +813,7 @@
                     <circle class="f-paint-tungsten" fill-opacity="0.25" cx="200" cy="108" r="20"/>
                   </svg>
                 </div>
-                <h4>Lens flares through walls</h4>
+                <h3>Lens flares through walls</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A sprite flare attached to the sun or a lamp with no occlusion test, or one that tests only the light's centre pixel.</dd></div>
                   <div><dt>Ask for</dt><dd>Occlusion testing over an area around the light, a fade instead of a pop, and a check at the screen edges, where Unity notes occlusion might not always work.</dd></div>
@@ -814,7 +828,7 @@
             <p>Unreal and Unity have every effect in this chapter as built-in, volume-driven settings. Godot has glow and depth of field built in; the rest needs a custom shader.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Where</th>
@@ -869,7 +883,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Camera-effect briefs need the engine, where the effect is set (which volume, which camera), the upscaler in use, the target frame time, and reference images for the look. Ask for the order of the chain and for player-facing settings as well as values.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when setting up the camera-effect stack</span></div>
               <pre class="prompt-body">Unity 6.6, URP, STP upscaling at 67% render scale. Third-person action game, PC and console, 60 fps target with 2 ms budgeted for post-processing at 4K output.
 Look: grounded, filmic, night city with neon. References attached.
@@ -884,7 +898,7 @@ Look: grounded, filmic, night city with neon. References attached.
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when an effect looks wrong in one situation</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, TSR, Cinematic depth of field in cutscenes, motion blur Amount 0.5.
 1. In close-ups, the character's hair has a thin sharp halo of the background around it.
@@ -943,7 +957,7 @@ For each, explain the likely cause in terms of the effect's inputs (depth, CoC l
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="9.5"></a> turns from the camera to the air in front of it: height fog, volumetric light and the sky.</p>
+              <p><a class="xref" data-ch="9.5" href="09-5-atmosphere.html">9.5 Atmosphere</a> turns from the camera to the air in front of it: height fog, volumetric light and the sky.</p>
             </div>
           </section>
 
@@ -963,7 +977,7 @@ For each, explain the likely cause in terms of the effect's inputs (depth, CoC l
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="09-3-upscaling.html" rel="prev"><span class="dir">Previous</span><span class="title">9.3 Upscaling and frame generation</span></a><a href="09-5-atmosphere.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">9.5 Atmosphere</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -973,7 +987,6 @@ For each, explain the likely cause in terms of the effect's inputs (depth, CoC l
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/courtyard-gl.js"></script>

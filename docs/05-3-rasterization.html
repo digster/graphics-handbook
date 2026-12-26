@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>5.3 Rasterization · Graphics Handbook</title>
   <meta name="description" content="How the GPU turns each triangle into pixels: coverage at pixel centres, barycentric blending, perspective-correct interpolation, the top-left fill rule, edge aliasing and the cost of small triangles.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/05-3-rasterization.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="5.3 Rasterization">
+  <meta property="og:description" content="How the GPU turns each triangle into pixels: coverage at pixel centres, barycentric blending, perspective-correct interpolation, the top-left fill rule, edge aliasing and the cost of small triangles.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/05-3-rasterization.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">5.3</span> Rasterization</h1>
             <p class="lead">Rasterization turns each triangle into the list of pixels it covers and gives every one of them a blend of the values at the triangle's three corners. It is fixed, fast hardware, and it decides how much pixel work each triangle creates.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.2">5.2 Vertex shaders</a>, <a class="xref" data-ch="3.1">3.1 Pixels and displays</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="9.2">9.2 Anti-aliasing</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.2" href="05-2-vertex-shaders.html">5.2 Vertex shaders</a>, <a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Triangle rasterizer</dd></div>
             </dl>
@@ -81,7 +95,7 @@
 
             <div class="step">
               <h3 class="step-title" id="pixel-coordinates"><span class="step-num">1</span> Corners become pixel coordinates</h3>
-              <p>The vertex shader hands over each corner in <a class="term" data-term="clip-space" href="glossary.html#clip-space">clip space</a> (<a class="xref" data-ch="5.2">5.2 Vertex shaders</a>). The GPU divides by the fourth coordinate, w, to apply perspective, then scales the result to the <a class="term" data-term="render-target" data-forward href="glossary.html#render-target">render target</a>: x from 0 to its width in pixels, y from 0 to its height, with y running down the screen.</p>
+              <p>The vertex shader hands over each corner in <a class="term" data-term="clip-space" href="glossary.html#clip-space">clip space</a> (<a class="xref" data-ch="5.2" href="05-2-vertex-shaders.html">5.2 Vertex shaders</a>). The GPU divides by the fourth coordinate, w, to apply perspective, then scales the result to the <a class="term" data-term="render-target" data-forward href="glossary.html#render-target">render target</a>: x from 0 to its width in pixels, y from 0 to its height, with y running down the screen.</p>
               <p>In these coordinates pixel (2, 1) is the square from x 2 to 3 and y 1 to 2. Its <dfn class="term" data-term="sample-point">sample point</dfn> is the centre, (2.5, 1.5). Direct3D 10 and later put pixel centres at these half-way positions; Direct3D 9 put them on whole numbers, which is why old code is full of half-pixel offsets.</p>
               <p>Finally the corners are snapped to a fixed grid inside each pixel, so all later maths is exact integer arithmetic. Vulkan requires at least 4 bits of this sub-pixel precision, 16 steps per pixel, and its 2026 roadmap profile asks for 8 bits, 256 steps.</p>
               <figure>
@@ -196,7 +210,7 @@
 
             <div class="step">
               <h3 class="step-title" id="edges-and-small-triangles"><span class="step-num">8</span> Stair-step edges and small triangles</h3>
-              <p>One test point per pixel has two side effects. The first is <dfn class="term" data-term="edge-aliasing">edge aliasing</dfn>: a pixel is either fully in or fully out, so a smooth edge becomes a staircase, a wire thinner than a pixel breaks into dashes, and slow movement makes pixels flip on and off along every edge. Fixing it means testing more points per pixel or blending over several frames, which is <a class="xref" data-ch="9.2">9.2 Anti-aliasing</a>.</p>
+              <p>One test point per pixel has two side effects. The first is <dfn class="term" data-term="edge-aliasing">edge aliasing</dfn>: a pixel is either fully in or fully out, so a smooth edge becomes a staircase, a wire thinner than a pixel breaks into dashes, and slow movement makes pixels flip on and off along every edge. Fixing it means testing more points per pixel or blending over several frames, which is <a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a>.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 246" role="img" aria-label="Three pixel grids. Left: a shallow edge covers whole pixels below it, so its border is a staircase. Middle: a wire thinner than a pixel crosses the grid but only 6 pixels have their centres inside it, so it breaks into dashes. Right: the same edge moved up by 0.3 pixels changes 4 pixels, outlined, which is why edges crawl when things move slowly.">
@@ -205,7 +219,7 @@
                 </div>
                 <figcaption><b>Coverage is all or nothing, so edges step and crawl.</b> The staircase is fixed in place for a still image, but any motion slides it, and thin objects lose and regain pixels every frame. That shimmer is the artefact anti-aliasing exists to remove.</figcaption>
               </figure>
-              <p>The second is the <dfn class="term" data-term="small-triangle-cost">small-triangle cost</dfn>. The rasterizer hands covered pixels to the pixel shader in 2 × 2 groups called <a class="term" data-term="pixel-quad" data-forward href="glossary.html#pixel-quad">quads</a>, because shaders need neighbouring pixels to work out how fast values change (<a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a> explains why). A quad with only one covered pixel still runs all four. A triangle that covers one pixel therefore costs four shader runs, and a long thin sliver touches a new quad at almost every pixel. On top of that, each triangle costs setup time however few pixels it has: Epic's Nanite team reported that GPUs set up at most four triangles per clock.</p>
+              <p>The second is the <dfn class="term" data-term="small-triangle-cost">small-triangle cost</dfn>. The rasterizer hands covered pixels to the pixel shader in 2 × 2 groups called <a class="term" data-term="pixel-quad" data-forward href="glossary.html#pixel-quad">quads</a>, because shaders need neighbouring pixels to work out how fast values change (<a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a> explains why). A quad with only one covered pixel still runs all four. A triangle that covers one pixel therefore costs four shader runs, and a long thin sliver touches a new quad at almost every pixel. On top of that, each triangle costs setup time however few pixels it has: Epic's Nanite team reported that GPUs set up at most four triangles per clock.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 304" role="img" aria-label="Three triangles over pixel grids divided into 2 by 2 quads. Large triangle: 31 pixels covered, 14 quads touched, 56 shader lanes, 55 percent kept. Thin sliver: 5 pixels covered, 4 quads touched, 16 shader lanes, 31 percent kept. Tiny triangle: 1 pixels covered, 1 quads touched, 4 shader lanes, 25 percent kept. Uncovered pixels inside touched quads are helper lanes.">
@@ -255,8 +269,8 @@
               <li><strong>Resolution</strong><span>Pixel work grows with width × height. An 83% screen percentage at 1080p renders about 1600 × 900, 69% of the pixels.</span></li>
               <li><strong>Triangles under a few pixels</strong><span>Dense meshes seen from far away shade two to four lanes per pixel and hit the triangle setup limit.</span></li>
               <li><strong>Long, thin triangles</strong><span>Slivers touch a new quad at almost every pixel along their length, whatever their area.</span></li>
-              <li><strong>Overlapping surfaces</strong><span>Every surface that covers a pixel is rasterized there, even if it ends up hidden. That is overdraw, the subject of <a class="xref" data-ch="5.4">5.4</a>.</span></li>
-              <li><strong>More <a class="term" data-term="samples-per-pixel" data-forward href="glossary.html#samples-per-pixel">samples per pixel</a></strong><span><a class="term" data-term="msaa" data-forward href="glossary.html#msaa">MSAA</a> tests coverage and depth at 2, 4 or 8 points per pixel, though the pixel shader still runs once per pixel (<a class="xref" data-ch="9.2">9.2</a>).</span></li>
+              <li><strong>Overlapping surfaces</strong><span>Every surface that covers a pixel is rasterized there, even if it ends up hidden. That is overdraw, the subject of <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4</a>.</span></li>
+              <li><strong>More <a class="term" data-term="samples-per-pixel" data-forward href="glossary.html#samples-per-pixel">samples per pixel</a></strong><span><a class="term" data-term="msaa" data-forward href="glossary.html#msaa">MSAA</a> tests coverage and depth at 2, 4 or 8 points per pixel, though the pixel shader still runs once per pixel (<a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2</a>).</span></li>
             </ul>
             <aside class="note" data-kind="lead">
               <p class="note-label">In proportion</p>
@@ -269,7 +283,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Rasterization problems show up as edge and texture artefacts, or as GPU time that does not match what is on screen. These five are the ones you will see.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-jagged-crawling-edges">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark slanted shape whose top edge is a staircase of pixel steps, with the smooth intended edge drawn as a dashed line.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -277,13 +291,13 @@
                     <line class="s-acc w15 dash" x1="16" y1="110" x2="224" y2="16"/>
                   </svg>
                 </div>
-                <h4>Jagged, crawling edges</h4>
+                <h3>Jagged, crawling edges</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>One coverage sample per pixel. Every edge is a staircase, and the steps slide along the edge as things move.</dd></div>
-                  <div><dt>Ask for</dt><dd>The anti-aliasing method and its settings on each platform, and a check that it is actually enabled in the build (<a class="xref" data-ch="9.2">9.2</a>).</dd></div>
+                  <div><dt>Ask for</dt><dd>The anti-aliasing method and its settings on each platform, and a check that it is actually enabled in the build (<a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2</a>).</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-textures-bend-along-a-diagonal">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A floor seen at an angle whose stripes bend sharply where they cross the diagonal between its two triangles.">
                     <polygon class="f-surface s-strong" points="24,120 216,120 168,24 72,24"/>
@@ -293,13 +307,13 @@
                     <polyline class="s-acc w2" points="60,50 146,40 182,50"/>
                   </svg>
                 </div>
-                <h4>Textures bend along a diagonal</h4>
+                <h3>Textures bend along a diagonal</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>UVs are blended in <a class="term" data-term="screen-space" href="glossary.html#screen-space">screen space</a> instead of with perspective correction: a <code>noperspective</code> output, or UVs computed after the divide by w.</dd></div>
                   <div><dt>Ask for</dt><dd>How UVs travel from the vertex shader to the pixel shader in that material, and a test scene with a large floor seen at a grazing angle.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-cables-fences-and-grass-break-into-dashes">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two poles with a cable between them that is drawn as a broken row of short dashes.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -315,13 +329,13 @@
                     <rect class="f-ink" x="196" y="34" width="8" height="3"/>
                   </svg>
                 </div>
-                <h4>Cables, fences and grass break into dashes</h4>
+                <h3>Cables, fences and grass break into dashes</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The geometry is thinner than a pixel at that distance, so it only covers the pixel centres it happens to cross.</dd></div>
                   <div><dt>Ask for</dt><dd>A thicker or textured LOD for distant thin geometry, a minimum on-screen width, or an anti-aliasing method that handles it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-sparkling-cracks-along-seams">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two grey slabs meeting at a seam, with single bright pixels of background showing through the seam.">
                     <rect class="f-lit-soft" x="0" y="0" width="240" height="130"/>
@@ -335,13 +349,13 @@
                     <text class="t-small t-pix" x="130" y="72">sparkles</text>
                   </svg>
                 </div>
-                <h4>Sparkling cracks along seams</h4>
+                <h3>Sparkling cracks along seams</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Neighbouring triangles do not share exact corner positions: T-junctions, or two meshes whose seam vertices differ slightly. The fill rule cannot close a gap in the geometry.</dd></div>
                   <div><dt>Ask for</dt><dd>A check of the seam in the mesh: welded vertices, no T-junctions, and matching positions where modular pieces meet.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-distant-dense-meshes-cost-more-than-near-ones">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A small distant rock drawn as a dense tangle of wireframe lines next to a tall GPU time bar.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -352,7 +366,7 @@
                     <text class="t-small t-muted mid" x="185" y="10">GPU</text>
                   </svg>
                 </div>
-                <h4>Distant dense meshes cost more than near ones</h4>
+                <h3>Distant dense meshes cost more than near ones</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Full-detail meshes far away: triangles of a pixel or less waste most of each 2 × 2 quad and hit the triangle setup limit.</dd></div>
                   <div><dt>Ask for</dt><dd>A <a class="term" data-term="quad-overdraw" data-forward href="glossary.html#quad-overdraw">quad overdraw</a> view of the shot, then LODs or Nanite for the bright assets, with before and after GPU timings.</dd></div>
@@ -368,7 +382,7 @@
             <p>No engine lets you change how the rasterizer works; it is part of the GPU. What engines give you are ways to see triangles and their cost, ways to keep triangles a sensible size, and control over resolution and interpolation.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">See the triangles</th>
@@ -411,7 +425,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about rasterization name the view or capture that shows the problem, give on-screen sizes in pixels, and ask for a way to verify the fix. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when distant geometry costs too much GPU time</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.7, deferred, targets PS5 and PC at 60 fps with a 1440p internal resolution.
 Our forest and cliff meshes are non-Nanite static meshes of 80,000 to 200,000 triangles. In wide shots the base pass takes 9 ms and the Quad Overdraw view lights up the distant hills and trees.
@@ -427,7 +441,7 @@ Our forest and cliff meshes are non-Nanite static meshes of 80,000 to 200,000 tr
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when a texture bends or swims across a surface</span></div>
               <pre class="prompt-body">In our custom floor shader (Unity 6.6, URP, hand-written HLSL), the tiling texture bends along a diagonal line across large floor quads when the camera looks along the floor. The bend follows the quad's diagonal and gets worse at grazing angles. Small floor tiles look fine.
 
@@ -480,7 +494,7 @@ Find the cause. Check how the UVs reach the pixel shader: any noperspective modi
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="5.4"></a> follows the fragments into the pixel shader, and shows why a frame often shades far more pixels than the screen has.</p>
+              <p><a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a> follows the fragments into the pixel shader, and shows why a frame often shades far more pixels than the screen has.</p>
             </div>
           </section>
 
@@ -501,7 +515,7 @@ Find the cause. Check how the UVs reach the pixel shader: any noperspective modi
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="05-2-vertex-shaders.html" rel="prev"><span class="dir">Previous</span><span class="title">5.2 Vertex shaders</span></a><a href="05-4-pixel-shaders.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">5.4 Pixel shaders and overdraw</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -511,7 +525,6 @@ Find the cause. Check how the UVs reach the pixel shader: any noperspective modi
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/triangle-rasterizer.js"></script>

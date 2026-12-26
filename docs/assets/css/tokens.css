@@ -8,6 +8,7 @@
  *   - no data-theme attribute  -> follow the OS via prefers-color-scheme
  *   - data-theme="light"       -> explicit light, wins over a dark OS
  *   - data-theme="dark"        -> explicit dark, wins over a light OS
+ * Print ignores all three and uses the light palette.
  * theme-init.js sets the attribute before first paint when the reader has
  * chosen a theme.
  *
@@ -87,7 +88,7 @@
   --accent: #4A4ED6;         /* tangent-space normal-map blue, darkened for text */
   --accent-soft: #E6E7FB;
   --on-accent: #FFFFFF;
-  --geo: #0B7F74;
+  --geo: #0A7A6F;
   --geo-soft: #DCF0ED;
   --lit: #A85C00;
   --lit-soft: #FAEBD6;
@@ -153,7 +154,7 @@
   --gutter-r: max(16px, env(safe-area-inset-right, 0px));
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #11131C;
     --surface: #191C2A;
@@ -180,31 +181,44 @@
   }
 }
 
-:root[data-theme="dark"] {
-  --bg: #11131C;
-  --surface: #191C2A;
-  --sunken: #0D0F17;
-  --ink: #E9EBF6;
-  --muted: #9BA1BC;
-  --line: #2A2E44;
-  --line-strong: #474D6B;
-  --solid: #262A44;
-  --shade: #000000;
-  --accent: #9EA0FF;
-  --accent-soft: #25284F;
-  --on-accent: #11131C;
-  --geo: #45CDBC;
-  --geo-soft: #12322E;
-  --lit: #F0B14D;
-  --lit-soft: #382A12;
-  --pix: #F27A98;
-  --pix-soft: #3B1A25;
-  --focus: #9EA0FF;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.5);
-  color-scheme: dark;
+@media screen {
+  :root[data-theme="dark"] {
+    --bg: #11131C;
+    --surface: #191C2A;
+    --sunken: #0D0F17;
+    --ink: #E9EBF6;
+    --muted: #9BA1BC;
+    --line: #2A2E44;
+    --line-strong: #474D6B;
+    --solid: #262A44;
+    --shade: #000000;
+    --accent: #9EA0FF;
+    --accent-soft: #25284F;
+    --on-accent: #11131C;
+    --geo: #45CDBC;
+    --geo-soft: #12322E;
+    --lit: #F0B14D;
+    --lit-soft: #382A12;
+    --pix: #F27A98;
+    --pix-soft: #3B1A25;
+    --focus: #9EA0FF;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
+}
+
+/* Paper always gets the light palette, whatever the screen shows (both dark
+   blocks above are screen-only), on white to save ink. */
+@media print {
+  :root {
+    --bg: #FFFFFF;
+    --sunken: #F4F5F9;
+    --muted: #444A66;
+    --line: #C4C9DA;
+  }
 }

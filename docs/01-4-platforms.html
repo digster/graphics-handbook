@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>1.4 Platforms and what they change · Graphics Handbook</title>
   <meta name="description" content="What PC, PlayStation 5, Xbox Series X|S, Switch 2, phones, standalone VR and the web change about a game: screens, frame rates, memory, GPUs, power and heat, certification, and scalability settings.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/01-4-platforms.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="1.4 Platforms and what they change">
+  <meta property="og:description" content="What PC, PlayStation 5, Xbox Series X|S, Switch 2, phones, standalone VR and the web change about a game: screens, frame rates, memory, GPUs, power and heat, certification, and scalability settings.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/01-4-platforms.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">1.4</span> Platforms and what they change</h1>
             <p class="lead">One game may have to run on a desktop PC, a console under a TV, a phone in a pocket and a headset strapped to someone's face. Each platform fixes a different screen, frame rate, memory size and power budget, and each sets rules the game must pass before it can be sold there.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="1.3">1.3 The content pipeline</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a>, <a class="xref" data-ch="10.2">10.2 A mobile frame</a>, <a class="xref" data-ch="11.1">11.1 Frame budgets</a>, <a class="xref" data-ch="11.5">11.5 Profilers and the settings menu</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="1.3" href="01-3-content-pipeline.html">1.3 The content pipeline</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a>, <a class="xref" data-ch="10.2" href="10-2-mobile-frame.html">10.2 A mobile frame</a>, <a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a>, <a class="xref" data-ch="11.5" href="11-5-profilers-settings.html">11.5 Profilers and the settings menu</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
             </dl>
           </header>
 
@@ -216,7 +230,7 @@
           <!-- ============ 3. How it works ============ -->
           <section class="beat" id="how" data-beat="how">
             <h2 class="beat-title"><span class="beat-num">3</span> How it works</h2>
-            <p>Seven ideas explain most of what platforms do to a game. The hardware words used here, such as <a class="term" data-term="gpu" data-forward href="glossary.html#gpu">GPU</a> and <a class="term" data-term="vram" data-forward href="glossary.html#vram">VRAM</a>, are covered properly in <a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a>.</p>
+            <p>Seven ideas explain most of what platforms do to a game. The hardware words used here, such as <a class="term" data-term="gpu" data-forward href="glossary.html#gpu">GPU</a> and <a class="term" data-term="vram" data-forward href="glossary.html#vram">VRAM</a>, are covered properly in <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a>.</p>
 
             <div class="step">
               <h3 class="step-title" id="what-platforms-fix"><span class="step-num">1</span> What each platform fixes</h3>
@@ -776,7 +790,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Platform problems tend to surface late, on the one target nobody tested enough. These six cover most of them.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-crashes-on-the-smallest-console">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two memory bars. On Series X the game's content fits inside 16 GB. On Series S the same content overflows the 10 GB bar.">
                     <text class="t-small t-strong" x="14" y="26">Series X</text>
@@ -790,13 +804,13 @@
                     <text class="t-small t-pix t-strong" x="166" y="119">memory</text>
                   </svg>
                 </div>
-                <h4>Crashes on the smallest console</h4>
+                <h3>Crashes on the smallest console</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Content was built and tested on the largest target, then shipped to one with less memory, such as Series S or Switch 2.</dd></div>
                   <div><dt>Ask for</dt><dd>A <a class="term" data-term="memory-budget" data-forward href="glossary.html#memory-budget">memory budget</a> per level for the smallest target, and a nightly test that loads every level on that hardware and reports peak memory.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-smooth-at-first-slow-later">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-rate line that runs flat, then drops and wobbles, beside a thermometer.">
                     <line class="s-muted" x1="14" y1="112" x2="184" y2="112"/>
@@ -808,13 +822,13 @@
                     <circle class="f-pix" cx="210" cy="102" r="11"/>
                   </svg>
                 </div>
-                <h4>Smooth at first, slow later</h4>
+                <h3>Smooth at first, slow later</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Thermal throttling on a phone or headset. Short tests run before the device heats up.</dd></div>
                   <div><dt>Ask for</dt><dd>Tests of 15 minutes or more on real devices, thermal headroom logged next to <a class="term" data-term="frame-time" href="glossary.html#frame-time">frame times</a>, and a quality level the device can sustain.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-failed-certification">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A checklist on a clipboard with three ticks and one red cross.">
                     <rect class="f-surface s-strong" x="70" y="14" width="100" height="108" rx="6"/>
@@ -825,13 +839,13 @@
                     <path class="s-pix w2" d="M104,110 H158"/>
                   </svg>
                 </div>
-                <h4>Failed certification</h4>
+                <h3>Failed certification</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Platform behaviour was left to the end: suspend and resume, a lost network, a disconnected controller, the wrong name for the console or its buttons.</dd></div>
                   <div><dt>Ask for</dt><dd>An owner for compliance from pre-production, a pre-check against the platform's list on every milestone build, and time in the schedule for a resubmission.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-judder-in-vr">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A lantern seen twice, slightly offset, the doubled image of judder in a headset.">
                     <g>
@@ -849,13 +863,13 @@
                     <path class="s-muted w15" d="M40,64 H74 M166,64 H200"/>
                   </svg>
                 </div>
-                <h4>Judder in VR</h4>
+                <h3>Judder in VR</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Frames miss the refresh, so the headset shows old frames turned to follow the head. Under SpaceWarp, objects without motion vectors stutter.</dd></div>
                   <div><dt>Ask for</dt><dd>GPU time per frame measured on the headset against 13.9 ms at 72 Hz, and motion vectors for every moving object if SpaceWarp is used.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-stutter-on-minimum-spec-pcs">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A monitor showing a frame-time graph with tall spikes.">
                     <rect class="f-surface s-strong" x="30" y="12" width="180" height="92" rx="6"/>
@@ -864,13 +878,13 @@
                     <text class="t-mono t-small t-muted" x="44" y="98">min spec</text>
                   </svg>
                 </div>
-                <h4>Stutter on minimum-spec PCs</h4>
+                <h3>Stutter on minimum-spec PCs</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The minimum spec was chosen on paper and never tested, or the default preset needs more VRAM than the card has, so textures stream in and out.</dd></div>
                   <div><dt>Ask for</dt><dd>A real minimum-spec machine in QA, a preset picked by detecting the hardware, and VRAM use per preset measured against the cards you support.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-web-build-fails-on-phones">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A phone showing a browser tab that failed to load, with a red cross.">
                     <rect class="f-surface s-strong" x="86" y="6" width="68" height="118" rx="10"/>
@@ -880,7 +894,7 @@
                     <text class="t-mono t-small t-pix mid" x="120" y="113">memory</text>
                   </svg>
                 </div>
-                <h4>Web build fails on phones</h4>
+                <h3>Web build fails on phones</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The build's memory grows past what a mobile browser will give one tab. Unity's documentation warns that growing the heap can crash if the browser cannot find a large enough block.</dd></div>
                   <div><dt>Ask for</dt><dd>Peak memory measured in mobile browsers, an initial heap sized to typical use, and a target device list for the web build.</dd></div>
@@ -896,7 +910,7 @@
             <p>The three engines reach different sets of platforms and offer different tools for scaling one game across them.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Platforms</th>
@@ -943,7 +957,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Platform briefs work when they state the target's real limits as numbers, ask for the reasoning behind each trade-off, and ask for a way to measure on the device.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when planning settings for a new platform</span></div>
               <pre class="prompt-body">Game: third-person action game in Unreal Engine 5.8, shipping on PC and PS5 at 60 fps. We are porting to Nintendo Switch 2, docked and handheld.
 
@@ -962,7 +976,7 @@ Mark any number you are unsure of instead of guessing.</pre>
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when a mobile game slows down during a session</span></div>
               <pre class="prompt-body">Android build, Unity 6.6, URP. On our mid-range test phone the game holds 60 fps for about 8 minutes, then falls to 35 to 40 fps and stays there. On a high-end phone it holds 60 fps for 25 minutes. CPU and GPU frame times rise together after the drop.
 
@@ -1019,7 +1033,7 @@ First confirm whether this is thermal throttling: log Android's thermal headroom
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="2.1"></a> opens the engine itself: the parts every engine has, and how they divide the work of a frame.</p>
+              <p><a class="xref" data-ch="2.1" href="02-1-engine-anatomy.html">2.1 Anatomy of an engine</a> opens the engine itself: the parts every engine has, and how they divide the work of a frame.</p>
             </div>
           </section>
 
@@ -1041,7 +1055,7 @@ First confirm whether this is thermal throttling: log Android's thermal headroom
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="01-3-content-pipeline.html" rel="prev"><span class="dir">Previous</span><span class="title">1.3 The content pipeline</span></a><a href="02-1-engine-anatomy.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">2.1 Anatomy of an engine</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -1051,7 +1065,6 @@ First confirm whether this is thermal throttling: log Android's thermal headroom
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

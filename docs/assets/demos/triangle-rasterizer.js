@@ -219,7 +219,7 @@
     var layerCentres = svgEl("g", null, svg);
     var layerTri = svgEl("g", null, svg);
     var probe = svgEl("g", { "aria-label": "Probe pixel" }, svg);
-    var probeRect = svgEl("rect", { width: CELL, height: CELL, class: "s-acc w3 handle-ring", rx: 2 }, probe);
+    svgEl("rect", { width: CELL, height: CELL, class: "s-acc w3 handle-ring", rx: 2 }, probe);
     svgEl("rect", { width: CELL, height: CELL, class: "f-none", "pointer-events": "all" }, probe);
     var handles = [];
 

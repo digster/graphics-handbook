@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>4.5 Level of detail · Graphics Handbook</title>
   <meta name="description" content="How engines swap in simpler meshes as objects shrink on screen: LOD chains, screen size, popping and fades, impostors, HLOD, Nanite-style cluster LOD and tessellation, what they cost and how they break.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/04-5-level-of-detail.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="4.5 Level of detail">
+  <meta property="og:description" content="How engines swap in simpler meshes as objects shrink on screen: LOD chains, screen size, popping and fades, impostors, HLOD, Nanite-style cluster LOD and tessellation, what they cost and how they break.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/04-5-level-of-detail.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">4.5</span> Level of detail</h1>
             <p class="lead">A boulder that fills the screen needs thousands of triangles. The same boulder fifty metres away covers a few hundred pixels and needs almost none of them. Level of detail swaps in simpler versions as objects shrink on screen, so the GPU spends its triangles where the player can see them.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.1">4.1 Meshes</a>, <a class="xref" data-ch="4.3">4.3 Draw calls, batching and instancing</a>, <a class="xref" data-ch="4.4">4.4 Culling</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.3">5.3 Rasterization</a>, <a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.1" href="04-1-meshes.html">4.1 Meshes</a>, <a class="xref" data-ch="4.3" href="04-3-draw-calls.html">4.3 Draw calls, batching and instancing</a>, <a class="xref" data-ch="4.4" href="04-4-culling.html">4.4 Culling</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a>, <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a></dd></div>
               <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>LOD over distance</dd></div>
             </dl>
@@ -175,8 +189,8 @@
             <div class="step">
               <h3 class="step-title" id="pixels-per-triangle"><span class="step-num">3</span> Why tiny triangles waste work</h3>
               <p>One number tells you whether an object is drawn at a sensible level: its <dfn class="term" data-term="pixels-per-triangle">pixels per triangle</dfn>, the pixels it covers divided by the triangles drawn. As triangles shrink toward a pixel, they stop adding visible detail and start to slow the GPU, for two reasons.</p>
-              <p>First, GPUs shade pixels in 2 × 2 blocks, <a class="term" data-term="pixel-quad" data-forward href="glossary.html#pixel-quad">pixel quads</a>, so each pixel can be compared with its neighbours when filtering textures. A triangle that covers one pixel still runs the <a class="term" data-term="pixel-shader" data-forward href="glossary.html#pixel-shader">pixel shader</a> for all four pixels of its quad and throws three results away. That waste is <a class="term" data-term="quad-overdraw" data-forward href="glossary.html#quad-overdraw">quad overdraw</a>, covered in <a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a>.</p>
-              <p>Second, the hardware that turns triangles into pixels, described in <a class="xref" data-ch="5.3">5.3 Rasterization</a>, is built to be fast per pixel, not per triangle. Epic's Nanite presentation notes that GPUs set up at most about four triangles per clock, which is one reason Nanite draws its smallest triangles with its own rasterizer written as a <a class="term" data-term="compute-shader" data-forward href="glossary.html#compute-shader">compute shader</a>.</p>
+              <p>First, GPUs shade pixels in 2 × 2 blocks, <a class="term" data-term="pixel-quad" data-forward href="glossary.html#pixel-quad">pixel quads</a>, so each pixel can be compared with its neighbours when filtering textures. A triangle that covers one pixel still runs the <a class="term" data-term="pixel-shader" data-forward href="glossary.html#pixel-shader">pixel shader</a> for all four pixels of its quad and throws three results away. That waste is <a class="term" data-term="quad-overdraw" data-forward href="glossary.html#quad-overdraw">quad overdraw</a>, covered in <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a>.</p>
+              <p>Second, the hardware that turns triangles into pixels, described in <a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a>, is built to be fast per pixel, not per triangle. Epic's Nanite presentation notes that GPUs set up at most about four triangles per clock, which is one reason Nanite draws its smallest triangles with its own rasterizer written as a <a class="term" data-term="compute-shader" data-forward href="glossary.html#compute-shader">compute shader</a>.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 266" role="img" aria-label="Left: a pixel grid with one large triangle. It covers 43 pixel centres and touches 16 two-by-two quads, so 64 pixel shader runs are made and 67 percent of them land on the triangle. Right: a 4 by 4 pixel patch cut into 32 tiny triangles. 16 of them cover one pixel centre each and each shades a whole quad, 64 runs for 16 pixels, 25 percent useful; the other 16 triangles cover no pixel centre.">
@@ -190,7 +204,7 @@
             <div class="step">
               <h3 class="step-title" id="transitions"><span class="step-num">4</span> Switching levels: popping, bias and fades</h3>
               <p>Changing from one mesh to another in a single frame causes <dfn class="term" data-term="lod-popping">LOD popping</dfn>: a visible jump in outline or shading. It is easiest to see on large objects approached slowly, and on anything with a strong silhouette or sharp highlights.</p>
-              <p>Two controls fight it. A <dfn class="term" data-term="mesh-lod-bias">LOD bias</dfn> moves every threshold at once. In Unity and Godot a value above 1 keeps detailed levels farther away, at higher cost, which makes it a typical per-platform quality setting. Textures have a <a class="term" data-term="lod-bias" data-forward href="glossary.html#lod-bias">LOD bias</a> of their own, for mipmaps, covered in <a class="xref" data-ch="6.2">6.2</a>. A <dfn class="term" data-term="lod-cross-fade">LOD cross-fade</dfn> draws both levels for a short range or time and hands pixels from one to the other, usually through a <a class="term" data-term="dithering" href="glossary.html#dithering">dither</a> pattern, because true transparency would need sorting and blending. <a class="term" data-term="taa" data-forward href="glossary.html#taa">TAA</a> then smooths the dither over a few frames.</p>
+              <p>Two controls fight it. A <dfn class="term" data-term="mesh-lod-bias">LOD bias</dfn> moves every threshold at once. In Unity and Godot a value above 1 keeps detailed levels farther away, at higher cost, which makes it a typical per-platform quality setting. Textures have a <a class="term" data-term="lod-bias" data-forward href="glossary.html#lod-bias">LOD bias</a> of their own, for mipmaps, covered in <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2</a>. A <dfn class="term" data-term="lod-cross-fade">LOD cross-fade</dfn> draws both levels for a short range or time and hands pixels from one to the other, usually through a <a class="term" data-term="dithering" href="glossary.html#dithering">dither</a> pattern, because true transparency would need sorting and blending. <a class="term" data-term="taa" data-forward href="glossary.html#taa">TAA</a> then smooths the dither over a few frames.</p>
               <p>Try it. Drag the boulder from 24 m out past 28 m in Pop mode and watch LOD3 turn into a picture. Switch to the dithered fade and do it again. Then tick No LOD to see what full detail costs at a distance.</p>
               <figure>
                 <div class="demo" data-demo="lod-distance">
@@ -317,7 +331,7 @@
               <p><dfn class="term" data-term="nanite">Nanite</dfn>, <a class="term" data-term="unreal-engine" href="glossary.html#unreal-engine">Unreal Engine</a> 5's virtualised geometry system, is the best-known example. Epic's 2021 SIGGRAPH presentation describes how it works:</p>
               <ul>
                 <li><strong>At import</strong>, the mesh is split into clusters of 128 triangles. Neighbouring clusters are grouped, each group is simplified to half its triangles with its outer edges locked so neighbours still meet, and the result is split into clusters again. Repeating this builds a hierarchy from full detail down to a single cluster.</li>
-                <li><strong>Every frame</strong>, on the GPU, Nanite culls clusters that cannot be seen, using the <a class="term" data-term="gpu-culling" href="glossary.html#gpu-culling">GPU culling</a> covered in <a class="xref" data-ch="4.4">4.4</a>, and picks for each part of the mesh the coarsest clusters whose simplification error would be smaller than one pixel on screen. A change smaller than a pixel is not visible, and temporal anti-aliasing smooths what is left, so there is no cross-fade.</li>
+                <li><strong>Every frame</strong>, on the GPU, Nanite culls clusters that cannot be seen, using the <a class="term" data-term="gpu-culling" href="glossary.html#gpu-culling">GPU culling</a> covered in <a class="xref" data-ch="4.4" href="04-4-culling.html">4.4</a>, and picks for each part of the mesh the coarsest clusters whose simplification error would be smaller than one pixel on screen. A change smaller than a pixel is not visible, and temporal anti-aliasing smooths what is left, so there is no cross-fade.</li>
                 <li><strong>Only what a view needs is in memory.</strong> The GPU requests missing detail and the <a class="term" data-term="cpu" href="glossary.html#cpu">CPU</a> streams it from disk in fixed-size pages. Epic recommends SSD storage for Nanite content.</li>
                 <li><strong>Tiny triangles get their own rasterizer.</strong> Clusters whose triangles are smaller than about 32 pixels are drawn by a compute-shader rasterizer, which Epic measured as about three times faster on average than its fastest hardware path for this work.</li>
               </ul>
@@ -354,7 +368,7 @@
           <!-- ============ 4. What it costs ============ -->
           <section class="beat" id="cost" data-beat="cost">
             <h2 class="beat-title"><span class="beat-num">4</span> What it costs</h2>
-            <p>LOD costs memory and people-time to save vertex work. Here is the boulder's chain, stored as in <a class="xref" data-ch="4.2">4.2</a> with 32-byte vertices and 16-bit indices.</p>
+            <p>LOD costs memory and people-time to save vertex work. Here is the boulder's chain, stored as in <a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2</a> with 32-byte vertices and 16-bit indices.</p>
             <div class="table-wrap">
               <table class="is-wide">
                 <thead><tr><th scope="col">Level</th><th scope="col" class="num">Triangles</th><th scope="col" class="num">Vertices</th><th scope="col" class="num">Vertex + index memory</th><th scope="col" class="num">Used from</th></tr></thead>
@@ -390,7 +404,7 @@
               <div class="stat"><span class="value">+25%</span><span class="what">triangles while LOD0 and LOD1 are both drawn in a fade</span></div>
               <div class="stat"><span class="value">1,462</span><span class="what">impostors still to draw: LOD does not reduce the number of objects</span></div>
             </div>
-            <p>Every mesh band costs about the same 6,200 triangles, which is what a well-tuned chain looks like. The other line to watch is the impostor band: 1,462 objects are still 1,462 objects, and unless the engine draws them with <a class="term" data-term="instancing" href="glossary.html#instancing">instancing</a>, as <a class="xref" data-ch="4.3">4.3</a> covers, they cost a draw call each.</p>
+            <p>Every mesh band costs about the same 6,200 triangles, which is what a well-tuned chain looks like. The other line to watch is the impostor band: 1,462 objects are still 1,462 objects, and unless the engine draws them with <a class="term" data-term="instancing" href="glossary.html#instancing">instancing</a>, as <a class="xref" data-ch="4.3" href="04-3-draw-calls.html">4.3</a> covers, they cost a draw call each.</p>
             <p>The people-time is in review. Automatic generation makes the first pass cheap, but every asset still needs its thresholds checked in game on each platform, and hero assets often need hand-made levels. Budget it as part of asset sign-off.</p>
             <h3>What makes the costs grow</h3>
             <ul class="grows">
@@ -408,19 +422,19 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>LOD problems show up at distances and in motion, so judge them in game, moving, at the target resolution. Still screenshots in an editor viewport hide most of them.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-popping">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="The same boulder in two consecutive frames: smooth and detailed in frame 41, blocky with large facets in frame 42.">
                     <defs><radialGradient id="sy-pop-g" cx="0.35" cy="0.3" r="0.85"><stop offset="0" class="stop-surface" stop-opacity="0"/><stop offset="1" class="stop-shade" stop-opacity="0.38"/></radialGradient></defs><clipPath id="sy-pop-g-c10"><polygon points="105.7,70.6 105.9,69 105.7,67.3 105.2,65.6 104.4,63.9 103.4,62.3 102.3,60.6 101.3,59 100.5,57.3 99.9,55.5 99.5,53.5 99.3,51.4 99.1,49.2 99,46.8 98.7,44.5 98.1,42.2 97.3,40.1 96.2,38.2 94.8,36.5 93.3,35.1 91.6,34 89.9,33 88.3,32.1 86.7,31.3 85.1,30.6 83.5,29.9 81.9,29.2 80.2,28.5 78.5,27.9 76.6,27.2 74.7,26.7 72.7,26.3 70.6,26 68.4,26 66.3,26.2 64.1,26.5 62,27 59.9,27.5 57.9,28.1 56,28.7 54,29.3 52.2,29.9 50.4,30.6 48.8,31.3 47.2,32.1 45.7,33.1 44.4,34.1 43.2,35.2 42.2,36.3 41.2,37.4 40.2,38.6 39.2,39.9 38.2,41.1 37.1,42.4 35.9,43.5 34.7,44.7 33.3,45.7 31.8,46.8 30.3,48 28.8,49.3 27.5,50.7 26.3,52.2 25.4,53.9 24.7,55.7 24.3,57.5 23.9,59.3 23.6,61.1 23.2,62.8 22.7,64.4 22.1,66 21.4,67.6 20.6,69.1 19.7,70.6 18.9,72.2 18,73.9 17.3,75.8 16.8,77.7 16.6,79.8 16.9,81.8 17.6,83.8 18.7,85.6 20.3,87.3 22.1,88.8 24,90.2 25.8,91.5 27.3,92.9 28.6,94.4 29.6,96.1 30.3,98.1 30.9,100.1 31.6,100.7 32.3,101.3 33.2,101.7 34.3,102.2 35.6,102.5 37.2,102.7 38.8,102.9 40.6,103 42.5,103 44.5,102.9 46.6,102.8 48.7,102.7 50.7,102.6 52.7,102.5 54.5,102.5 56.4,102.6 58.2,102.8 60,103 62,103.3 64.1,103.5 66.2,103.8 68.4,103.9 70.6,104 72.7,104 74.8,103.9 76.7,103.8 78.6,103.6 80.3,103.4 81.9,103.2 83.4,102.9 84.8,102.7 86.2,102.5 87.5,102.2 88.8,101.9 90,101.5 91,101.1 91.8,100.6 92.3,99.4 92.4,97 92.3,94.5 92,92 91.6,89.7 91.3,87.5 91.3,85.7 91.7,84.1 92.5,82.8 93.8,81.6 95.5,80.5 97.5,79.4 99.5,78.2 101.4,76.8 103,75.3 104.3,73.8 105.2,72.2"/></clipPath><g clip-path="url(#sy-pop-g-c10)"><rect class="f-buf-hi" x="15.6" y="25" width="91.3" height="80"/><rect fill="url(#sy-pop-g)" x="15.6" y="25" width="91.3" height="80"/></g><polygon class="s-strong" points="105.7,70.6 105.9,69 105.7,67.3 105.2,65.6 104.4,63.9 103.4,62.3 102.3,60.6 101.3,59 100.5,57.3 99.9,55.5 99.5,53.5 99.3,51.4 99.1,49.2 99,46.8 98.7,44.5 98.1,42.2 97.3,40.1 96.2,38.2 94.8,36.5 93.3,35.1 91.6,34 89.9,33 88.3,32.1 86.7,31.3 85.1,30.6 83.5,29.9 81.9,29.2 80.2,28.5 78.5,27.9 76.6,27.2 74.7,26.7 72.7,26.3 70.6,26 68.4,26 66.3,26.2 64.1,26.5 62,27 59.9,27.5 57.9,28.1 56,28.7 54,29.3 52.2,29.9 50.4,30.6 48.8,31.3 47.2,32.1 45.7,33.1 44.4,34.1 43.2,35.2 42.2,36.3 41.2,37.4 40.2,38.6 39.2,39.9 38.2,41.1 37.1,42.4 35.9,43.5 34.7,44.7 33.3,45.7 31.8,46.8 30.3,48 28.8,49.3 27.5,50.7 26.3,52.2 25.4,53.9 24.7,55.7 24.3,57.5 23.9,59.3 23.6,61.1 23.2,62.8 22.7,64.4 22.1,66 21.4,67.6 20.6,69.1 19.7,70.6 18.9,72.2 18,73.9 17.3,75.8 16.8,77.7 16.6,79.8 16.9,81.8 17.6,83.8 18.7,85.6 20.3,87.3 22.1,88.8 24,90.2 25.8,91.5 27.3,92.9 28.6,94.4 29.6,96.1 30.3,98.1 30.9,100.1 31.6,100.7 32.3,101.3 33.2,101.7 34.3,102.2 35.6,102.5 37.2,102.7 38.8,102.9 40.6,103 42.5,103 44.5,102.9 46.6,102.8 48.7,102.7 50.7,102.6 52.7,102.5 54.5,102.5 56.4,102.6 58.2,102.8 60,103 62,103.3 64.1,103.5 66.2,103.8 68.4,103.9 70.6,104 72.7,104 74.8,103.9 76.7,103.8 78.6,103.6 80.3,103.4 81.9,103.2 83.4,102.9 84.8,102.7 86.2,102.5 87.5,102.2 88.8,101.9 90,101.5 91,101.1 91.8,100.6 92.3,99.4 92.4,97 92.3,94.5 92,92 91.6,89.7 91.3,87.5 91.3,85.7 91.7,84.1 92.5,82.8 93.8,81.6 95.5,80.5 97.5,79.4 99.5,78.2 101.4,76.8 103,75.3 104.3,73.8 105.2,72.2"/><clipPath id="sy-pop-g-c11"><polygon points="221.7,70.6 220.4,63.9 216.5,57.3 215.1,49.2 213.3,40.1 207.6,34 201.1,30.6 194.5,27.9 186.6,26 178,27 170,29.3 163.2,32.1 158.2,36.3 154.2,41.1 149.3,45.7 143.5,50.7 140.3,57.5 138.7,64.4 135.7,70.6 132.8,77.7 134.7,85.6 141.8,91.5 146.3,98.1 149.2,101.7 154.8,102.9 162.6,102.8 170.5,102.5 178,103.3 186.6,104 194.6,103.6 200.8,102.7 206,101.5 208.4,97 207.3,87.5 209.8,81.6 217.4,76.8"/></clipPath><g clip-path="url(#sy-pop-g-c11)"><rect class="f-buf-hi" x="131.6" y="25" width="91.3" height="80"/><rect fill="url(#sy-pop-g)" x="131.6" y="25" width="91.3" height="80"/></g><polygon class="s-strong" points="221.7,70.6 220.4,63.9 216.5,57.3 215.1,49.2 213.3,40.1 207.6,34 201.1,30.6 194.5,27.9 186.6,26 178,27 170,29.3 163.2,32.1 158.2,36.3 154.2,41.1 149.3,45.7 143.5,50.7 140.3,57.5 138.7,64.4 135.7,70.6 132.8,77.7 134.7,85.6 141.8,91.5 146.3,98.1 149.2,101.7 154.8,102.9 162.6,102.8 170.5,102.5 178,103.3 186.6,104 194.6,103.6 200.8,102.7 206,101.5 208.4,97 207.3,87.5 209.8,81.6 217.4,76.8"/><text class="t-small t-muted mid" x="62" y="122">frame 41</text><text class="t-small t-pix mid" x="178" y="122">frame 42</text><path class="s-pix w2" d="M112,40 l8,6 M112,64 l10,0 M112,88 l8,-6"/>
                   </svg>
                 </div>
-                <h4>Popping</h4>
+                <h3>Popping</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A threshold sits where players look closely, or the next level differs too much in outline, normals or UVs from the one before.</dd></div>
                   <div><dt>Ask for</dt><dd>Thresholds tuned in game at the target resolution and field of view, a cross-fade for large objects, and levels reviewed in motion.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-flicker-at-a-switch-point">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A graph over time: the object's screen size wobbles just above and below a dashed threshold line, and the LOD level below it flips between 1 and 2 again and again.">
                     <line class="s-pix dash" x1="14" y1="44" x2="226" y2="44"/>
@@ -431,13 +445,13 @@
                     <text class="t-small t-acc" x="14" y="124">LOD 1 ↔ 2, every few frames</text>
                   </svg>
                 </div>
-                <h4>Flicker at a switch point</h4>
+                <h3>Flicker at a switch point</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>An object rests almost exactly at a threshold, and camera bob or animation crosses it back and forth. There is no hysteresis.</dd></div>
                   <div><dt>Ask for</dt><dd>A margin between the switch out and the switch back, or a fade, and a check of objects placed near common camera positions.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-thin-parts-vanish-holes-open">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A fence at LOD0 with eight posts and two rails, and the same fence at LOD2 with most posts gone and a gap in the rails.">
                     <g class="f-solid s-strong">
@@ -451,13 +465,13 @@
                     <text class="t-small t-pix mid" x="180" y="120">LOD2</text>
                   </svg>
                 </div>
-                <h4>Thin parts vanish, holes open</h4>
+                <h3>Thin parts vanish, holes open</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Automatic simplification collapsed thin geometry such as posts, railings and leaves, or split the mesh open along <a class="term" data-term="uv-seam" href="glossary.html#uv-seam">UV seams</a>.</dd></div>
                   <div><dt>Ask for</dt><dd>Hand-fixed levels or a higher triangle share for those meshes, and a review list of every auto-generated level.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-impostors-look-flat-or-wrong">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A camera looking down steeply at a tree impostor card, which appears as a thin flat sliver with the tree picture squashed on it.">
                     <rect class="f-ink" x="22" y="14" width="22" height="14" rx="2" transform="rotate(35 33 21)"/>
@@ -467,13 +481,13 @@
                     <text class="t-small t-pix end" x="230" y="122">a flat card, seen from above</text>
                   </svg>
                 </div>
-                <h4>Impostors look flat or wrong</h4>
+                <h3>Impostors look flat or wrong</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The card is seen from an angle that was not captured, often from above, or the lighting baked into the capture does not match the scene.</dd></div>
                   <div><dt>Ask for</dt><dd>Captures that cover the angles players see, a normal atlas so cards can be relit, or a switch distance far enough that nobody looks closely.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-slow-at-a-distance">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three by two large screen pixels, each with dozens of tiny triangles inside, labelled 0.05 pixels per triangle.">
                     <defs>
@@ -484,13 +498,13 @@
                     <text class="t-small t-pix mid" x="120" y="122">6 pixels, 0.05 pixels per triangle</text>
                   </svg>
                 </div>
-                <h4>Slow at a distance</h4>
+                <h3>Slow at a distance</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Meshes with no lower levels, thresholds never set, a raised LOD bias or a forced LOD0, leaving far fewer than one pixel per triangle.</dd></div>
                   <div><dt>Ask for</dt><dd>A report of meshes without levels, triangle counts per mesh from a capture, and a target range for pixels per triangle at each switch.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-stale-or-missing-hlod">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Near the camera a tower has a new extension; in the distant proxy the same tower still has its old shape, and the difference is marked.">
                     <polygon class="f-solid s-strong" points="20,104 20,40 50,40 50,60 76,60 76,104"/>
@@ -501,7 +515,7 @@
                     <text class="t-small t-pix mid" x="182" y="122">stale proxy</text>
                   </svg>
                 </div>
-                <h4>Stale or missing HLOD</h4>
+                <h3>Stale or missing HLOD</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Proxies were not rebuilt after the level changed, or they leave out objects and lights that matter at a distance, such as lit windows at night.</dd></div>
                   <div><dt>Ask for</dt><dd>HLOD builds in the automated build, a check that flags proxies older than their sources, and a review of what each proxy includes.</dd></div>
@@ -517,7 +531,7 @@
             <p>All three engines support authored LOD chains and generate levels automatically. They differ most in how they measure screen size, how they hide switches and what they offer beyond per-object LOD.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Levels and switch points</th>
@@ -578,7 +592,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good LOD briefs give the target resolution and field of view, the triangle counts you have, and a measurable goal such as pixels per triangle, and they ask how to verify the result in game.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when setting up LODs for a batch of assets</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8, without Nanite, because we also ship a mobile build. Targets: PC at 2560 × 1440 and mobile at 1280 × 720, both with a 70° vertical field of view.
 We have 140 rock and cliff meshes from 4,000 to 60,000 triangles, with no LODs yet.
@@ -594,7 +608,7 @@ We have 140 rock and cliff meshes from 4,000 to 60,000 triangles, with no LODs y
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when objects pop or flicker</span></div>
               <pre class="prompt-body">Large cliff meshes visibly pop between LOD1 and LOD2 about 40 m from the player, and one cliff near the start area flickers between the two while the camera idles. Unity 6.6, URP, a LOD Group on each cliff, Fade Mode None, LOD Bias 1.
 
@@ -653,7 +667,7 @@ Find the cause and propose fixes in order of cost: threshold changes, Cross Fade
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="4.6"></a> covers geometry that moves: skeletons, skin weights, blend shapes and animation baked into textures.</p>
+              <p><a class="xref" data-ch="4.6" href="04-6-moving-geometry.html">4.6 Moving geometry</a> covers geometry that moves: skeletons, skin weights, blend shapes and animation baked into textures.</p>
             </div>
           </section>
 
@@ -672,7 +686,7 @@ Find the cause and propose fixes in order of cost: threshold changes, Cross Fade
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="04-4-culling.html" rel="prev"><span class="dir">Previous</span><span class="title">4.4 Culling</span></a><a href="04-6-moving-geometry.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">4.6 Moving geometry</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -682,7 +696,6 @@ Find the cause and propose fixes in order of cost: threshold changes, Cross Fade
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/lod-distance.js"></script>

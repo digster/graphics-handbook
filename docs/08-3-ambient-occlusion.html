@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>8.3 Ambient occlusion: SSAO to GTAO · Graphics Handbook</title>
   <meta name="description" content="What ambient occlusion is, how SSAO, HBAO and GTAO estimate it from the depth buffer, what it costs, how it breaks, and how to brief and review AO work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/08-3-ambient-occlusion.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="8.3 Ambient occlusion: SSAO to GTAO">
+  <meta property="og:description" content="What ambient occlusion is, how SSAO, HBAO and GTAO estimate it from the depth buffer, what it costs, how it breaks, and how to brief and review AO work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/08-3-ambient-occlusion.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">8.3</span> Ambient occlusion: SSAO to GTAO</h1>
             <p class="lead">Corners, creases and the ground under objects receive less of the light that bounces around a scene. Ambient occlusion darkens them. This chapter shows how renderers estimate it from the depth buffer every frame, and why each generation of the technique, from SSAO to GTAO, looks better and fails in its own way.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1">8.1 Direct and indirect light</a>, <a class="xref" data-ch="5.5">5.5 Depth</a>, <a class="xref" data-ch="7.3">7.3 G-buffer</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.4">8.4 Screen-space tricks</a>, <a class="xref" data-ch="8.5">8.5 Real-time GI</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a>, <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth</a>, <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 G-buffer</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks</a>, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Horizon explorer</dd></div>
             </dl>
           </header>
@@ -223,7 +237,7 @@
               <p>Baking cannot handle anything that moves: a character's feet on the floor, a crate pushed against a wall, a door opening. For those, the renderer estimates AO every frame from what it has already drawn. Most games use both: baked AO for detail inside each asset, and per-frame AO for contact between objects.</p>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th scope="col"></th><th scope="col">Baked AO</th><th scope="col">Per-frame AO</th></tr></thead>
+                  <thead><tr><td></td><th scope="col">Baked AO</th><th scope="col">Per-frame AO</th></tr></thead>
                   <tbody>
                     <tr><th scope="row">Quality</th><td>As good as the bake: real rays, real geometry</td><td>An estimate from the depth buffer</td></tr>
                     <tr><th scope="row">Runtime cost</th><td>A texture read</td><td>About 0.5 to 2 ms a frame</td></tr>
@@ -617,7 +631,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Each of these traces back to the two blind spots of the depth buffer, or to the shortcuts taken to make AO cheap.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-dark-halos-around-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character shape standing in front of a wall, with a dark blurred outline painted on the wall around it.">
                     <defs><filter id="sy-halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>
@@ -627,13 +641,13 @@
                     <path class="f-strong s-ink" d="M120,20 C138,20 140,38 136,48 C150,54 154,74 150,112 L90,112 C86,74 90,54 104,48 C100,38 102,20 120,20 Z"/>
                   </svg>
                 </div>
-                <h4>Dark halos around objects</h4>
+                <h3>Dark halos around objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The depth buffer cannot tell a character a metre in front of a wall from one touching it, so the wall around the silhouette is treated as enclosed.</dd></div>
                   <div><dt>Ask for</dt><dd>A thickness heuristic or distance falloff, a smaller radius, or a method with better depth-discontinuity handling.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-ao-fading-or-popping-at-screen-edges">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A crate near the right edge of the screen. Its contact shadow is dark on the left and fades away toward the screen edge.">
                     <defs>
@@ -648,13 +662,13 @@
                     <text class="t-small t-pix end" x="220" y="18">screen edge</text>
                   </svg>
                 </div>
-                <h4>AO fading or popping at screen edges</h4>
+                <h3>AO fading or popping at screen edges</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Near the edge, samples land off screen where there is no depth data. Occlusion from objects that just left the view disappears.</dd></div>
                   <div><dt>Ask for</dt><dd>An edge fade tuned to hide the transition, or a world-space method such as RTAO where it matters.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-noise-shimmer-and-crawling-patterns">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A corner where the darkening is made of crawling grainy speckle instead of a smooth gradient.">
                     <defs>
@@ -669,13 +683,13 @@
                     <g mask="url(#sy-noise-m)"><rect x="0" y="0" width="240" height="130" filter="url(#sy-noise)"/></g>
                   </svg>
                 </div>
-                <h4>Noise, shimmer and crawling patterns</h4>
+                <h3>Noise, shimmer and crawling patterns</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too few samples, or a denoiser too weak for them. The pattern moves when the camera moves, so it shimmers.</dd></div>
                   <div><dt>Ask for</dt><dd>More samples or directions, a stronger bilateral blur, or temporal accumulation if the game already has <a class="term" data-term="taa" data-forward href="glossary.html#taa">TAA</a>.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-ghost-trails-behind-moving-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A ball moving right across a floor, leaving a fading trail of dark contact shadows behind it.">
                     <defs>
@@ -694,13 +708,13 @@
                     <text class="t-small t-muted" x="40" y="22">moving</text>
                   </svg>
                 </div>
-                <h4>Ghost trails behind moving objects</h4>
+                <h3>Ghost trails behind moving objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Temporal accumulation keeps blending last frame's AO, which was computed with the object somewhere else, and does not reject it fast enough at <a class="term" data-term="disocclusion" data-forward href="glossary.html#disocclusion">disocclusion</a>.</dd></div>
                   <div><dt>Ask for</dt><dd>Tighter <a class="term" data-term="history-rejection" data-forward href="glossary.html#history-rejection">history rejection</a>, a lower temporal blend weight, and checking that moving objects write correct motion vectors.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-dirty-over-dark-look">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A sunlit patch on a floor beside a wall, smeared with a dark band where the crease meets it.">
                     <defs><filter id="sy-dirty" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter></defs>
@@ -711,7 +725,7 @@
                     <text class="t-small t-lit t-strong" x="120" y="114">sunlight</text>
                   </svg>
                 </div>
-                <h4>A dirty, over-dark look</h4>
+                <h3>A dirty, over-dark look</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>AO applied to direct light as well as ambient, intensity or radius set too high, or AO counted twice: baked AO textures plus screen-space AO plus GI occlusion on the same creases.</dd></div>
                   <div><dt>Ask for</dt><dd>AO on ambient light only, one source of AO per scale of detail, and settings compared side by side in a test scene.</dd></div>
@@ -726,7 +740,7 @@
             <p>Every major engine ships a screen-space AO. They differ in method, in where the settings live, and in how AO interacts with their global illumination.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Method</th>
@@ -788,7 +802,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>AO briefs go well when they name the engine, the AO method in use, the exact symptom and where it appears, and ask for ranked options with their side effects.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when objects get dark outlines</span></div>
               <pre class="prompt-body">Unreal Engine 5.7, Lumen off, GTAO on (r.AmbientOcclusion.Method 1).
 Characters standing about a metre in front of a wall get a dark outline on the wall behind them. It is worst with the camera close to the character.
@@ -804,7 +818,7 @@ Characters standing about a metre in front of a wall get a dark outline on the w
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing AO settings for a platform</span></div>
               <pre class="prompt-body">Unity 6, URP. Platforms: PC and Steam Deck. Budget for ambient occlusion: 0.8 ms on Steam Deck at 1280 × 800.
 Every prop already has a baked AO map. We want screen-space AO only for contact between objects.
@@ -863,7 +877,7 @@ Every prop already has a baked AO map. We want screen-space AO only for contact 
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="8.4"></a> takes the same depth-buffer marching and uses it for reflections and bounced light, along with every blind spot you met here.</p>
+              <p><a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks and their blind spots</a> takes the same depth-buffer marching and uses it for reflections and bounced light, along with every blind spot you met here.</p>
             </div>
           </section>
 
@@ -880,7 +894,7 @@ Every prop already has a baked AO map. We want screen-space AO only for contact 
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="08-2-baked-lighting.html" rel="prev"><span class="dir">Previous</span><span class="title">8.2 Baked lighting</span></a><a href="08-4-screen-space.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">8.4 Screen-space tricks and their blind spots</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -890,7 +904,6 @@ Every prop already has a baked AO map. We want screen-space AO only for contact 
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/horizon-explorer.js"></script>

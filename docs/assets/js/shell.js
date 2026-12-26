@@ -8,12 +8,15 @@
  *   header tools   contents button (narrow screens), search, progress, theme
  *   sidebar        the book's chapter list (#sidebar)
  *   rail           "on this page" and the chapter's new terms (#rail)
- *   pager          previous / next written chapter (#pager)
+ *   pager          previous / next chapter (#pager); on the core path when
+ *                  the reader chose it on the home page
  *   footer         status line (#site-footer)
- *   term cards     hover or focus any .term to see its glossary definition
+ *   term cards     hover, focus or tap any .term to see its definition
  *   cross-refs     a.xref[data-ch] become links, or muted if not written yet
  *   copy buttons   on every .prompt brief
- *   progress       a chapter counts as read once its last beat is reached
+ *   progress       what has been read, and where the reader stopped
+ *   wide content   figures and tables that scroll get keyboard access and a
+ *                  faded edge; figures get an Enlarge button
  *
  * Everything here is a classic script (no modules, no fetch) so the site
  * works when opened straight from disk. It degrades to plain readable pages
@@ -35,6 +38,9 @@
   var pageId = document.body.getAttribute("data-page") || "";
   var current = nav.byNum(pageId);
   var publishedChapters = nav.chapters.filter(function (c) { return c.status === "published"; });
+  // The book is complete, but new chapters can still be listed as "planned"
+  // while they are being written; only then does the shell mention it.
+  var bookComplete = publishedChapters.length === nav.chapters.length;
 
   /* ---------- Small utilities ---------- */
 
@@ -84,7 +90,8 @@
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
-    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    enlarge: '<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'
   };
 
   function icon(name) {
@@ -145,10 +152,30 @@
     return readSet().indexOf(num) !== -1;
   }
 
+  function setRead(num, done) {
+    var list = readSet().filter(function (n) { return n !== num; });
+    if (done) list.push(num);
+    store.set("hb.read", list);
+    log.info(done ? "marked read" : "marked unread", num);
+    renderProgress();
+    refreshTocStates();
+    if (readToggle) readToggle.sync();
+  }
+
+  /* For the home and review pages, which show the same progress. */
+  HB.progress = {
+    isRead: isRead,
+    setRead: setRead,
+    /* Where the reader stopped: { num, id, label } or null. */
+    last: function () { return store.get("hb.last", null); },
+    onCorePath: function () { return store.get("hb.path", "all") === "core"; }
+  };
+
   var progressEl = null;
+  var readToggle = null;
 
   function buildProgress() {
-    progressEl = h("span", { class: "progress" });
+    progressEl = h("a", { class: "progress", href: "index.html#contents" });
     renderProgress();
     return progressEl;
   }
@@ -160,33 +187,54 @@
     var circumference = 2 * Math.PI * 8;
     var filled = total ? (read / total) * circumference : 0;
     var tpl = document.createElement("template");
+    // A zero-length dash with round caps still draws a dot, so skip it.
     tpl.innerHTML =
-      '<svg viewBox="0 0 22 22" aria-hidden="true"><circle class="ring-bg" cx="11" cy="11" r="8"/>' +
-      '<circle class="ring-fg" cx="11" cy="11" r="8" stroke-dasharray="' + filled.toFixed(2) + " " + circumference.toFixed(2) + '"/></svg>';
+      '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><circle class="ring-bg" cx="11" cy="11" r="8"/>' +
+      (read ? '<circle class="ring-fg" cx="11" cy="11" r="8" stroke-dasharray="' + filled.toFixed(2) + " " + circumference.toFixed(2) + '"/>' : "") + "</svg>";
     progressEl.replaceChildren(tpl.content.firstChild, document.createTextNode(read + "/" + total));
-    progressEl.title = read + " of " + total + " written chapters read";
-    progressEl.setAttribute("aria-label", progressEl.title);
+    progressEl.title = read + " of " + total + " chapters read";
+    progressEl.setAttribute("aria-label", read + "/" + total + " chapters read");
   }
+
+  /* A chapter counts as read when its last section is reached after most of
+     the others have been on screen. Jumping straight to "Check yourself"
+     does not count. The reader can always set it by hand. */
+  var SECTIONS_NEEDED = 5;
 
   function watchCompletion() {
     if (!current) return;
-    var target = document.getElementById("check");
-    if (!target || !("IntersectionObserver" in window)) return;
+    var check = document.getElementById("check");
+    if (!check) return;
+    readToggle = buildReadToggle();
+    check.appendChild(readToggle.el);
+
+    if (!("IntersectionObserver" in window)) return;
+    var seen = {};
+    var count = 0;
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        var list = readSet();
-        if (list.indexOf(current.num) === -1) {
-          list.push(current.num);
-          store.set("hb.read", list);
-          log.info("marked read", current.num);
-          renderProgress();
-          refreshTocStates();
+        if (entry.isIntersecting && !seen[entry.target.id]) {
+          seen[entry.target.id] = true;
+          count++;
         }
-        observer.disconnect();
       });
-    }, { threshold: 0.15 });
-    observer.observe(target);
+      if (!seen.check || count < SECTIONS_NEEDED) return;
+      if (!isRead(current.num)) setRead(current.num, true);
+      observer.disconnect();
+    }, { threshold: 0.05 });
+    document.querySelectorAll("main section.beat[id]").forEach(function (s) { observer.observe(s); });
+  }
+
+  function buildReadToggle() {
+    var btn = h("button", { class: "btn read-toggle", type: "button" });
+    function sync() {
+      var done = isRead(current.num);
+      btn.setAttribute("aria-pressed", done ? "true" : "false");
+      btn.textContent = done ? "\u2713 Read. Mark as not read" : "Mark as read";
+    }
+    btn.addEventListener("click", function () { setRead(current.num, !isRead(current.num)); });
+    sync();
+    return { el: h("p", { class: "read-row" }, [btn]), sync: sync };
   }
 
   /* ---------- Book contents (sidebar and mobile dialog) ---------- */
@@ -196,12 +244,13 @@
   function buildBookToc() {
     var root = h("div", { class: "toc-book" });
     nav.parts.forEach(function (part) {
-      var written = part.chapters.filter(function (c) { return c.status === "published"; }).length;
       var hasCurrent = current && current.part === part.n;
-      var details = h("details", { open: hasCurrent || written > 0 });
+      // Only the part being read is open, so the list stays short enough to
+      // see the whole book at once.
+      var details = h("details", { open: hasCurrent });
       details.appendChild(h("summary", null, [
         h("span", { class: "part-name", text: "Part " + part.n + " · " + part.title }),
-        h("span", { class: "part-count", text: written + "/" + part.chapters.length, title: written + " of " + part.chapters.length + " chapters written" })
+        h("span", { class: "part-count", "data-count-for": part.n })
       ]));
       var list = h("ol");
       part.chapters.forEach(function (ch) {
@@ -234,7 +283,25 @@
         el.textContent = done ? "read" : "";
         el.classList.toggle("is-read", done);
       });
+      root.querySelectorAll("[data-count-for]").forEach(function (el) {
+        var chapters = nav.parts[Number(el.getAttribute("data-count-for"))].chapters;
+        var done = chapters.filter(function (c) { return isRead(c.num); }).length;
+        el.textContent = done + "/" + chapters.length;
+        el.title = done + " of " + chapters.length + " chapters read";
+      });
     });
+  }
+
+  /* Scrolls a contents list so the current chapter is in view. Sets
+     scrollTop rather than calling scrollIntoView, which would also move
+     the page. */
+  function revealCurrent(scroller) {
+    var link = scroller.querySelector('[aria-current="page"]');
+    if (!link) return;
+    var offset = link.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (offset < 0 || offset > scroller.clientHeight - 80) {
+      scroller.scrollTop += offset - scroller.clientHeight / 3;
+    }
   }
 
   function buildSidebar() {
@@ -244,8 +311,9 @@
       h("p", { class: "label", text: "Contents" }),
       buildBookToc(),
       buildReferenceList(),
-      h("p", { class: "sidebar-note", text: publishedChapters.length + " of " + nav.chapters.length + " chapters written so far." })
+      bookComplete ? "" : h("p", { class: "sidebar-note", text: publishedChapters.length + " of " + nav.chapters.length + " chapters written so far." })
     );
+    revealCurrent(sidebar);
   }
 
   /* Reference pages (glossary, acronyms...) listed under the parts. */
@@ -272,85 +340,56 @@
     closeBtn.addEventListener("click", function () { dialog.close(); });
     dialog.appendChild(h("div", { class: "sheet-head" }, [
       h("a", { class: "brand", href: "index.html", text: "Graphics Handbook" }),
-      h("span", { style: "margin-left:auto" }),
       closeBtn
     ]));
-    dialog.appendChild(h("div", { class: "sheet-body" }, [buildBookToc()]));
+    dialog.appendChild(h("div", { class: "sheet-body" }, [buildBookToc(), buildReferenceList()]));
     dialog.addEventListener("click", function (event) {
       if (event.target === dialog) dialog.close(); // click on the backdrop
     });
     document.body.appendChild(dialog);
-    return dialog;
+    return {
+      open: function () {
+        dialog.showModal();
+        revealCurrent(dialog);
+      }
+    };
   }
 
   /* ---------- Search ---------- */
 
-  function tokenize(text) {
-    return String(text || "")
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/[̀-ͯ]/g, "")
-      .split(/[^a-z0-9.+]+/)
-      .filter(Boolean);
-  }
+  /* The index is the largest file on the site, so it loads the first time a
+     reader reaches for search: a script tag, because pages opened from disk
+     may not request data. Runs the callbacks once both scripts are in. */
+  var searchState = "idle";
+  var searchWaiting = [];
 
-  var preparedIndex = null;
-
-  function prepareIndex() {
-    if (preparedIndex) return preparedIndex;
-    var raw = HB.searchIndex || [];
-    preparedIndex = raw.map(function (entry) {
-      return {
-        entry: entry,
-        title: entry.t.toLowerCase(),
-        titleTokens: tokenize(entry.t),
-        keyTokens: tokenize((entry.s || "") + " " + (entry.w || ""))
+  function loadSearch(done) {
+    if (done) searchWaiting.push(done);
+    if (searchState === "ready") flush();
+    if (searchState !== "idle") return;
+    searchState = "loading";
+    var left = 2;
+    ["assets/js/data/search-index.js", "assets/js/search.js"].forEach(function (src) {
+      var script = h("script", { src: src });
+      script.onload = function () {
+        if (--left) return;
+        searchState = "ready";
+        flush();
       };
+      script.onerror = function () {
+        searchState = "failed";
+        log.error("search did not load:", src);
+        flush();
+      };
+      document.head.appendChild(script);
     });
-    if (!raw.length) log.warn("search index is empty; run npm run build:search");
-    return preparedIndex;
+    function flush() {
+      searchWaiting.splice(0).forEach(function (fn) { fn(); });
+    }
   }
+  HB.loadSearch = loadSearch;
 
-  /* Scores every entry against the query. Every query word must match
-     something; title matches outrank keyword matches. */
-  function search(query, limit) {
-    var words = tokenize(query);
-    if (!words.length) return [];
-    var whole = String(query).trim().toLowerCase();
-    var scored = [];
-    prepareIndex().forEach(function (item) {
-      var total = 0;
-      for (var i = 0; i < words.length; i++) {
-        var word = words[i];
-        var best = 0;
-        item.titleTokens.forEach(function (tok) {
-          if (tok === word) best = Math.max(best, 30);
-          else if (tok.indexOf(word) === 0) best = Math.max(best, 20);
-          else if (word.length >= 3 && tok.indexOf(word) !== -1) best = Math.max(best, 8);
-        });
-        item.keyTokens.forEach(function (tok) {
-          if (tok === word) best = Math.max(best, 12);
-          else if (tok.indexOf(word) === 0) best = Math.max(best, 8);
-        });
-        if (!best) return;
-        total += best;
-      }
-      if (item.title === whole) total += 100;
-      else if (item.title.indexOf(whole) === 0) total += 25;
-      var kind = item.entry.k;
-      if (kind === "term") total += 6;
-      if (kind === "chapter") total += 4;
-      if (item.entry.p) total -= 5;
-      scored.push({ score: total, entry: item.entry });
-    });
-    scored.sort(function (a, b) {
-      return b.score - a.score || a.entry.t.length - b.entry.t.length;
-    });
-    return scored.slice(0, limit || 12).map(function (s) { return s.entry; });
-  }
-  HB.search = search;
-
-  var KIND_LABEL = { chapter: "Chapter", section: "Section", term: "Term", page: "Page" };
+  var KIND_LABEL = { chapter: "Chapter", section: "Section", term: "Term", symptom: "Symptom", brief: "Brief", page: "Page" };
 
   function buildSearchDialog() {
     var dialog = h("dialog", { class: "sheet search-sheet", "aria-label": "Search the handbook" });
@@ -358,7 +397,7 @@
       class: "search-input",
       id: "search-input",
       type: "search",
-      placeholder: "Search chapters and terms",
+      placeholder: "A term, or what you see on screen",
       autocomplete: "off",
       spellcheck: "false",
       role: "combobox",
@@ -368,9 +407,9 @@
     });
     var closeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": "Close search" }, [icon("close")]);
     var results = h("ul", { class: "search-results", id: "search-results", role: "listbox", "aria-label": "Results" });
-    var empty = h("p", { class: "search-empty", hidden: true });
+    var status = h("p", { class: "search-status", "aria-live": "polite", hidden: true });
     dialog.appendChild(h("div", { class: "sheet-head" }, [icon("search"), input, closeBtn]));
-    dialog.appendChild(h("div", { class: "sheet-body" }, [results, empty]));
+    dialog.appendChild(h("div", { class: "sheet-body" }, [status, results]));
     document.body.appendChild(dialog);
 
     var selected = -1;
@@ -388,8 +427,13 @@
     }
 
     function render() {
-      var q = input.value;
-      var found = q.trim() ? search(q, 12) : defaultResults();
+      var q = input.value.trim();
+      if (searchState !== "ready") {
+        say(searchState === "failed" ? "Search could not load. The contents list and the glossary still work." : "Loading search\u2026");
+        return;
+      }
+      var answer = q ? HB.search(q, 12) : { results: defaultResults(), corrected: null };
+      var found = answer.results;
       results.replaceChildren();
       links = [];
       found.forEach(function (entry, i) {
@@ -405,14 +449,18 @@
         results.appendChild(h("li", { role: "presentation" }, [a]));
       });
       input.setAttribute("aria-expanded", found.length ? "true" : "false");
-      empty.hidden = found.length > 0;
-      empty.textContent = q.trim()
-        ? "Nothing matches “" + q.trim() + "”. Try a term such as stride, horizon or draw call."
-        : "";
+      if (!found.length) say("Nothing matches “" + q + "”. Try a term such as stride, or what you see: stripes, flicker, blur.");
+      else if (answer.corrected) say("Showing results for “" + answer.corrected + "”.");
+      else say("");
       select(found.length ? 0 : -1);
     }
 
-    /* With an empty box, list the chapters that are written. */
+    function say(text) {
+      status.textContent = text;
+      status.hidden = !text;
+    }
+
+    /* With an empty box, list the chapters. */
     function defaultResults() {
       return (HB.searchIndex || []).filter(function (e) { return e.k === "chapter" && !e.p; });
     }
@@ -446,6 +494,7 @@
       open: function (prefill) {
         if (!dialog.open) dialog.showModal();
         if (typeof prefill === "string") input.value = prefill;
+        loadSearch(render);
         render();
         input.focus();
         input.select();
@@ -456,10 +505,13 @@
   function buildSearchTrigger(searchUi) {
     var btn = h("button", { class: "search-trigger", type: "button", "aria-label": "Search the handbook" }, [
       icon("search"),
-      h("span", { class: "search-hint", text: "Search terms and chapters" }),
-      h("kbd", { text: "/" })
+      h("span", { class: "search-hint", text: "Search the handbook" }),
+      h("kbd", { text: "/", "aria-hidden": "true" })
     ]);
     btn.addEventListener("click", function () { searchUi.open(); });
+    // Start loading as soon as the pointer or focus arrives.
+    btn.addEventListener("pointerenter", function () { loadSearch(); });
+    btn.addEventListener("focus", function () { loadSearch(); });
     document.addEventListener("keydown", function (event) {
       var tag = (event.target && event.target.tagName) || "";
       var typing = /INPUT|TEXTAREA|SELECT/.test(tag) || (event.target && event.target.isContentEditable);
@@ -484,13 +536,20 @@
     if (document.getElementById("sidebar")) {
       var navDialog = buildNavDialog();
       var menuBtn = h("button", { class: "icon-btn menu-btn", type: "button", "aria-label": "Open contents" }, [icon("menu")]);
-      menuBtn.addEventListener("click", function () { navDialog.showModal(); });
+      menuBtn.addEventListener("click", navDialog.open);
       var header = tools.parentNode;
       header.insertBefore(menuBtn, header.firstChild);
     }
   }
 
   /* ---------- Right rail ---------- */
+
+  /* Remembers where the reader is, for "Continue reading" on the home page.
+     The opening picture is not a place worth returning to. */
+  function rememberPlace(id, label) {
+    if (!current || id === "picture") return;
+    store.set("hb.last", { num: current.num, id: id, label: label });
+  }
 
   function buildRail() {
     var rail = document.getElementById("rail");
@@ -500,14 +559,28 @@
 
     if (beats.length) {
       var list = h("ol", { class: "rail-toc" });
-      var linkFor = {};
+      var linkFor = {};   // section or step id -> its link
+      var stepOf = {};    // step id -> the section it belongs to
       beats.forEach(function (section) {
         var heading = section.querySelector("h2");
         if (!heading) return;
         var text = heading.textContent.replace(/^\s*\d+\s*/, "").trim();
         var a = h("a", { href: "#" + section.id, text: text });
         linkFor[section.id] = a;
-        list.appendChild(h("li", null, [a]));
+        var item = h("li", null, [a]);
+        var steps = section.querySelectorAll("h3.step-title[id]");
+        if (steps.length) {
+          var sub = h("ol", { class: "rail-steps" });
+          steps.forEach(function (step) {
+            var label = step.textContent.replace(/^\s*\d+\s*/, "").trim();
+            var link = h("a", { href: "#" + step.id, text: label });
+            linkFor[step.id] = link;
+            stepOf[step.id] = section.id;
+            sub.appendChild(h("li", null, [link]));
+          });
+          item.appendChild(sub);
+        }
+        list.appendChild(item);
       });
       blocks.push(h("div", { class: "rail-block" }, [h("span", { class: "label", text: "On this page" }), list]));
 
@@ -520,11 +593,22 @@
           for (var i = 0; i < beats.length; i++) {
             if (visible[beats[i].id]) { active = beats[i].id; break; }
           }
+          var step = Object.keys(stepOf).filter(function (id) { return visible[id]; })[0] || null;
           Object.keys(linkFor).forEach(function (id) {
-            linkFor[id].classList.toggle("is-active", id === active);
+            linkFor[id].classList.toggle("is-active", id === active || id === step);
           });
+          if (active) rememberPlace(step || active, linkFor[step || active].textContent);
         }, { rootMargin: "-20% 0px -60% 0px" });
         beats.forEach(function (section) { spy.observe(section); });
+        // A step's heading scrolls away long before the step does, so watch
+        // the whole step but report it under its heading's id.
+        document.querySelectorAll("main .step").forEach(function (step) {
+          var title = step.querySelector("h3.step-title[id]");
+          if (!title) return;
+          new IntersectionObserver(function (entries) {
+            visible[title.id] = entries[entries.length - 1].isIntersecting;
+          }, { rootMargin: "-20% 0px -60% 0px" }).observe(step);
+        });
       }
     }
 
@@ -544,26 +628,34 @@
 
   /* ---------- Pager and footer ---------- */
 
+  /* The chapter after this one on the path the reader is following. */
+  function neighbour(step, coreOnly) {
+    for (var i = publishedChapters.indexOf(current) + step; publishedChapters[i]; i += step) {
+      if (!coreOnly || publishedChapters[i].core) return publishedChapters[i];
+    }
+    return null;
+  }
+
   function buildPager() {
     var pager = document.getElementById("pager");
     if (!pager || !current) return;
-    var idx = publishedChapters.indexOf(current);
-    var prev = publishedChapters[idx - 1];
-    var next = publishedChapters[idx + 1];
+    var core = HB.progress.onCorePath();
+    var prev = neighbour(-1, core);
+    var next = neighbour(1, core);
+    var bookNext = neighbour(1, false);
+    function link(ch, dir, rel) {
+      return h("a", { href: ch.file, rel: rel, class: rel === "next" ? "is-next" : null }, [
+        h("span", { class: "dir", text: dir }), h("span", { class: "title", text: chapterLabel(ch) })
+      ]);
+    }
     var kids = [];
-    if (prev) {
-      kids.push(h("a", { href: prev.file, rel: "prev" }, [
-        h("span", { class: "dir", text: "Previous written chapter" }), h("span", { class: "title", text: chapterLabel(prev) })
-      ]));
-    }
-    if (next) {
-      kids.push(h("a", { href: next.file, rel: "next", class: "is-next" }, [
-        h("span", { class: "dir", text: "Next written chapter" }), h("span", { class: "title", text: chapterLabel(next) })
-      ]));
-    }
+    if (prev) kids.push(link(prev, core ? "Previous on the core path" : "Previous", "prev"));
+    if (next) kids.push(link(next, core ? "Next on the core path" : "Next", "next"));
     kids.push(h("a", { href: "index.html#contents", class: prev && next ? null : "is-next" }, [
       h("span", { class: "dir", text: "All chapters" }), h("span", { class: "title", text: "Back to contents" })
     ]));
+    // Following the core path skips chapters; say what comes next in the book too.
+    if (core && bookNext && bookNext !== next) kids.push(link(bookNext, "Next in the book", "next"));
     pager.replaceChildren.apply(pager, kids);
   }
 
@@ -622,8 +714,12 @@
     document.body.appendChild(card);
     var activeEl = null;
     var hideTimer = null;
+    var lastPointer = "mouse";
 
-    function show(el) {
+    /* asSheet: opened by a tap. The card then sits at the bottom of the
+       screen, takes focus, and carries the links a hover card leaves to the
+       term itself. */
+    function show(el, asSheet) {
       var id = el.getAttribute("data-term");
       var entry = glossary[id];
       if (!entry) {
@@ -637,10 +733,37 @@
       kids.push(h("span", { text: entry.def }));
       var where = whereText(entry);
       if (where) kids.push(h("span", { class: "tc-where", text: where }));
+      card.classList.toggle("is-sheet", Boolean(asSheet));
+      if (asSheet) {
+        var ch = nav.byNum(entry.ch);
+        var close = h("button", { class: "btn", type: "button", text: "Close" });
+        close.addEventListener("click", function () { hide(true, true); });
+        kids.push(h("p", { class: "tc-actions" }, [
+          ch && ch.status === "published" && ch !== current ? h("a", { class: "btn", href: ch.file, text: "Go to " + ch.num }) : null,
+          h("a", { class: "btn", href: "glossary.html#" + id, text: "Glossary" }),
+          close
+        ]));
+        card.setAttribute("role", "dialog");
+        card.setAttribute("aria-label", entry.term);
+        card.setAttribute("tabindex", "-1");
+        card.style.left = card.style.top = "";
+      } else {
+        card.setAttribute("role", "tooltip");
+        card.removeAttribute("aria-label");
+        card.removeAttribute("tabindex");
+      }
       card.replaceChildren.apply(card, kids);
       card.hidden = false;
-      el.setAttribute("aria-describedby", "term-card");
-      place(el);
+      if (asSheet) {
+        card.focus({ preventScroll: true });
+      } else {
+        el.setAttribute("aria-describedby", "term-card");
+        place(el);
+      }
+    }
+
+    function isSheet() {
+      return !card.hidden && card.classList.contains("is-sheet");
     }
 
     function place(el) {
@@ -654,25 +777,44 @@
       card.style.top = top + "px";
     }
 
-    function hide(immediate) {
+    function hide(immediate, returnFocus) {
       clearTimeout(hideTimer);
       var run = function () {
         card.hidden = true;
         if (activeEl) activeEl.removeAttribute("aria-describedby");
+        if (returnFocus && activeEl && activeEl.focus) {
+          reopening = true; // focusing the term must not open its card again
+          activeEl.focus({ preventScroll: true });
+          reopening = false;
+        }
         activeEl = null;
       };
       if (immediate) run();
       else hideTimer = setTimeout(run, 120);
     }
 
+    var reopening = false;
+
     function termFrom(target) {
       return target && target.closest ? target.closest(".term[data-term]") : null;
     }
 
     document.addEventListener("pointerover", function (event) {
-      if (event.pointerType === "touch") return; // touch: tapping follows the link
+      if (event.pointerType === "touch") return; // taps are handled on click
       var el = termFrom(event.target);
-      if (el) show(el);
+      if (el && !isSheet()) show(el);
+    });
+    // Phones have no hover. The first tap on a term shows its definition in
+    // place instead of leaving the chapter for the glossary.
+    document.addEventListener("pointerdown", function (event) {
+      lastPointer = event.pointerType || "mouse";
+      if (isSheet() && !card.contains(event.target)) hide(true);
+    }, true);
+    document.addEventListener("click", function (event) {
+      var el = termFrom(event.target);
+      if (!el || lastPointer !== "touch" || !glossary[el.getAttribute("data-term")]) return;
+      event.preventDefault();
+      show(el, true);
     });
     document.addEventListener("pointerout", function (event) {
       var el = termFrom(event.target);
@@ -680,19 +822,20 @@
     });
     document.addEventListener("focusin", function (event) {
       var el = termFrom(event.target);
-      if (el) show(el);
+      if (el && !reopening && lastPointer !== "touch") show(el);
     });
     document.addEventListener("focusout", function (event) {
-      if (termFrom(event.target)) hide(true);
+      if (termFrom(event.target) && !isSheet()) hide(true);
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") hide(true);
+      lastPointer = "keyboard";
+      if (event.key === "Escape" && !card.hidden) hide(true, isSheet());
     });
     // Keep the card attached to its term while the page scrolls; hide it
     // only once the term has left the viewport.
     var scrollQueued = false;
     window.addEventListener("scroll", function () {
-      if (!activeEl || scrollQueued) return;
+      if (!activeEl || scrollQueued || isSheet()) return;
       scrollQueued = true;
       requestAnimationFrame(function () {
         scrollQueued = false;
@@ -702,6 +845,95 @@
         else place(activeEl);
       });
     }, { passive: true });
+  }
+
+  /* ---------- Wide figures and tables ---------- */
+
+  /* Content wider than its frame scrolls inside it. Such a frame needs to be
+     reachable by keyboard and to show that there is more to see. */
+  function wireScrollers() {
+    var frames = document.querySelectorAll(".fig-frame, .table-wrap, .formula, .code");
+    var used = {};
+    /* "Table, scrolls sideways: What it costs": each name is unique, so a
+       reader moving between regions can tell them apart. */
+    function nameOf(el) {
+      var kind = el.classList.contains("fig-frame") ? "Figure" : el.classList.contains("table-wrap") ? "Table" : "Code";
+      var figure = el.closest("figure");
+      var part = el.closest(".step, .beat, section");
+      var about = (figure && figure.querySelector("figcaption b")) || (part && part.querySelector("h2, h3"));
+      var name = kind + ", scrolls sideways" + (about ? ": " + about.textContent.replace(/^\s*\d+\s*/, "").trim() : "");
+      used[name] = (used[name] || 0) + 1;
+      return used[name] > 1 ? name + " (" + used[name] + ")" : name;
+    }
+    function update(el) {
+      var hidden = el.scrollWidth - el.clientWidth;
+      var scrolls = hidden > 4;
+      el.classList.toggle("has-more-right", scrolls && el.scrollLeft < hidden - 4);
+      el.classList.toggle("has-more-left", scrolls && el.scrollLeft > 4);
+      if (scrolls && !el.hasAttribute("tabindex")) {
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "region");
+        el.setAttribute("aria-label", nameOf(el));
+      } else if (!scrolls && el.getAttribute("role") === "region") {
+        ["tabindex", "role", "aria-label"].forEach(function (name) { el.removeAttribute(name); });
+      }
+    }
+    frames.forEach(function (el) {
+      el.addEventListener("scroll", function () { update(el); }, { passive: true });
+      update(el);
+    });
+    var queued = false;
+    window.addEventListener("resize", function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; frames.forEach(update); });
+    });
+  }
+
+  /* An Enlarge button under each wide figure. The figure itself moves into
+     the dialog and back: copying it would duplicate the ids its gradients
+     and arrowheads refer to. */
+  function wireEnlarge() {
+    var figures = document.querySelectorAll("main figure");
+    var dialog = null;
+    var stage = null;
+    var home = null; // comment node marking where the figure came from
+
+    function restore() {
+      if (home) home.parentNode.replaceChild(stage.firstChild, home);
+      home = null;
+    }
+    function build() {
+      var close = h("button", { class: "icon-btn", type: "button", "aria-label": "Close enlarged figure" }, [icon("close")]);
+      stage = h("div", { class: "zoom-stage", tabindex: "0", role: "region", "aria-label": "Enlarged figure" });
+      var title = h("span", { class: "zoom-title" });
+      dialog = h("dialog", { class: "sheet zoom-sheet", "aria-label": "Enlarged figure" }, [
+        h("div", { class: "sheet-head" }, [title, close]), stage
+      ]);
+      dialog.titleEl = title;
+      close.addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("close", restore);
+      document.body.appendChild(dialog);
+    }
+
+    figures.forEach(function (figure) {
+      var svg = figure.querySelector(".fig-frame > svg.dg.is-wide");
+      var caption = figure.querySelector("figcaption");
+      if (!svg || !caption) return;
+      var claim = caption.querySelector("b");
+      var name = claim ? claim.textContent.trim() : "figure";
+      var btn = h("button", { class: "enlarge-btn", type: "button", "aria-label": "Enlarge: " + name }, [icon("enlarge"), h("span", { text: "Enlarge", "aria-hidden": "true" })]);
+      btn.addEventListener("click", function () {
+        if (!dialog) build();
+        home = document.createComment("enlarged figure");
+        svg.parentNode.replaceChild(home, svg);
+        stage.replaceChildren(svg);
+        dialog.titleEl.textContent = name;
+        dialog.showModal();
+        stage.scrollLeft = stage.scrollTop = 0;
+      });
+      caption.appendChild(btn);
+    });
   }
 
   /* ---------- Copy buttons on briefs ---------- */
@@ -739,10 +971,26 @@
     });
   }
 
+  /* ---------- Printing ---------- */
+
+  /* Answers and fold-outs that are closed on screen would be missing on
+     paper. Open them for the print, then put them back. */
+  function wirePrint() {
+    var opened = [];
+    window.addEventListener("beforeprint", function () {
+      opened = Array.prototype.slice.call(document.querySelectorAll("main details:not([open])"));
+      opened.forEach(function (d) { d.open = true; });
+    });
+    window.addEventListener("afterprint", function () {
+      opened.forEach(function (d) { d.open = false; });
+      opened = [];
+    });
+  }
+
   /* ---------- Boot ---------- */
 
   function boot() {
-    var steps = [buildHeader, buildSidebar, buildRail, buildPager, buildFooter, wireXrefs, wireTermCards, wireCopyButtons, watchCompletion];
+    var steps = [buildHeader, buildSidebar, buildRail, buildPager, buildFooter, wireXrefs, wireTermCards, wireCopyButtons, wireScrollers, wireEnlarge, wirePrint, watchCompletion];
     steps.forEach(function (step) {
       try {
         step();

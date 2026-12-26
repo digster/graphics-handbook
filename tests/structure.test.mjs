@@ -2,7 +2,7 @@
  * Structure tests: run in plain Node, no browser.
  *
  * They enforce the rules that keep the handbook coherent as it grows:
- *   - nav.js, the pages on disk and the search index agree
+ *   - nav.js, the pages on disk and every generated file agree
  *   - every chapter has the eight beats, in order
  *   - every local link and anchor resolves
  *   - the site works from file:// (classic scripts, no fetch, no CDN)
@@ -22,6 +22,9 @@ import {
 import { buildIndex, renderIndexFile } from "../tools/build-search-index.mjs";
 import { buildSourcesPage } from "../tools/build-sources-page.mjs";
 import { linkTerms } from "../tools/link-terms.mjs";
+import { syncPage } from "../tools/sync-pages.mjs";
+import { addAnchors } from "../tools/add-anchors.mjs";
+import { LIBRARY, SEEN } from "../tools/build-library-pages.mjs";
 
 const { nav, glossary } = loadData();
 // In draft mode (HB_ONLY set by tools/check-chapter.mjs) only the named
@@ -59,7 +62,7 @@ test("nav and disk agree: published chapters have pages, planned ones do not", {
     else assert.ok(!exists, `${ch.file} exists but ${ch.num} is still marked planned`);
   }
   for (const page of pages) {
-    const known = page === "index.html" || nav.reference.some((r) => r.file === page) || chapterPages.includes(page);
+    const known = page === "index.html" || page === "404.html" || nav.reference.some((r) => r.file === page) || chapterPages.includes(page);
     assert.ok(known, `${page} is not the home page, a reference page or a chapter in nav.js`);
   }
 });
@@ -69,7 +72,6 @@ test("every page has the standard head, shell markup and script order", () => {
     "assets/js/log.js",
     "assets/js/data/nav.js",
     "assets/js/data/glossary.js",
-    "assets/js/data/search-index.js",
     "assets/js/shell.js",
   ];
   for (const [page, src] of Object.entries(html).filter(([p]) => pages.includes(p))) {
@@ -82,6 +84,7 @@ test("every page has the standard head, shell markup and script order", () => {
     for (const css of ["tokens.css", "site.css", "diagrams.css"]) {
       assert.ok(head.includes(`href="assets/css/${css}"`), `${page}: missing ${css}`);
     }
+    assert.ok(!src.includes("search-index.js"), `${page}: the search index loads on demand; see loadSearch in shell.js`);
     const order = requiredScripts.map((s) => src.indexOf(`src="${s}"`));
     order.forEach((pos, i) => assert.ok(pos > -1, `${page}: missing ${requiredScripts[i]}`));
     assert.deepEqual([...order].sort((a, b) => a - b), order, `${page}: shared scripts out of order`);
@@ -145,7 +148,7 @@ test("works from file://: classic scripts, no fetch, no remote assets", () => {
     assert.ok(!/type="module"/.test(src), `${page}: module scripts fail from file://`);
     for (const tag of [...tags(src, "script"), ...tags(src, "link"), ...tags(src, "img")]) {
       const url = attr(tag, "src") || attr(tag, "href");
-      if (!url) continue;
+      if (!url || attr(tag, "rel") === "canonical") continue; // an address, not a download
       assert.ok(!/^(https?:)?\/\//.test(url), `${page}: remote asset ${url}; the site must work offline`);
       assert.ok(!url.startsWith("/"), `${page}: absolute path ${url} breaks on file:// and project Pages`);
     }
@@ -243,6 +246,49 @@ test("diagrams are accessible, have unique ids and use theme classes only", () =
       }
     });
   }
+});
+
+test("diagrams that contain links say so: role=group, not role=img", () => {
+  // role="img" hides everything inside from screen readers, links included.
+  for (const page of pages) {
+    for (const [svg] of html[page].matchAll(/<svg class="dg[\s\S]*?<\/svg>/g)) {
+      const open = svg.slice(0, svg.indexOf(">") + 1);
+      if (/<a\s/.test(svg)) assert.equal(attr(open, "role"), "group", `${page}: a diagram with links needs role="group": ${attr(open, "aria-label")?.slice(0, 60)}`);
+    }
+  }
+});
+
+test("headings never skip a level", () => {
+  for (const page of pages) {
+    const main = html[page].split("<main")[1] || "";
+    const levels = [...main.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+    levels.forEach((level, i) => {
+      if (i) assert.ok(level <= levels[i - 1] + 1, `${page}: h${levels[i - 1]} is followed by h${level}`);
+    });
+  }
+});
+
+test("shared page parts, reading times and static links are up to date", () => {
+  for (const page of pages) {
+    assert.equal(html[page], syncPage(page, html[page], nav), `${page} is out of date: run npm run build`);
+  }
+});
+
+test("every symptom card and brief has an id to link to", () => {
+  for (const page of chapterPages) {
+    assert.equal(addAnchors(html[page]).added, 0, `${page}: run node tools/add-anchors.mjs`);
+  }
+});
+
+test("symptom index, brief library, review page and sitemap are up to date", { skip: DRAFT_MODE }, () => {
+  for (const [file, build] of Object.entries(LIBRARY)) {
+    assert.equal(readFileSync(join(DOCS, file), "utf8"), build(), `${file} is stale: run npm run build`);
+  }
+});
+
+test("every chapter has a place in the symptom index's filters", () => {
+  const placed = new Set(SEEN.flatMap((s) => s.chapters));
+  for (const ch of nav.chapters) assert.ok(placed.has(ch.num), `add ${ch.num} to SEEN in tools/build-library-pages.mjs`);
 });
 
 test("sources page is up to date", { skip: DRAFT_MODE }, () => {

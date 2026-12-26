@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>5.5 Depth, stencil and blending · Graphics Handbook</title>
   <meta name="description" content="What happens to every pixel after it is shaded: the depth test, z-fighting and reversed-Z, the stencil buffer, alpha blending, premultiplied alpha, alpha test, transparency sorting and order-independent transparency.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/05-5-depth-blending.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="5.5 Depth, stencil and blending">
+  <meta property="og:description" content="What happens to every pixel after it is shaded: the depth test, z-fighting and reversed-Z, the stencil buffer, alpha blending, premultiplied alpha, alpha test, transparency sorting and order-independent transparency.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/05-5-depth-blending.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">5.5</span> Depth, stencil and blending</h1>
             <p class="lead">Once a <a class="term" data-term="pixel-shader" href="glossary.html#pixel-shader">pixel shader</a> has coloured a pixel, three small fixed units decide whether that colour is kept and how it mixes with what is already there. They are why near things hide far ones, how outlines and portals are made, and why glass is one of the hardest things in a frame to get right.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="3.4">3.4 Spaces and transforms</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.6">5.6 Shaders in practice</a>, <a class="xref" data-ch="7.3">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="9.6">9.6 Special surfaces and effects</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a>, <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="9.6" href="09-6-special-surfaces.html">9.6 Special surfaces and effects</a></dd></div>
               <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Transparency sorter</dd></div>
             </dl>
@@ -249,9 +263,9 @@
                     <text class="t-small t-muted end" x="880" y="292">Draw them 3, 1, 2 instead: the stored result is the same.</text>
                   </svg>
                 </div>
-                <figcaption><b>The nearest surface wins, whatever the order.</b> The depth buffer is the scene's shape as seen from the camera. Each pixel keeps only the nearest distance it has seen, so opaque objects can be drawn in any order. Drawing near things first still pays off: far fragments then fail the test, and GPUs can reject them before running the pixel shader at all, which <a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a> covers.</figcaption>
+                <figcaption><b>The nearest surface wins, whatever the order.</b> The depth buffer is the scene's shape as seen from the camera. Each pixel keeps only the nearest distance it has seen, so opaque objects can be drawn in any order. Drawing near things first still pays off: far fragments then fail the test, and GPUs can reject them before running the pixel shader at all, which <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a> covers.</figcaption>
               </figure>
-              <p>The comparison rule is a setting. Usually it is "pass if nearer". It can also be "pass if equal", used when a second pass redraws exactly the same surfaces, or "always", used for things that must sit on top of everything, such as a debug gizmo. Together with blending and the stencil rules, these settings are part of the fixed state of a draw, which <a class="xref" data-ch="5.6">5.6 Shaders in practice</a> shows is baked into a <a class="term" data-term="pso" data-forward href="glossary.html#pso">pipeline state object</a>.</p>
+              <p>The comparison rule is a setting. Usually it is "pass if nearer". It can also be "pass if equal", used when a second pass redraws exactly the same surfaces, or "always", used for things that must sit on top of everything, such as a debug gizmo. Together with blending and the stencil rules, these settings are part of the fixed state of a draw, which <a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a> shows is baked into a <a class="term" data-term="pso" data-forward href="glossary.html#pso">pipeline state object</a>.</p>
             </div>
 
             <div class="step">
@@ -301,7 +315,7 @@
 
             <div class="step">
               <h3 class="step-title" id="reversed-z"><span class="step-num">3</span> Depth precision and reversed-Z</h3>
-              <p>The steps are not the same size everywhere. As <a class="xref" data-ch="3.4">3.4 Spaces and transforms</a> showed, a standard <a class="term" data-term="perspective-projection" href="glossary.html#perspective-projection">perspective projection</a> spends most of its depth range right in front of the camera: with the <a class="term" data-term="near-plane" href="glossary.html#near-plane">near plane</a> at 0.1 m, everything beyond 1 m shares the last tenth of the range. Far away, one step of stored depth covers a long distance.</p>
+              <p>The steps are not the same size everywhere. As <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a> showed, a standard <a class="term" data-term="perspective-projection" href="glossary.html#perspective-projection">perspective projection</a> spends most of its depth range right in front of the camera: with the <a class="term" data-term="near-plane" href="glossary.html#near-plane">near plane</a> at 0.1 m, everything beyond 1 m shares the last tenth of the range. Far away, one step of stored depth covers a long distance.</p>
               <p><dfn class="term" data-term="reversed-z">Reversed-Z</dfn> flips the range, so the near plane stores 1 and the far distance stores 0, and stores depth as a 32-bit floating-point number. Floating-point numbers are densest close to 0. In the standard range that density is wasted on the space just in front of the near plane; reversed, it lands on the distance, where the standard projection is weakest. The two unevennesses nearly cancel out, and precision becomes almost even across the whole view.</p>
               <figure>
                 <div class="fig-frame">
@@ -490,7 +504,7 @@
                 </div>
                 <figcaption><b>Four blend modes, four formulas.</b> Each disc is drawn with its real blend over light, mid and dark bands. Addition and multiplication give the same answer in any order, so additive particles never need sorting among themselves. Alpha blending does not: the last layer drawn always covers a share of everything before it.</figcaption>
               </figure>
-              <p>Blending happens per <a class="term" data-term="render-target" data-forward href="glossary.html#render-target">render target</a>, on the stored values. A renderer that works in <a class="term" data-term="linear-colour" href="glossary.html#linear-colour">linear colour</a> blends light, which is why particle edges and fades look wrong in a renderer that does not, as <a class="xref" data-ch="3.2">3.2 Colour done right</a> showed. Additive results above 1 survive only in a floating-point target, the reason <a class="term" data-term="hdr-rendering" href="glossary.html#hdr-rendering">HDR rendering</a> makes glow and fire look right.</p>
+              <p>Blending happens per <a class="term" data-term="render-target" data-forward href="glossary.html#render-target">render target</a>, on the stored values. A renderer that works in <a class="term" data-term="linear-colour" href="glossary.html#linear-colour">linear colour</a> blends light, which is why particle edges and fades look wrong in a renderer that does not, as <a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a> showed. Additive results above 1 survive only in a floating-point target, the reason <a class="term" data-term="hdr-rendering" href="glossary.html#hdr-rendering">HDR rendering</a> makes glow and fire look right.</p>
             </div>
 
             <div class="step">
@@ -535,7 +549,7 @@
                 </div>
                 <figcaption><b>A cut-out trades soft edges for freedom from sorting.</b> The alpha-tested leaf behaves like a solid object, which is why foliage, fences and hair cards almost always use it. Its hard edge aliases, and anti-aliasing techniques such as alpha to coverage or <a class="term" data-term="taa" data-forward href="glossary.html#taa">TAA</a> are what soften it again.</figcaption>
               </figure>
-              <p>It has two costs. A shader that can discard pixels cannot let the GPU write depth before it runs, so the early depth test from <a class="xref" data-ch="5.4">5.4</a> works less well; engines often draw <a class="term" data-term="alpha-tested-foliage" href="glossary.html#alpha-tested-foliage">alpha-tested foliage</a> in a depth-only pass first for this reason. And as a texture gets smaller in its mip levels, its averaged alpha drifts below the threshold, so distant trees lose leaves. Dithered transparency is a cousin. It discards a noisy pattern of pixels whose density follows alpha, to fake partial opacity, and usually relies on anti-aliasing such as TAA to smooth the pattern out. Godot's Alpha Hash mode is one example.</p>
+              <p>It has two costs. A shader that can discard pixels cannot let the GPU write depth before it runs, so the early depth test from <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4</a> works less well; engines often draw <a class="term" data-term="alpha-tested-foliage" href="glossary.html#alpha-tested-foliage">alpha-tested foliage</a> in a depth-only pass first for this reason. And as a texture gets smaller in its mip levels, its averaged alpha drifts below the threshold, so distant trees lose leaves. Dithered transparency is a cousin. It discards a noisy pattern of pixels whose density follows alpha, to fake partial opacity, and usually relies on anti-aliasing such as TAA to smooth the pattern out. Godot's Alpha Hash mode is one example.</p>
             </div>
 
             <div class="step">
@@ -627,7 +641,7 @@
               <div class="stat"><span class="value">166 MB</span><span class="what">of colour traffic per frame: 8 bytes read and 8 written per blended pixel</span></div>
               <div class="stat"><span class="value">10 GB/s</span><span class="what">at 60 fps, before the particle shaders read a single texture</span></div>
             </div>
-            <p>That is overdraw, measured. Every one of those 10.4 million pixels also runs a pixel shader, which <a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a> prices. On phones, where memory traffic also costs battery and heat, a few full-screen layers of smoke can be the single most expensive thing in a frame.</p>
+            <p>That is overdraw, measured. Every one of those 10.4 million pixels also runs a pixel shader, which <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a> prices. On phones, where memory traffic also costs battery and heat, a few full-screen layers of smoke can be the single most expensive thing in a frame.</p>
             <h3>What makes the cost grow</h3>
             <ul class="grows">
               <li><strong>Layers × screen area</strong><span>Smoke filling the screen in front of the camera is the worst case; the same effect far away costs a fraction.</span></li>
@@ -644,7 +658,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>These six pictures cover most of the bug reports in this area. Each has a typical cause and a short, checkable request.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-flickering-stripes-on-distant-surfaces">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A road laid on terrain, where jagged stripes of terrain show through the road surface.">
                     <defs><clipPath id="sy-zf-clip"><polygon points="70,120 170,120 140,20 100,20"/></clipPath></defs>
@@ -655,13 +669,13 @@
                     </g>
                   </svg>
                 </div>
-                <h4>Flickering stripes on distant surfaces</h4>
+                <h3>Flickering stripes on distant surfaces</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Z-fighting: two surfaces closer together than one depth step at that distance. Common with decals, roads on terrain, coplanar walls and a very small near plane.</dd></div>
                   <div><dt>Ask for</dt><dd>The near and far planes and whether reversed-Z is on; a depth bias for decals; and geometry fixes that separate coplanar faces.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-glass-hides-what-is-behind-it">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A glass pane in front of a box, where the part of the box behind the glass is missing.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -671,13 +685,13 @@
                     <path class="s-strong dash" d="M120,40 H180 M120,40 V100"/>
                   </svg>
                 </div>
-                <h4>Glass hides what is behind it</h4>
+                <h3>Glass hides what is behind it</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A transparent material writes depth, and something behind it was drawn after it, so it fails the depth test inside the glass's outline.</dd></div>
                   <div><dt>Ask for</dt><dd>Depth writes off for blended materials, transparents drawn after opaques, sorted back to front; a check of any custom depth or sort settings on that material.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-transparent-things-pop-in-front-of-each-other">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two frames side by side: smoke behind a character in the first, the same smoke drawn in front of the character in the second.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -690,26 +704,26 @@
                     <text class="t-small t-pix t-strong mid" x="180" y="124">frame 2</text>
                   </svg>
                 </div>
-                <h4>Transparent things pop in front of each other</h4>
+                <h3>Transparent things pop in front of each other</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Per-object sorting by bounds centre: large or overlapping transparent objects swap order when their centres pass each other as the camera moves.</dd></div>
                   <div><dt>Ask for</dt><dd>Splitting large transparent meshes, a sort priority for the pair that matters, or switching the effect to additive, cut-out or dithered so it no longer needs sorting.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-dark-or-bright-halos-around-cut-outs">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A leaf over a light sky with a dark halo around its edge.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
                     <path class="f-geo s-ink" stroke-width="5" stroke-opacity="0.7" d="M120,12 C150,24 160,60 144,90 C134,108 124,116 120,118 C116,116 106,108 96,90 C80,60 90,24 120,12 Z"/>
                   </svg>
                 </div>
-                <h4>Dark or bright halos around cut-outs</h4>
+                <h3>Dark or bright halos around cut-outs</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Straight-alpha textures filtered or mip-mapped: colour from invisible texels leaks into edge pixels.</dd></div>
                   <div><dt>Ask for</dt><dd>Premultiplied alpha in the texture and the blend mode, or a texture export that fills invisible texels with the edge colour.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-outlines-drawn-through-walls-or-missing">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character standing behind a wall, with its blue selection outline drawn through the wall.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -718,13 +732,13 @@
                     <rect class="s-acc w3" x="100" y="24" width="40" height="92" rx="18"/>
                   </svg>
                 </div>
-                <h4>Outlines drawn through walls, or missing</h4>
+                <h3>Outlines drawn through walls, or missing</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The outline pass ignores depth when it should not, or the stencil marks are never written: stencil not enabled for the pass, a wrong reference value, or a material that skips the marking draw.</dd></div>
                   <div><dt>Ask for</dt><dd>A <a class="term" data-term="frame-capture" data-forward href="glossary.html#frame-capture">frame capture</a> showing the stencil buffer after the marking pass, and the stencil and depth settings of both draws.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-foliage-thins-out-with-distance">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A near tree with full foliage and a distant tree whose leaves have mostly vanished.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -735,7 +749,7 @@
                     <circle class="s-geo dot-dash" cx="180" cy="72" r="18"/>
                   </svg>
                 </div>
-                <h4>Foliage thins out with distance</h4>
+                <h3>Foliage thins out with distance</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Alpha test on mip-mapped textures: averaged alpha in small mips falls below the threshold, so distant leaves are discarded.</dd></div>
                   <div><dt>Ask for</dt><dd>Mips generated to preserve coverage, a tuned threshold, or alpha to coverage; and a check with the camera at gameplay distance.</dd></div>
@@ -751,7 +765,7 @@
             <p>All three engines expose these ideas as material settings. The names differ; the hardware underneath is the same.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 (URP)</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 (URP)</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Opaque or blended</th>
@@ -816,7 +830,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs here name the material settings involved, describe the symptom with the camera movement that triggers it, and ask for the cheapest fix that removes the need for perfect sorting.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when transparent objects sort wrongly</span></div>
               <pre class="prompt-body">Engine: Unity 6, URP, PC and PS5. In the greenhouse level, glass panels in the roof sometimes hide the plants below them, and steam particles pop in front of and behind the glass as the camera pans.
 The glass uses the URP Lit shader, Surface Type Transparent, Blending Mode Alpha. The roof is one mesh of 120 panels. The steam is a particle system with Blending Mode Alpha.
@@ -832,7 +846,7 @@ The glass uses the URP Lit shader, Surface Type Transparent, Blending Mode Alpha
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when adding a selection or x-ray outline</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8, desktop. We need a 2-pixel selection outline on interactable objects, visible only where the object itself is visible, plus an optional x-ray silhouette when the object is behind a wall.
 
@@ -895,7 +909,7 @@ Design this with Custom Depth and the custom stencil:
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="5.6"></a> looks at the shaders themselves as a team meets them: the languages, the variants, the pipeline objects these settings live in, and the passes that make up a frame.</p>
+              <p><a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a> looks at the shaders themselves as a team meets them: the languages, the variants, the pipeline objects these settings live in, and the passes that make up a frame.</p>
             </div>
           </section>
 
@@ -915,7 +929,7 @@ Design this with Custom Depth and the custom stencil:
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="05-4-pixel-shaders.html" rel="prev"><span class="dir">Previous</span><span class="title">5.4 Pixel shaders and overdraw</span></a><a href="05-6-shaders-in-practice.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">5.6 Shaders in practice</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -925,7 +939,6 @@ Design this with Custom Depth and the custom stencil:
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/transparency-sorter.js"></script>

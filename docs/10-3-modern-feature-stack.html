@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>10.3 A modern feature stack · Graphics Handbook</title>
   <meta name="description" content="Unreal Engine 5's high-end frame taken apart: Nanite's visibility buffer, virtual shadow maps, Lumen in software and hardware ray tracing, TSR and MegaLights; what each replaces, what it costs and where it falls back, how scalability presets change them, how to read a game's feature list, and the same ideas in Unity 6 and Godot 4.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/10-3-modern-feature-stack.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="10.3 A modern feature stack">
+  <meta property="og:description" content="Unreal Engine 5's high-end frame taken apart: Nanite's visibility buffer, virtual shadow maps, Lumen in software and hardware ray tracing, TSR and MegaLights; what each replaces, what it costs and where it falls back, how scalability presets change them, how to read a game's feature list, and the same ideas in Unity 6 and Godot 4.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/10-3-modern-feature-stack.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">10.3</span> A modern feature stack</h1>
             <p class="lead">A high-end <a class="term" data-term="unreal-engine" href="glossary.html#unreal-engine">Unreal Engine</a> 5 frame is built around a handful of large systems: Nanite geometry, virtual <a class="term" data-term="shadow-map" href="glossary.html#shadow-map">shadow maps</a>, Lumen lighting, TSR upscaling and now MegaLights. This chapter takes that frame apart pass by pass, shows which older technique each system replaces, what it costs, where it falls back, and how to read a game's feature list and settings menu with that knowledge. It ends with the same ideas in Unity 6 and Godot 4.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.5">4.5 Level of detail</a>, <a class="xref" data-ch="7.5">7.5 Shadows at scale</a>, <a class="xref" data-ch="8.5">8.5 Real-time GI families</a>, <a class="xref" data-ch="9.3">9.3 Upscaling and frame generation</a>, <a class="xref" data-ch="10.1">10.1 A deferred frame, pass by pass</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="11.1">11.1 Frame budgets</a>, <a class="xref" data-ch="11.5">11.5 Profilers and the settings menu</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.5" href="04-5-level-of-detail.html">4.5 Level of detail</a>, <a class="xref" data-ch="7.5" href="07-5-shadows-at-scale.html">7.5 Shadows at scale</a>, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI families</a>, <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a>, <a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a>, <a class="xref" data-ch="11.5" href="11-5-profilers-settings.html">11.5 Profilers and the settings menu</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
 
@@ -82,7 +96,7 @@
 
             <div class="step">
               <h3 class="step-title" id="nanite-step"><span class="step-num">1</span> Nanite: geometry chosen per cluster</h3>
-              <p><a class="term" data-term="nanite" href="glossary.html#nanite">Nanite</a>, from <a class="xref" data-ch="4.5">4.5 Level of detail</a>, splits every mesh into a hierarchy of small clusters at import. Each frame the <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a> culls clusters and picks a detail level per cluster, the <a class="term" data-term="cluster-lod" href="glossary.html#cluster-lod">cluster LOD</a> idea, then rasterises what survives into a <a class="term" data-term="visibility-buffer" href="glossary.html#visibility-buffer">visibility buffer</a> that records which triangle covers each pixel. A second pass runs the materials once per pixel and writes an ordinary G-buffer, so lighting after it is the deferred frame of <a class="xref" data-ch="10.1">10.1</a>.</p>
+              <p><a class="term" data-term="nanite" href="glossary.html#nanite">Nanite</a>, from <a class="xref" data-ch="4.5" href="04-5-level-of-detail.html">4.5 Level of detail</a>, splits every mesh into a hierarchy of small clusters at import. Each frame the <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a> culls clusters and picks a detail level per cluster, the <a class="term" data-term="cluster-lod" href="glossary.html#cluster-lod">cluster LOD</a> idea, then rasterises what survives into a <a class="term" data-term="visibility-buffer" href="glossary.html#visibility-buffer">visibility buffer</a> that records which triangle covers each pixel. A second pass runs the materials once per pixel and writes an ordinary G-buffer, so lighting after it is the deferred frame of <a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1</a>.</p>
               <p>Epic's 2021 deep dive gave numbers for one frame of a UE5 demo on console, at about 1400p before upscaling to 4K: about 25 million triangles rasterised where a classic renderer would have needed over a billion, about 2.5 ms to cull and rasterise the visibility buffer, and about 2 ms for the material pass. Nanite draws opaque and masked materials only, and its 5.8 documentation lists the forward renderer, <a class="term" data-term="msaa" href="glossary.html#msaa">MSAA</a> and VR stereo rendering among the features it does not support.</p>
               <p>Ray tracing needs triangles in an <a class="term" data-term="acceleration-structure" href="glossary.html#acceleration-structure">acceleration structure</a>, so Unreal builds a simplified <dfn class="term" data-term="nanite-fallback-mesh">fallback mesh</dfn> for every Nanite mesh and puts that in the ray tracing scene by default. Its detail is set per mesh with <strong>Fallback Relative Error</strong>; too coarse a fallback shows up as wrong shadows and reflections in anything traced against it.</p>
               <figure>
@@ -95,7 +109,7 @@
 
             <div class="step">
               <h3 class="step-title" id="vsm-step"><span class="step-num">2</span> Virtual shadow maps: pages instead of cascades</h3>
-              <p><a class="term" data-term="virtual-shadow-maps" href="glossary.html#virtual-shadow-maps">Virtual shadow maps</a>, from <a class="xref" data-ch="7.5">7.5 Shadows at scale</a>, replace <a class="term" data-term="cascaded-shadow-maps" href="glossary.html#cascaded-shadow-maps">cascades</a> with one very large shadow map per light: 16,384 texels square, cut into 128 × 128 pages that are allocated and drawn only where on-screen pixels need them. A <a class="term" data-term="directional-light" href="glossary.html#directional-light">directional light</a> uses a clipmap of these, each level twice the radius of the one before; by default levels 6 to 22, from 64 cm around the camera to about 40 km.</p>
+              <p><a class="term" data-term="virtual-shadow-maps" href="glossary.html#virtual-shadow-maps">Virtual shadow maps</a>, from <a class="xref" data-ch="7.5" href="07-5-shadows-at-scale.html">7.5 Shadows at scale</a>, replace <a class="term" data-term="cascaded-shadow-maps" href="glossary.html#cascaded-shadow-maps">cascades</a> with one very large shadow map per light: 16,384 texels square, cut into 128 × 128 pages that are allocated and drawn only where on-screen pixels need them. A <a class="term" data-term="directional-light" href="glossary.html#directional-light">directional light</a> uses a clipmap of these, each level twice the radius of the one before; by default levels 6 to 22, from 64 cm around the camera to about 40 km.</p>
               <p>The trick that makes them affordable is <a class="term" data-term="shadow-caching" href="glossary.html#shadow-caching">caching</a>. A page that nothing changed keeps last frame's depth. Epic's documentation names the things that throw pages away: any movement of the light, and every frame for geometry deformed by skinning, World Position Offset or Pixel Depth Offset. New projects use virtual shadow maps by default, and Epic adds that a project that does not use Nanite is probably not a good fit for them.</p>
               <figure>
                 <div class="fig-frame">
@@ -107,7 +121,7 @@
 
             <div class="step">
               <h3 class="step-title" id="lumen-step"><span class="step-num">3</span> Lumen: two ways to trace, five quality levels</h3>
-              <p><a class="term" data-term="lumen" href="glossary.html#lumen">Lumen</a>, from <a class="xref" data-ch="8.5">8.5 Real-time GI families</a>, computes bounced light and reflections every frame. Its rays first try a screen trace through the <a class="term" data-term="depth-buffer" href="glossary.html#depth-buffer">depth buffer</a>. Rays that miss continue in one of two tracing modes. <dfn class="term" data-term="software-ray-tracing">Software ray tracing</dfn> marches through <a class="term" data-term="signed-distance-field" href="glossary.html#signed-distance-field">signed distance fields</a> of the scene, merged into one global distance field by default; it works on any GPU with Shader Model 6, and its tracing cost does not depend on how many instances overlap. Hardware <a class="term" data-term="ray-tracing" href="glossary.html#ray-tracing">ray tracing</a> tests rays against triangles and is enabled by default in 5.8; Epic recommends it on consoles at both 30 and 60 fps, but its cost grows with instances, and Epic advises fewer than 100,000 in the ray tracing scene on current consoles.</p>
+              <p><a class="term" data-term="lumen" href="glossary.html#lumen">Lumen</a>, from <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI families</a>, computes bounced light and reflections every frame. Its rays first try a screen trace through the <a class="term" data-term="depth-buffer" href="glossary.html#depth-buffer">depth buffer</a>. Rays that miss continue in one of two tracing modes. <dfn class="term" data-term="software-ray-tracing">Software ray tracing</dfn> marches through <a class="term" data-term="signed-distance-field" href="glossary.html#signed-distance-field">signed distance fields</a> of the scene, merged into one global distance field by default; it works on any GPU with Shader Model 6, and its tracing cost does not depend on how many instances overlap. Hardware <a class="term" data-term="ray-tracing" href="glossary.html#ray-tracing">ray tracing</a> tests rays against triangles and is enabled by default in 5.8; Epic recommends it on consoles at both 30 and 60 fps, but its cost grows with instances, and Epic advises fewer than 100,000 in the ray tracing scene on current consoles.</p>
               <p>Lumen's quality is set by two <a class="term" data-term="scalability" href="glossary.html#scalability">scalability</a> groups, <a class="term" data-term="global-illumination" href="glossary.html#global-illumination">global illumination</a> and reflections, and Epic states the budgets outright: 4 ms at 60 fps and 8 ms at 30 fps on consoles, at a 1080p internal resolution. Each level costs about half the one above. In 5.8 the Medium level became <dfn class="term" data-term="lumen-lite">Lumen Lite</dfn>, in Beta: an irradiance field of probes for GI and screen-space reflections, about twice as fast as High and aimed at Switch 2 and lower-end PCs at 60 fps.</p>
               <figure>
                 <div class="fig-frame">
@@ -119,7 +133,7 @@
 
             <div class="step">
               <h3 class="step-title" id="tsr-step"><span class="step-num">4</span> TSR: fewer pixels, more frames</h3>
-              <p><a class="term" data-term="tsr" href="glossary.html#tsr">TSR</a>, from <a class="xref" data-ch="9.3">9.3 Upscaling and frame generation</a>, is Unreal's built-in <a class="term" data-term="temporal-upscaling" href="glossary.html#temporal-upscaling">temporal upscaler</a>. It runs on any GPU with Shader Model 5 and on PS5 and Xbox Series, with code tuned for their AMD GPUs. It is what lets every pass before it run at a lower <a class="term" data-term="internal-resolution" href="glossary.html#internal-resolution">internal resolution</a>: Epic's Lumen budgets assume 1080p upscaled to 4K. Epic reports TSR's effective cost in Fortnite on PS5 and Xbox Series X as about 1.5 ms, with part of its work, about 0.5 ms, running on <a class="term" data-term="async-compute" href="glossary.html#async-compute">async compute</a>.</p>
+              <p><a class="term" data-term="tsr" href="glossary.html#tsr">TSR</a>, from <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a>, is Unreal's built-in <a class="term" data-term="temporal-upscaling" href="glossary.html#temporal-upscaling">temporal upscaler</a>. It runs on any GPU with Shader Model 5 and on PS5 and Xbox Series, with code tuned for their AMD GPUs. It is what lets every pass before it run at a lower <a class="term" data-term="internal-resolution" href="glossary.html#internal-resolution">internal resolution</a>: Epic's Lumen budgets assume 1080p upscaled to 4K. Epic reports TSR's effective cost in Fortnite on PS5 and Xbox Series X as about 1.5 ms, with part of its work, about 0.5 ms, running on <a class="term" data-term="async-compute" href="glossary.html#async-compute">async compute</a>.</p>
               <p>The cost of a low internal resolution is time. TSR builds each output pixel from samples gathered over several frames, and Epic gives the formula for how long a newly revealed area takes to reach one sample per pixel: 1000 ÷ (screen percentage² × frame rate) milliseconds. Fewer pixels or fewer <a class="term" data-term="fps" href="glossary.html#fps">frames per second</a> both make it slower to settle.</p>
               <figure>
                 <div class="fig-frame">
@@ -159,7 +173,7 @@
                 <div class="fig-frame">
 <svg class="dg is-wide" viewBox="0 0 900 246" role="img" aria-label="What four of Unreal's scalability groups do at each level. Global illumination: Low turns Lumen off for an unshadowed sky light; Medium is Lumen Lite where supported; High is Lumen at 60 fps on consoles, 4 ms; Epic is Lumen at 30 fps, 8 ms; Cinematic is for Movie Render Queue. Reflections: Medium uses screen-space reflections and rough specular from Lumen GI; High and Epic use Lumen reflections at 60 and 30 fps. Shadows, for classic shadow maps: Low one cascade at 512, Medium one cascade at 1024, High two cascades, Epic four cascades and eight penumbra rays for virtual shadow maps. Post-processing: Low turns motion blur, AO and depth of field off; Medium, High and Epic raise motion blur quality from 3 to 4, AO levels from 1 to 3 and depth of field quality from 1 to 2."><text class="t-caps" x="0" y="14">WHAT A PRESET CHANGES · FOUR OF UNREAL'S SCALABILITY GROUPS</text><text class="t-small t-strong mid" x="216" y="38">Low · 0</text><text class="t-small t-strong mid" x="358" y="38">Medium · 1</text><text class="t-small t-strong mid" x="500" y="38">High · 2</text><text class="t-small t-strong mid" x="642" y="38">Epic · 3</text><text class="t-small t-strong mid" x="796" y="38">Cinematic · 4</text><line class="s-strong" x1="0" y1="46" x2="900" y2="46"/><text class="t-small t-strong" x="0" y="68">Global illumination</text><text class="t-small t-mono t-muted" x="0" y="84">sg.GlobalIllumination…</text><text class="t-small mid" x="216" y="68">Lumen off;</text><text class="t-small mid" x="216" y="84">sky light only</text><text class="t-small mid" x="358" y="68">Lumen Lite</text><text class="t-small mid" x="358" y="84">where supported</text><rect class="f-lit-soft" x="434" y="52" width="132" height="42" rx="4"/><text class="t-small mid" x="500" y="68">Lumen, 60 fps</text><text class="t-small mid" x="500" y="84">console, 4 ms</text><rect class="f-lit-soft" x="576" y="52" width="132" height="42" rx="4"/><text class="t-small mid" x="642" y="68">Lumen, 30 fps</text><text class="t-small mid" x="642" y="84">console, 8 ms</text><text class="t-small mid" x="796" y="68">Movie Render</text><text class="t-small mid" x="796" y="84">Queue</text><line class="s-line" x1="0" y1="100" x2="900" y2="100"/><text class="t-small t-strong" x="0" y="122">Reflections</text><text class="t-small t-mono t-muted" x="0" y="138">sg.ReflectionQuality</text><text class="t-small t-muted mid" x="216" y="122">not described</text><text class="t-small t-muted mid" x="216" y="138">in the guide</text><text class="t-small mid" x="358" y="122">SSR; rough specular</text><text class="t-small mid" x="358" y="138">from Lumen GI</text><text class="t-small mid" x="500" y="122">Lumen reflections,</text><text class="t-small mid" x="500" y="138">60 fps target</text><text class="t-small mid" x="642" y="122">Lumen reflections,</text><text class="t-small mid" x="642" y="138">30 fps target</text><text class="t-small mid" x="796" y="122">Movie Render</text><text class="t-small mid" x="796" y="138">Queue</text><line class="s-line" x1="0" y1="154" x2="900" y2="154"/><text class="t-small t-strong" x="0" y="176">Shadows</text><text class="t-small t-mono t-muted" x="0" y="192">sg.ShadowQuality</text><text class="t-small mid" x="216" y="176">1 cascade,</text><text class="t-small mid" x="216" y="192">512 max</text><text class="t-small mid" x="358" y="176">1 cascade,</text><text class="t-small mid" x="358" y="192">1024 max</text><text class="t-small mid" x="500" y="176">2 cascades,</text><text class="t-small mid" x="500" y="192">1024 max</text><text class="t-small mid" x="642" y="176">4 cascades; VSM</text><text class="t-small mid" x="642" y="192">8 penumbra rays</text><text class="t-small t-muted mid" x="796" y="184">not listed</text><line class="s-line" x1="0" y1="208" x2="900" y2="208"/><text class="t-small t-strong" x="0" y="230">Post-processing</text><text class="t-small t-mono t-muted" x="0" y="244">sg.PostProcessQuality</text><text class="t-small mid" x="216" y="230">motion blur, AO,</text><text class="t-small mid" x="216" y="244">DOF off</text><text class="t-small mid" x="358" y="230">blur 3, AO 1,</text><text class="t-small mid" x="358" y="244">DOF 1</text><text class="t-small mid" x="500" y="230">blur 3, AO 2,</text><text class="t-small mid" x="500" y="244">DOF 2</text><text class="t-small mid" x="642" y="230">blur 4, AO 3,</text><text class="t-small mid" x="642" y="244">DOF 2</text><text class="t-small t-muted mid" x="796" y="236">not listed</text></svg>
                 </div>
-                <figcaption><b>One menu option sets many console variables.</b> The cells are from Epic's 5.8 scalability reference and Lumen performance guide; the shadow rows are for classic shadow maps, plus the eight penumbra rays virtual shadow maps use at Epic. Numbers such as blur 3 are the quality levels of the underlying variables (<code>r.MotionBlurQuality</code>, <code>r.AmbientOcclusionLevels</code>, <code>r.DepthOfFieldQuality</code>). <a class="xref" data-ch="11.5">11.5 Profilers and the settings menu</a> covers building a menu from these.</figcaption>
+                <figcaption><b>One menu option sets many console variables.</b> The cells are from Epic's 5.8 scalability reference and Lumen performance guide; the shadow rows are for classic shadow maps, plus the eight penumbra rays virtual shadow maps use at Epic. Numbers such as blur 3 are the quality levels of the underlying variables (<code>r.MotionBlurQuality</code>, <code>r.AmbientOcclusionLevels</code>, <code>r.DepthOfFieldQuality</code>). <a class="xref" data-ch="11.5" href="11-5-profilers-settings.html">11.5 Profilers and the settings menu</a> covers building a menu from these.</figcaption>
               </figure>
             </div>
 
@@ -227,61 +241,61 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>The stack breaks where content fights a system's assumptions: things that move, thin or overlapping geometry, too few pixels and too many lights.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-shadows-cost-milliseconds-in-a-forest">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A grid of shadow pages, almost all red because swaying trees redraw them every frame."><rect class="f-surface" x="0" y="0" width="240" height="130"/><rect class="f-pix-soft s-pix" x="20" y="14" width="24" height="24"/><rect class="f-pix-soft s-pix" x="44" y="14" width="24" height="24"/><rect class="f-pix-soft s-pix" x="68" y="14" width="24" height="24"/><rect class="f-acc-soft s-acc" x="92" y="14" width="24" height="24"/><rect class="f-pix-soft s-pix" x="20" y="38" width="24" height="24"/><rect class="f-pix-soft s-pix" x="44" y="38" width="24" height="24"/><rect class="f-pix-soft s-pix" x="68" y="38" width="24" height="24"/><rect class="f-pix-soft s-pix" x="92" y="38" width="24" height="24"/><rect class="f-pix-soft s-pix" x="20" y="62" width="24" height="24"/><rect class="f-pix-soft s-pix" x="44" y="62" width="24" height="24"/><rect class="f-acc-soft s-acc" x="68" y="62" width="24" height="24"/><rect class="f-pix-soft s-pix" x="92" y="62" width="24" height="24"/><path class="f-paint-green" d="M150,96 L170,30 L190,96 Z"/><path class="f-paint-green" d="M180,96 L204,40 L226,96 Z"/><path class="s-pix w2 round" d="M164,24 q6,-8 12,0 M200,34 q6,-8 12,0"/><text class="t-small t-pix t-strong mid" x="120" y="118">pages redrawn every frame</text></svg>
                 </div>
-                <h4>Shadows cost milliseconds in a forest</h4>
+                <h3>Shadows cost milliseconds in a forest</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Foliage animated with World Position Offset, skinned characters or a moving sun invalidate virtual shadow map pages every frame, so the cache saves nothing.</dd></div>
                   <div><dt>Ask for</dt><dd>The Cached Page visualisation in a busy shot, WPO bounds clamped, Shadow Cache Invalidation Behavior set where motion is static, and large casters as Nanite.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-light-leaking-through-thin-walls">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark room with a bright leak of light along the base of a thin wall."><defs><filter id="s103-l" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130"/><rect class="f-surface s-strong" x="116" y="10" width="6" height="104"/><rect class="f-paint-daylight" x="122" y="10" width="118" height="104" fill-opacity="0.5"/><rect class="f-paint-daylight" x="70" y="96" width="50" height="18" fill-opacity="0.7" filter="url(#s103-l)"/><text class="t-small t-on-buf-dark mid" x="58" y="40">dark room</text><text class="t-small t-on-buf-dark mid" x="120" y="126">light leaks under a thin wall</text></svg>
                 </div>
-                <h4>Light leaking through thin walls</h4>
+                <h3>Light leaking through thin walls</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Software ray tracing sees meshes as distance fields; walls thinner than the field can represent, or a whole room imported as one mesh, let rays through.</dd></div>
                   <div><dt>Ask for</dt><dd>The Mesh Distance Field view of the room, walls as separate meshes with enough thickness, a higher distance field resolution where needed, or hardware ray tracing.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-smears-and-softness-in-motion">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A fast-moving object leaving a blurred smear behind it."><defs><filter id="s103-s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130"/><rect class="f-paint-candle" x="40" y="46" width="110" height="34" fill-opacity="0.5" filter="url(#s103-s)"/><rect class="f-paint-candle" x="150" y="44" width="40" height="38"/><text class="t-small t-on-buf-dark mid" x="120" y="114">smear at 50% screen, 30 fps</text></svg>
                 </div>
-                <h4>Smears and softness in motion</h4>
+                <h3>Smears and softness in motion</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A low screen percentage at a low frame rate: TSR needs four frames for one sample per pixel at 50%, and at 30 fps that is 133 ms of visible reconstruction.</dd></div>
                   <div><dt>Ask for</dt><dd>Captures of fast motion in each graphics mode, the TSR settings per mode, and a higher internal resolution or frame rate where motion matters most.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-noisy-or-ghosting-lighting-with-many-lamps">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A floor lit by many overlapping lamps, speckled with noise where the lights overlap."><rect class="f-buf-lo" x="0" y="0" width="240" height="130"/><circle class="f-paint-tungsten" cx="60" cy="60" r="40" fill-opacity="0.35"/><circle class="f-paint-tungsten" cx="110" cy="60" r="40" fill-opacity="0.35"/><circle class="f-paint-tungsten" cx="160" cy="60" r="40" fill-opacity="0.35"/><rect class="f-buf-hi" x="92" y="40" width="3" height="3"/><rect class="f-buf-hi" x="104" y="56" width="3" height="3"/><rect class="f-buf-hi" x="120" y="48" width="3" height="3"/><rect class="f-buf-hi" x="132" y="66" width="3" height="3"/><rect class="f-buf-lo" x="112" y="70" width="4" height="4"/><rect class="f-buf-lo" x="98" y="62" width="4" height="4"/><rect class="f-buf-hi" x="140" y="44" width="3" height="3"/><rect class="f-buf-hi" x="86" y="74" width="3" height="3"/><text class="t-small t-on-buf-dark mid" x="120" y="120">noise where lights overlap</text></svg>
                 </div>
-                <h4>Noisy or ghosting lighting with many lamps</h4>
+                <h3>Noisy or ghosting lighting with many lamps</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too many important lights over the same pixels for MegaLights' fixed sample budget, often lights with large ranges or placed partly inside walls.</dd></div>
                   <div><dt>Ask for</dt><dd>The light complexity view, light ranges, cones and barn doors narrowed, small clusters merged into <a class="term" data-term="area-light" href="glossary.html#area-light">area lights</a>, and lights moved out of geometry.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-shadows-and-reflections-that-do-not-match-the-mesh">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A detailed statue whose ray-traced shadow is a crude blocky shape."><rect class="f-surface" x="0" y="0" width="240" height="130"/><path class="f-geo-soft s-geo" d="M60,100 L60,60 Q70,30 80,60 L84,40 Q90,26 96,40 L100,60 L100,100 Z"/><path class="f-shade" d="M130,100 L130,64 L150,64 L150,50 L166,50 L166,100 Z" fill-opacity="0.5"/><text class="t-small t-muted mid" x="80" y="118">mesh</text><text class="t-small t-pix t-strong mid" x="150" y="118">its traced shadow</text></svg>
                 </div>
-                <h4>Shadows and reflections that do not match the mesh</h4>
+                <h3>Shadows and reflections that do not match the mesh</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Ray tracing sees the simplified fallback mesh, or culls distant objects from the ray tracing scene, so shadows from MegaLights and hardware Lumen reflections show a blockier or missing shape.</dd></div>
                   <div><dt>Ask for</dt><dd>The shadow caster mismatch view, Fallback Relative Error lowered on the meshes that show it, and the ray tracing culling radius checked.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-frame-time-jumps-in-dense-areas">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-time graph that is fine in one area and spikes in a dense city area full of instances."><rect class="f-surface" x="0" y="0" width="240" height="130"/><line class="s-strong" x1="12" y1="104" x2="228" y2="104"/><line class="s-acc dash" x1="12" y1="52" x2="228" y2="52"/><rect class="f-acc-soft s-acc" x="16" y="64" width="10" height="40"/><rect class="f-acc-soft s-acc" x="30" y="64" width="10" height="40"/><rect class="f-acc-soft s-acc" x="44" y="62" width="10" height="42"/><rect class="f-acc-soft s-acc" x="58" y="64" width="10" height="40"/><rect class="f-acc-soft s-acc" x="72" y="63" width="10" height="41"/><rect class="f-pix" x="100" y="40" width="10" height="64"/><rect class="f-pix" x="114" y="36" width="10" height="68"/><rect class="f-pix" x="128" y="38" width="10" height="66"/><rect class="f-pix" x="142" y="34" width="10" height="70"/><rect class="f-pix" x="156" y="38" width="10" height="66"/><text class="t-small t-muted mid" x="48" y="120">open field</text><text class="t-small t-pix t-strong mid" x="140" y="120">dense city block</text></svg>
                 </div>
-                <h4>Frame time jumps in dense areas</h4>
+                <h3>Frame time jumps in dense areas</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Hardware ray tracing pays per instance to rebuild the top-level acceleration structure, and slows on large overlapping meshes; a kit-bashed district can pass Epic's 100,000-instance guidance.</dd></div>
                   <div><dt>Ask for</dt><dd>Ray tracing active instances from <code>stat SceneRendering</code> in the worst area, ray tracing culling settings, and huge or layered meshes removed from the ray tracing scene.</dd></div>
@@ -296,7 +310,7 @@
             <p>Where to switch each idea on, what it requires, and what each engine documents for it.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Geometry</th>
@@ -345,7 +359,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Feature-stack briefs go well when they name the mode and its budget, the weakest target, and ask for fallbacks as well as settings.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when planning graphics modes for a UE5 console game</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Nanite, Lumen with hardware ray tracing, virtual shadow maps, TSR. Targets: PS5, Xbox Series X and Series S. Modes: Performance 60 fps, Quality 30 fps, 4K output.
 
@@ -360,7 +374,7 @@
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Review</span><span class="use-when">Use when a level runs over budget with the full stack on</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, 60 fps Performance mode on PS5. The jungle level runs at 19 ms on the GPU. stat GPU: VSM 4.6 ms, Lumen 5.1 ms, Nanite 3.8 ms, TSR 1.5 ms, rest 4.0 ms.
 
@@ -414,7 +428,7 @@
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="11.1"></a> turns every number in Part 10 into a budget: where the milliseconds go, which side limits the frame, and how to tell.</p>
+              <p><a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a> turns every number in Part 10 into a budget: where the milliseconds go, which side limits the frame, and how to tell.</p>
             </div>
           </section>
 
@@ -426,12 +440,12 @@
               <li>Unreal Engine release notes: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-5-release-notes?application_version=5.5">5.5</a> (MegaLights Experimental), <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-7-release-notes?application_version=5.7">5.7</a> (Beta) and <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8">5.8</a> (entering Production Ready; Lumen Lite in Beta).</li>
               <li>Unity 6.6: <a href="https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/in-urp/reduce-draw-calls-urp/reduce-rendering-work-on-cpu/gpu-resident-drawer">enable the GPU Resident Drawer</a>, <a href="https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/in-urp/gpu-culling">GPU occlusion culling</a>, <a href="https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/lod/level-of-detail">introduction to level of detail</a>, <a href="https://docs.unity.com/en-us/engine/6000.6/manual/xr/graphics/untethered-device-optimization">optimise for untethered XR devices</a>.</li>
               <li>Godot 4.7: <a href="https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html">overview of renderers</a>, <a href="https://docs.godotengine.org/en/stable/tutorials/3d/mesh_lod.html">mesh level of detail</a>, <a href="https://docs.godotengine.org/en/stable/tutorials/3d/lights_and_shadows.html">3D lights and shadows</a>, <a href="https://docs.godotengine.org/en/stable/tutorials/3d/resolution_scaling.html">resolution scaling</a>.</li>
-              <li>The earlier chapters this one builds on carry the detail and their own sources: <a class="xref" data-ch="4.5">4.5</a> for Nanite and cluster LOD, <a class="xref" data-ch="7.5">7.5</a> for shadows, <a class="xref" data-ch="8.5">8.5</a> for Lumen and the other GI families, <a class="xref" data-ch="9.3">9.3</a> for TSR, STP and FSR.</li>
+              <li>The earlier chapters this one builds on carry the detail and their own sources: <a class="xref" data-ch="4.5" href="04-5-level-of-detail.html">4.5</a> for Nanite and cluster LOD, <a class="xref" data-ch="7.5" href="07-5-shadows-at-scale.html">7.5</a> for shadows, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5</a> for Lumen and the other GI families, <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3</a> for TSR, STP and FSR.</li>
             </ul>
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="10-2-mobile-frame.html" rel="prev"><span class="dir">Previous</span><span class="title">10.2 A mobile frame</span></a><a href="11-1-frame-budgets.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">11.1 Frame budgets</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -441,7 +455,6 @@
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

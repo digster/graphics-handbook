@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>6.3 Texture memory · Graphics Handbook</title>
   <meta name="description" content="Why textures fill GPU memory and how games fit them: block compression, the BCn family, ASTC and ETC2 on mobile, texture streaming and pools, virtual texturing, budgets, and how each breaks.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/06-3-texture-memory.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="6.3 Texture memory">
+  <meta property="og:description" content="Why textures fill GPU memory and how games fit them: block compression, the BCn family, ASTC and ETC2 on mobile, texture streaming and pools, virtual texturing, budgets, and how each breaks.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/06-3-texture-memory.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">6.3</span> Texture memory</h1>
             <p class="lead">Textures are usually the biggest thing in GPU memory. Games fit them by storing them in compressed formats the GPU can read directly, and by keeping only the detail the camera can currently see.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="6.1">6.1 Textures and UVs</a>, <a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="3.5">3.5 CPUs, GPUs and graphics APIs</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.4">6.4 Normal maps and fake detail</a>, <a class="xref" data-ch="11.4">11.4 Memory, streaming and hitches</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a>, <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPUs, GPUs and graphics APIs</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.4" href="06-4-normal-maps.html">6.4 Normal maps and fake detail</a>, <a class="xref" data-ch="11.4" href="11-4-memory-hitches.html">11.4 Memory, streaming and hitches</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
@@ -127,7 +141,7 @@
 
             <div class="step">
               <h3 class="step-title" id="why-textures-are-big"><span class="step-num">1</span> Why textures are big</h3>
-              <p>An <dfn class="term" data-term="uncompressed-format">uncompressed format</dfn> such as RGBA8 stores every texel in full: red, green, blue and alpha, one byte each, so 32 <dfn class="term" data-term="bits-per-pixel">bits per pixel</dfn>. Memory is then width × height × 4 bytes. A 4096 × 4096 texture is 64 MB. Its mipmaps, the half-size, quarter-size and smaller copies that <a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a> explains, add one third more: 85.3 MB.</p>
+              <p>An <dfn class="term" data-term="uncompressed-format">uncompressed format</dfn> such as RGBA8 stores every texel in full: red, green, blue and alpha, one byte each, so 32 <dfn class="term" data-term="bits-per-pixel">bits per pixel</dfn>. Memory is then width × height × 4 bytes. A 4096 × 4096 texture is 64 MB. Its mipmaps, the half-size, quarter-size and smaller copies that <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a> explains, add one third more: 85.3 MB.</p>
               <p>The file the artist saved is not what the GPU uses. When the engine <a class="term" data-term="asset-cooking" href="glossary.html#asset-cooking">cooks</a> a texture for a platform, it decodes the PNG or TGA and re-encodes it in a GPU format. The figure compares the three ways the same image can exist.</p>
               <figure>
                 <div class="fig-frame">
@@ -176,7 +190,7 @@
                     <text class="t-strong t-acc" x="650" y="278">yes: fixed 16 bytes a block</text>
                   </svg>
                 </div>
-                <figcaption><b>Small on disk is not small on the GPU.</b> PNG and JPEG save space with codes of varying length, so the only way to reach a pixel is to decode everything before it. GPU formats keep a fixed size per texel or per block, so the texture unit can compute where any texel lives, the same trick a <a class="term" data-term="vertex-buffer" href="glossary.html#vertex-buffer">vertex buffer</a>'s stride uses in <a class="xref" data-ch="4.2">4.2 Vertex buffers</a>.</figcaption>
+                <figcaption><b>Small on disk is not small on the GPU.</b> PNG and JPEG save space with codes of varying length, so the only way to reach a pixel is to decode everything before it. GPU formats keep a fixed size per texel or per block, so the texture unit can compute where any texel lives, the same trick a <a class="term" data-term="vertex-buffer" href="glossary.html#vertex-buffer">vertex buffer</a>'s stride uses in <a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2 Vertex buffers</a>.</figcaption>
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
@@ -359,7 +373,7 @@
 
             <div class="step">
               <h3 class="step-title" id="choosing-formats"><span class="step-num">5</span> Which format for which map</h3>
-              <p>A material's textures hold different kinds of data, and each kind has a natural format. Colour that people look at is stored in sRGB, the gamma-encoded form <a class="xref" data-ch="3.2">3.2 Colour</a> describes, and decoded to linear values when sampled. Everything else is data: normals, roughness, masks. Data must be stored linear, with sRGB off, or the decoding bends the numbers.</p>
+              <p>A material's textures hold different kinds of data, and each kind has a natural format. Colour that people look at is stored in sRGB, the gamma-encoded form <a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour</a> describes, and decoded to linear values when sampled. Everything else is data: normals, roughness, masks. Data must be stored linear, with sRGB off, or the decoding bends the numbers.</p>
               <p>Packing several masks into the channels of one texture is <a class="term" data-term="channel-packing" href="glossary.html#channel-packing">channel packing</a>. A common layout puts <a class="term" data-term="ambient-occlusion" data-forward href="glossary.html#ambient-occlusion">ambient occlusion</a>, roughness and metalness in red, green and blue. It saves a texture sample and a file, but formats that share endpoints between channels, such as BC1 and BC7, can let one channel's pattern leak into another.</p>
               <figure>
                 <div class="fig-frame">
@@ -680,7 +694,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Texture memory problems show up as a handful of recognisable pictures. Each points at a setting.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-blurry-for-a-moment-then-sharp">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="The same brick wall twice: blurred on the left, sharp on the right, with an arrow labelled a moment later between them.">
                     <defs>
@@ -695,13 +709,13 @@
                     <line class="s-acc w2" x1="106" y1="65" x2="134" y2="65" marker-end="url(#sy-arr)"/>
                   </svg>
                 </div>
-                <h4>Blurry for a moment, then sharp</h4>
+                <h3>Blurry for a moment, then sharp</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Streaming is catching up after a load, a teleport or a camera cut. Only small mips are in memory until the large ones arrive from disk.</dd></div>
                   <div><dt>Ask for</dt><dd>Preloading the textures around spawn points and cutscene cameras before the cut, and a check of how many requests are queued at that moment.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-textures-stay-soft-everywhere">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A blurred brick wall beside a gauge bar that overflows its limit line.">
                     <defs>
@@ -717,13 +731,13 @@
                     <text class="t-small t-muted" x="196" y="40">pool</text>
                   </svg>
                 </div>
-                <h4>Textures stay soft everywhere</h4>
+                <h3>Textures stay soft everywhere</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The mips the camera wants do not fit the streaming pool or budget, so the streamer keeps dropping top mips. Often a few oversized textures are crowding out everything else.</dd></div>
                   <div><dt>Ask for</dt><dd>The streaming stats at that spot, a list of the largest textures resident there, and a plan to cut their size or format before anyone raises the pool.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-blocky-steps-in-smooth-gradients">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A smooth sky gradient rendered as visible blocky steps.">
                     <rect class="f-buf-hi" x="10" y="15" width="220" height="100"/>
@@ -738,13 +752,13 @@
                     <rect class="s-strong" x="10" y="15" width="220" height="100"/>
                   </svg>
                 </div>
-                <h4>Blocky steps in smooth gradients</h4>
+                <h3>Blocky steps in smooth gradients</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A sky, UI panel or soft gradient compressed with BC1 or a large ASTC block. Four shades per 4 × 4 block cannot follow a slow gradient, and 5:6:5 endpoints add banding.</dd></div>
                   <div><dt>Ask for</dt><dd>BC7 or a smaller ASTC block for that texture, uncompressed for UI, and a side-by-side capture to confirm the fix is worth its memory.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-blocky-speckled-normal-maps">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A shaded sphere whose lighting breaks into square blocks with odd bright and dark speckles.">
                     <defs>
@@ -761,13 +775,13 @@
                     <circle class="s-strong" cx="120" cy="65" r="52"/>
                   </svg>
                 </div>
-                <h4>Blocky, speckled normal maps</h4>
+                <h3>Blocky, speckled normal maps</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A normal map compressed as colour: BC1 or BC3 instead of BC5, often with sRGB still on. The X and Y precision is too low and the gamma curve bends the vectors.</dd></div>
                   <div><dt>Ask for</dt><dd>An import rule that detects normal maps by name or folder and forces the engine's normal map setting, plus a scan for existing offenders.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-one-mask-leaks-into-another">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three mask channels side by side; a stripe pattern from the first faintly appears in the second and third.">
                     <rect class="f-buf-hi s-strong" x="14" y="24" width="64" height="64"/>
@@ -781,13 +795,13 @@
                     <text class="t-mono t-small mid" x="194" y="106">B · metal</text>
                   </svg>
                 </div>
-                <h4>One mask leaks into another</h4>
+                <h3>One mask leaks into another</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Unrelated masks packed into one BC1 or BC7 texture. Those formats share endpoints across channels, so a strong pattern in one channel bends the values of the others.</dd></div>
                   <div><dt>Ask for</dt><dd>BC7 at higher encoder quality, moving the most important mask to its own BC4 texture, or a different packing; compare the decoded channels, not the source file.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-crashes-or-long-loads-on-older-phones">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A phone outline beside a memory bar that shoots past its limit.">
                     <rect class="f-surface s-strong" x="40" y="12" width="60" height="106" rx="10"/>
@@ -798,7 +812,7 @@
                     <text class="t-small t-muted" x="130" y="98">RAM limit</text>
                   </svg>
                 </div>
-                <h4>Crashes or long loads on older phones</h4>
+                <h3>Crashes or long loads on older phones</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The device does not support the format the build shipped, so the engine decompresses textures on load. Unity, for example, unpacks ASTC to uncompressed RGBA32 on devices without it: four times the memory or more.</dd></div>
                   <div><dt>Ask for</dt><dd>The supported formats of the low-end test devices, the build's per-platform texture format settings, and a fallback build or ETC2 default where needed.</dd></div>
@@ -814,7 +828,7 @@
             <p>All three engines pick a GPU format at import or cook time from a few per-texture settings. They differ most in streaming, where Godot has only just caught up.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Choosing the format</th>
@@ -873,7 +887,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Texture work is mostly audit and settings, which suits an AI with access to the project. Give it the platform, the budget in numbers and the measurement you trust, and ask for a list it can justify, not a blanket change.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when textures do not fit the budget</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.7. Targets: PS5 and a minimum-spec PC with a 6 GB graphics card.
 The texture streaming pool is over budget in our two biggest levels on the PC target, and textures look soft there.
@@ -889,7 +903,7 @@ The texture streaming pool is over budget in our two biggest levels on the PC ta
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when textures load blurry</span></div>
               <pre class="prompt-body">Unity 6, URP, Mipmap Streaming on. After every cutscene cut and every fast-travel, ground and wall textures are blurry for 1 to 2 seconds on our Android target, then sharpen. On PC the blur is barely visible.
 
@@ -951,7 +965,7 @@ Find out whether this is the memory budget or loading speed. Report Texture.desi
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="6.4"></a> looks inside the texture that BC5 exists for: the normal map, and the other tricks that fake detail on flat triangles.</p>
+              <p><a class="xref" data-ch="6.4" href="06-4-normal-maps.html">6.4 Normal maps and fake detail</a> looks inside the texture that BC5 exists for: the normal map, and the other tricks that fake detail on flat triangles.</p>
             </div>
           </section>
 
@@ -972,7 +986,7 @@ Find out whether this is the memory budget or loading speed. Report Texture.desi
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="06-2-filtering-mipmaps.html" rel="prev"><span class="dir">Previous</span><span class="title">6.2 Filtering and mipmaps</span></a><a href="06-4-normal-maps.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">6.4 Normal maps and fake detail</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -982,7 +996,6 @@ Find out whether this is the memory budget or loading speed. Report Texture.desi
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

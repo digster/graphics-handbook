@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>1.2 Who does what · Graphics Handbook</title>
   <meta name="description" content="The roles that make a game's graphics: concept, 3D, technical, lighting and VFX artists, gameplay, engine, graphics and tools programmers, producers and QA. Who hands what to whom, who owns each graphics decision, and where AI agents fit.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/01-2-who-does-what.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="1.2 Who does what">
+  <meta property="og:description" content="The roles that make a game's graphics: concept, 3D, technical, lighting and VFX artists, gameplay, engine, graphics and tools programmers, producers and QA. Who hands what to whom, who owns each graphics decision, and where AI agents fit.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/01-2-who-does-what.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">1.2</span> Who does what</h1>
             <p class="lead">A game's graphics pass through many hands on the way to the screen: artists who design and build, technical artists who connect art to the engine, programmers who build the renderer and the tools, and producers and testers who keep it moving and honest. Knowing who makes what and who owns each decision tells you who should brief, review and sign off any piece of work, including work an AI agent does.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="1.1">1.1 From idea to gold master</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="1.3">1.3 The content pipeline</a>, <a class="xref" data-ch="12.2">12.2 Briefing AI on graphics work</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="1.1" href="01-1-idea-to-gold.html">1.1 From idea to gold master</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="1.3" href="01-3-content-pipeline.html">1.3 The content pipeline</a>, <a class="xref" data-ch="12.2" href="12-2-briefing-ai.html">12.2 Briefing AI on graphics work</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
             </dl>
           </header>
 
@@ -204,7 +218,7 @@
                 <li>The <strong>lighting artist</strong> lights the market, which is when the stall's materials are judged under the real light of the game.</li>
                 <li>The <strong>performance review</strong> captures the market on target hardware. If it is over budget, a fix list goes back to whichever step caused the cost.</li>
               </ol>
-              <p>Every arrow carries more than a file. It carries a spec, such as scale, budgets and naming, and an acceptance check. When one of those is missing, the next person either guesses or sends the work back. <a class="xref" data-ch="1.3">1.3 The content pipeline</a> follows the files themselves through the tools and formats.</p>
+              <p>Every arrow carries more than a file. It carries a spec, such as scale, budgets and naming, and an acceptance check. When one of those is missing, the next person either guesses or sends the work back. <a class="xref" data-ch="1.3" href="01-3-content-pipeline.html">1.3 The content pipeline</a> follows the files themselves through the tools and formats.</p>
             </div>
 
             <div class="step">
@@ -292,7 +306,7 @@
                     <text class="t-small t-muted" x="676" y="229">serving every layer</text>
                   </svg>
                 </div>
-                <figcaption><b>Same title, different floors.</b> When a frame is slow, the cause can sit on any floor: a gameplay script doing too much, a costly rendering feature, a streaming stall, or a driver problem. Knowing which floor each programmer owns tells you who to send the capture to first. <a class="xref" data-ch="2.1">2.1 Anatomy of an engine</a> takes the stack apart properly.</figcaption>
+                <figcaption><b>Same title, different floors.</b> When a frame is slow, the cause can sit on any floor: a gameplay script doing too much, a costly rendering feature, a streaming stall, or a driver problem. Knowing which floor each programmer owns tells you who to send the capture to first. <a class="xref" data-ch="2.1" href="02-1-engine-anatomy.html">2.1 Anatomy of an engine</a> takes the stack apart properly.</figcaption>
               </figure>
               <p>On most teams that use a commercial engine, there are few or no engine programmers: the engine's maker does that work. Graphics programmers on those teams spend more time configuring, extending and profiling the engine's renderer than writing a new one.</p>
             </div>
@@ -645,7 +659,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Role problems look like technical problems from the outside. These five are the commonest in graphics work.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-art-that-fails-late">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two blocks labelled art and code with a gap between them, and assets falling into the gap.">
                     <rect class="f-solid s-strong" x="12" y="62" width="84" height="56"/>
@@ -658,13 +672,13 @@
                     <path class="s-muted dash" d="M70,40 Q100,20 112,46"/>
                   </svg>
                 </div>
-                <h4>Art that fails late</h4>
+                <h3>Art that fails late</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Nobody owns the space between art and code. Budgets exist on paper, but no import check enforces them and nobody profiles art content until alpha.</dd></div>
                   <div><dt>Ask for</dt><dd>A named owner of budgets and import rules, technical artist or not, and automatic checks that run on every new asset.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-every-shader-tweak-waits-for-a-programmer">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A queue of seven request tickets waiting in front of a single person.">
                     <g class="f-surface s-strong">
@@ -675,13 +689,13 @@
                     <text class="t-small t-pix" x="10" y="108">waiting days</text>
                   </svg>
                 </div>
-                <h4>Every shader tweak waits for a programmer</h4>
+                <h3>Every shader tweak waits for a programmer</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Materials are hand-written shaders with nothing exposed, so artists queue for the one graphics programmer for every colour, tiling or roughness change.</dd></div>
                   <div><dt>Ask for</dt><dd>A material library with the common settings exposed, built and owned by a technical artist, with the programmer reviewing its cost.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-lighting-redone-again-and-again">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A level floor plan with light bulbs, a moved wall and a red circular arrow meaning redo.">
                     <rect class="f-surface s-strong" x="14" y="18" width="150" height="96"/>
@@ -694,13 +708,13 @@
                     <path class="f-pix" d="M190,22 L200,30 L188,36 Z"/>
                   </svg>
                 </div>
-                <h4>Lighting redone again and again</h4>
+                <h3>Lighting redone again and again</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Lighting started before level geometry was locked, and nobody told the lighting artist when walls moved. Each change triggers relighting, and rebaking where lighting is baked.</dd></div>
                   <div><dt>Ask for</dt><dd>A geometry lock date per level before final lighting, and a notification whenever a locked level changes.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-performance-found-by-players">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-time graph that is flat until a launch line, then spikes, with player speech bubbles.">
                     <line class="s-ink dash" x1="10" y1="70" x2="230" y2="70"/>
@@ -712,13 +726,13 @@
                     <text class="t-small mid" x="42" y="32">lag!</text>
                   </svg>
                 </div>
-                <h4>Performance found by players</h4>
+                <h3>Performance found by players</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>QA tested function on development PCs, and nobody owned scripted performance captures on the target hardware, so regressions were never measured before release.</dd></div>
                   <div><dt>Ask for</dt><dd>Automated captures of fixed scenes and camera paths on each target, every build, with an owner for each regression.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-agent-output-with-no-owner">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="An agent box with an arrow going straight into the build, bypassing a reviewer who is crossed out.">
                     <rect class="f-acc-soft s-acc" x="12" y="44" width="56" height="38" rx="4"/>
@@ -731,7 +745,7 @@
                     <path class="s-pix w2" d="M108,92 L132,116 M132,92 L108,116"/>
                   </svg>
                 </div>
-                <h4>Agent output with no owner</h4>
+                <h3>Agent output with no owner</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Agent-written shaders, tools or assets were merged because they worked on one machine, without review by the person in the matching role.</dd></div>
                   <div><dt>Ask for</dt><dd>A rule that every agent change names its human reviewer by role, using the right-hand column of the slice figure as the review checklist.</dd></div>
@@ -746,7 +760,7 @@
             <p>Each engine gives the graphics roles their own tools. Knowing their names helps you match a task, and an agent's output, to the role that should review it.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Technical artists: materials</th>
@@ -789,7 +803,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>When you brief an agent on role-shaped work, say which role it is drafting for, who will review the result, and what that reviewer will check. That gives the agent the acceptance check the handoff would normally carry.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when assets keep arriving over budget</span></div>
               <pre class="prompt-body">You are drafting a tool for our technical artist, who will review it before any artist uses it.
 Engine: Unity 6.6, URP. Targets: PC and mid-range Android phones.
@@ -806,7 +820,7 @@ Write an editor tool that checks every newly imported model and texture against 
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Plan</span><span class="use-when">Use when nobody is sure who owns a graphics decision</span></div>
               <pre class="prompt-body">Our team: 1 art director, 6 3D artists, 1 technical artist who also does VFX, no dedicated lighting artist, 2 programmers (one mostly rendering), 1 producer, external QA. Unreal Engine 5.7, PC and consoles.
 
@@ -863,7 +877,7 @@ Draft a RACI grid for these graphics decisions: visual target, frame-time and me
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="1.3"></a> follows the files these people hand each other, from the tools artists use to the cooked data the game loads.</p>
+              <p><a class="xref" data-ch="1.3" href="01-3-content-pipeline.html">1.3 The content pipeline</a> follows the files these people hand each other, from the tools artists use to the cooked data the game loads.</p>
             </div>
           </section>
 
@@ -882,7 +896,7 @@ Draft a RACI grid for these graphics decisions: visual target, frame-time and me
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="01-1-idea-to-gold.html" rel="prev"><span class="dir">Previous</span><span class="title">1.1 From idea to gold master</span></a><a href="01-3-content-pipeline.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">1.3 The content pipeline</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -892,7 +906,6 @@ Draft a RACI grid for these graphics decisions: visual target, frame-time and me
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

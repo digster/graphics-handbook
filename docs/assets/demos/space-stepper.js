@@ -210,7 +210,7 @@
       h("table", { class: "byte-table" }, [
         h("caption", { class: "visually-hidden", text: "The tracked corner of the house in every space" }),
         h("thead", null, [h("tr", null, ["Space", "x", "y", "z", "w", ""].map(function (t) {
-          return h("th", { scope: "col", text: t });
+          return t ? h("th", { scope: "col", text: t }) : h("td");
         }))]),
         tableBody
       ])

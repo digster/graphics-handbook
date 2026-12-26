@@ -625,8 +625,13 @@
       return { x: Math.max(6, Math.min(SCENE.w - 6, p.x)), y: Math.max(6, Math.min(SCENE.h - 6, p.y)) };
     }
     function toScene(pt) { return { x: pt.x - SX, y: pt.y - SY }; }
+    function sayWhere() {
+      HB.sliderValue(hStart, state.o.x, 0, SCENE.w, "Ray starts at " + Math.round(state.o.x) + ", " + Math.round(state.o.y));
+      HB.sliderValue(hAim, state.aim.x, 0, SCENE.w, "Ray aims at " + Math.round(state.aim.x) + ", " + Math.round(state.aim.y));
+    }
     function moved() {
       stopPlay();
+      sayWhere();
       recompute(true);
     }
     HB.draggable(svg, hStart, {
@@ -664,6 +669,7 @@
     hAim.addEventListener("keydown", keyMove("aim"));
 
     syncPlay();
+    sayWhere();
     recompute(true);
     if (log) log.debug("ready", BVH.nodes.length + " nodes, " + TRIS.length + " triangles");
   }

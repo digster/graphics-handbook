@@ -427,7 +427,7 @@
         text = "Every pixel reads its own normal, so slopes facing the light brighten and the rest darken, on a surface that is perfectly flat.";
       }
       note.textContent = text;
-      handle.setAttribute("aria-valuetext", "Light from " + where + ", " + elev + " degrees up");
+      HB.sliderValue(handle, state.lx * 100, 0, 100, "Light from " + where + ", " + elev + " degrees up");
       litCanvas.setAttribute("aria-label", "A flat square of " + state.surface + " lit from " + where + ". Normal map " + mode.toLowerCase() + ".");
       mapCanvas.setAttribute("aria-label", state.mapOn
         ? "The normal map texture: mostly blue-purple, with redder and greener tints where the surface tilts."

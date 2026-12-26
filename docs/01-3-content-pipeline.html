@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>1.3 The content pipeline · Graphics Handbook</title>
   <meta name="description" content="How art travels from artists' tools into a shipped game: DCC tools, source and cooked assets, baking, FBX, glTF and USD, import, cooking, version control and locking, and automatic validation.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/01-3-content-pipeline.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="1.3 The content pipeline">
+  <meta property="og:description" content="How art travels from artists' tools into a shipped game: DCC tools, source and cooked assets, baking, FBX, glTF and USD, import, cooking, version control and locking, and automatic validation.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/01-3-content-pipeline.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">1.3</span> The content pipeline</h1>
             <p class="lead">Every model and texture in a game starts as a large, editable file in an artist's tool and ships as a small file built for one platform. The content pipeline is the chain of tools, people and checks that turns one into the other for every file in the game, without losing anyone's work.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="1.1">1.1 From idea to gold master</a>, <a class="xref" data-ch="1.2">1.2 Who does what</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="1.4">1.4 Platforms and what they change</a>, <a class="xref" data-ch="2.1">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="6.3">6.3 Texture memory</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="1.1" href="01-1-idea-to-gold.html">1.1 From idea to gold master</a>, <a class="xref" data-ch="1.2" href="01-2-who-does-what.html">1.2 Who does what</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="1.4" href="01-4-platforms.html">1.4 Platforms and what they change</a>, <a class="xref" data-ch="2.1" href="02-1-engine-anatomy.html">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
@@ -201,7 +215,7 @@
           <!-- ============ 3. How it works ============ -->
           <section class="beat" id="how" data-beat="how">
             <h2 class="beat-title"><span class="beat-num">3</span> How it works</h2>
-            <p>Follow the lantern from the first sketch to the shipped game. There are eight steps, and the roles named here are covered in <a class="xref" data-ch="1.2">1.2 Who does what</a>.</p>
+            <p>Follow the lantern from the first sketch to the shipped game. There are eight steps, and the roles named here are covered in <a class="xref" data-ch="1.2" href="01-2-who-does-what.html">1.2 Who does what</a>.</p>
 
             <div class="step">
               <h3 class="step-title" id="dcc-tools"><span class="step-num">1</span> Artists' tools and source files</h3>
@@ -253,7 +267,7 @@
             <div class="step">
               <h3 class="step-title" id="high-to-low"><span class="step-num">2</span> From sculpt to game mesh</h3>
               <p>Fine detail is easiest to sculpt with millions of polygons, far more than a game can draw for one prop. A game version of the lantern might have around 8,000 <a class="term" data-term="triangle" data-forward href="glossary.html#triangle">triangles</a>, and further away it switches to simpler versions still (<a class="term" data-term="lod" data-forward href="glossary.html#lod">level of detail</a>, chapter 4.5).</p>
-              <p><dfn class="term" data-term="retopology">Retopology</dfn> builds that light <a class="term" data-term="mesh" data-forward href="glossary.html#mesh">mesh</a> over the sculpt, by hand or with automatic tools, with edges placed where the shape and any animation need them. The artist then unwraps it: cuts the surface along seams and flattens it onto a square, so that every triangle gets its own area of a 2D texture. That gives each corner of the mesh its <a class="term" data-term="uv" data-forward href="glossary.html#uv">UV coordinates</a>. Chapter <a class="xref" data-ch="6.1">6.1 Textures and UVs</a> covers unwrapping in depth.</p>
+              <p><dfn class="term" data-term="retopology">Retopology</dfn> builds that light <a class="term" data-term="mesh" data-forward href="glossary.html#mesh">mesh</a> over the sculpt, by hand or with automatic tools, with edges placed where the shape and any animation need them. The artist then unwraps it: cuts the surface along seams and flattens it onto a square, so that every triangle gets its own area of a 2D texture. That gives each corner of the mesh its <a class="term" data-term="uv" data-forward href="glossary.html#uv">UV coordinates</a>. Chapter <a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a> covers unwrapping in depth.</p>
             </div>
 
             <div class="step">
@@ -523,7 +537,7 @@
 <text class="t-acc t-strong mid" x="826" y="276">0.09 MB</text>
                   </svg>
                 </div>
-                <figcaption><b>One source, many cooked outputs.</b> An example cook of the lantern's colour map. Each platform gets a resolution that suits its memory and a compression format its GPU reads directly: <a class="term" data-term="bc7" data-forward href="glossary.html#bc7">BC7</a> on PCs and consoles, <a class="term" data-term="astc" data-forward href="glossary.html#astc">ASTC</a> on phones. Sizes include the full chain of smaller copies GPUs use for distant surfaces. Chapter <a class="xref" data-ch="6.3">6.3 Texture memory</a> explains the formats.</figcaption>
+                <figcaption><b>One source, many cooked outputs.</b> An example cook of the lantern's colour map. Each platform gets a resolution that suits its memory and a compression format its GPU reads directly: <a class="term" data-term="bc7" data-forward href="glossary.html#bc7">BC7</a> on PCs and consoles, <a class="term" data-term="astc" data-forward href="glossary.html#astc">ASTC</a> on phones. Sizes include the full chain of smaller copies GPUs use for distant surfaces. Chapter <a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a> explains the formats.</figcaption>
               </figure>
               <p>Cooking is slow, so engines cache what it produces. Unreal keeps the results in a <dfn class="term" data-term="derived-data-cache">derived data cache</dfn> (DDC); a shared DDC means that once one person or build machine has processed an asset, nobody else repeats the work. Unity Accelerator plays the same role for Unity, storing import results, compiled shaders and compressed textures for the whole team.</p>
               <p>Finally the cooked content is packed into a <dfn class="term" data-term="build">build</dfn>: a runnable copy of the game for one platform, made of compiled code plus a few large files of cooked assets. Unreal's packaging runs build, cook, stage and package in turn and writes <code>.pak</code> files, alongside <code>.utoc</code> and <code>.ucas</code> containers for its newer loader. Godot exports a <code>.pck</code> file. Unity puts content in the player build, and content loaded separately ships as AssetBundles, usually managed through the Addressables package.</p>
@@ -689,7 +703,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Pipeline failures usually show up as art problems. Their cause is almost always a setting, a missing check or a missing lock. These six turn up on most projects.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-wrong-size">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A doorway and a person beside a lantern far taller than both.">
                     <rect class="f-sunken s-strong" x="22" y="58" width="34" height="62"/>
@@ -704,13 +718,13 @@
                     <text class="t-small t-pix t-strong" x="208" y="64">×100</text>
                   </svg>
                 </div>
-                <h4>Wrong size</h4>
+                <h3>Wrong size</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The DCC tool and the engine disagree about units, often centimetres against metres, so models arrive 100 times too big or too small.</dd></div>
                   <div><dt>Ask for</dt><dd>One export preset per tool with the unit stated, and a validation check that flags props whose size is outside a sensible range.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-lying-on-its-side">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A lantern lying on its side on the floor, with a dashed outline showing where it should stand upright.">
                     <g class="dash">
@@ -728,13 +742,13 @@
                     <text class="t-small t-muted" x="14" y="24">Z up or Y up?</text>
                   </svg>
                 </div>
-                <h4>Lying on its side</h4>
+                <h3>Lying on its side</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>One tool treats Z as up and the other treats Y as up, and the export did not convert, so every model arrives rotated by 90 degrees.</dd></div>
                   <div><dt>Ask for</dt><dd>The axis settings in the export preset and the importer, fixed once at the source rather than by rotating objects in each level.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-bake-artefacts">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A baked metal plate with dark smears along one edge and a rivet that appears doubled.">
                     <rect class="f-acc-soft s-strong" x="40" y="14" width="160" height="104"/>
@@ -746,13 +760,13 @@
                     <polygon class="f-shade" fill-opacity="0.4" points="120,118 132,96 144,118"/>
                   </svg>
                 </div>
-                <h4>Bake artefacts</h4>
+                <h3>Bake artefacts</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The cage or ray distance is wrong, so rays miss the sculpt or hit the wrong part of it; or the map was baked with a different tangent basis from the one the engine uses.</dd></div>
                   <div><dt>Ask for</dt><dd>The baker's cage settings and the engine's normal map settings side by side, and a shared baking preset that matches the engine.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-overwritten-work">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two copies of the same file, one from Ana and one from Ben, collide; Ben's copy is crossed out.">
                     <path class="f-acc-soft s-acc" d="M30,22 H82 L96,36 V104 H30 Z"/>
@@ -763,13 +777,13 @@
                     <path class="s-muted w15" d="M100,64 H138"/>
                   </svg>
                 </div>
-                <h4>Overwritten work</h4>
+                <h3>Overwritten work</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Two people edited the same binary file without a lock. Only one version can be kept.</dd></div>
                   <div><dt>Ask for</dt><dd>Every binary file type marked lockable or exclusive-checkout in version control, set up before work starts, and a rule for who may break a lock.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-missing-textures-or-links">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A lantern drawn in a pink and white checkerboard, the placeholder engines show for a missing texture.">
                     <defs>
@@ -784,13 +798,13 @@
                     <rect class="s-strong" x="90" y="98" width="60" height="14"/>
                   </svg>
                 </div>
-                <h4>Missing textures or links</h4>
+                <h3>Missing textures or links</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A file was moved or renamed outside the editor, so the asset database lost track of it, or it was never submitted to version control.</dd></div>
                   <div><dt>Ask for</dt><dd>Moves and renames done inside the editor only, and a CI check that fails the build on any reference to a missing asset.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-works-on-my-machine">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A build pipeline of sync, cook and package where the cook step has failed with a missing file.">
                     <rect class="f-surface s-strong" x="14" y="30" width="58" height="34" rx="5"/>
@@ -804,7 +818,7 @@
                     <text class="t-mono t-small t-pix mid" x="120" y="112">missing: T_Lantern_N</text>
                   </svg>
                 </div>
-                <h4>Works on my machine</h4>
+                <h3>Works on my machine</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The change relied on a file that exists on one artist's machine but was never submitted, or on stale cached data. The build machine starts clean and fails.</dd></div>
                   <div><dt>Ask for</dt><dd>A cook on CI for every submitted change, so the failure reaches the person who caused it the same day, before the rest of the team syncs it.</dd></div>
@@ -820,7 +834,7 @@
             <p>All three engines follow the same pipeline: import, cache, cook, package. They differ in which formats they read natively, what they keep in version control and how teams share processed data.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Model formats</th>
@@ -875,7 +889,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Pipeline work suits AI agents well: it is code, rules and scripts more than art. Good briefs name the engine and version control, give the rules as numbers, and say where the check must run.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when you want an automatic asset check</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8. Version control: Perforce. Build machines cook PC, PS5 and Xbox Series X|S every night.
 
@@ -893,7 +907,7 @@ Use the Data Validation plugin so the rules run on save and with -run=DataValida
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when imported models arrive at the wrong size or angle</span></div>
               <pre class="prompt-body">Since we moved prop modelling from Maya to Blender, new props import into Unity 6 with a scale of 100 and rotated 90 degrees onto their backs. Props made in Maya last month still import correctly. We export FBX with Blender's default settings.
 
@@ -957,7 +971,7 @@ Find the cause in our export and import settings. Compare one old Maya prop with
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="1.4"></a> looks at the platforms those cooked builds are made for, and what each one changes about the game.</p>
+              <p><a class="xref" data-ch="1.4" href="01-4-platforms.html">1.4 Platforms and what they change</a> looks at the platforms those cooked builds are made for, and what each one changes about the game.</p>
             </div>
           </section>
 
@@ -980,7 +994,7 @@ Find the cause in our export and import settings. Compare one old Maya prop with
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="01-2-who-does-what.html" rel="prev"><span class="dir">Previous</span><span class="title">1.2 Who does what</span></a><a href="01-4-platforms.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">1.4 Platforms and what they change</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -990,7 +1004,6 @@ Find the cause in our export and import settings. Compare one old Maya prop with
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

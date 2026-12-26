@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>2.4 The engine landscape · Graphics Handbook</title>
   <meta name="description" content="Unreal Engine, Unity with URP and HDRP, Godot and custom engines: what each calls things, which hardware each aims at, how their renderers differ, what they cost and when studios build their own.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/02-4-engine-landscape.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="2.4 The engine landscape">
+  <meta property="og:description" content="Unreal Engine, Unity with URP and HDRP, Godot and custom engines: what each calls things, which hardware each aims at, how their renderers differ, what they cost and when studios build their own.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/02-4-engine-landscape.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">2.4</span> The engine landscape</h1>
             <p class="lead">Teams choose between three general-purpose engines, Unreal Engine, Unity and Godot, or build their own. Each names the same ideas differently, aims at different hardware and charges in a different way, and the choice shapes a project for years.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="2.1">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="2.3">2.3 Scenes, objects and components</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.3">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="10.3">10.3 A modern feature stack</a>, <a class="xref" data-ch="12.5">12.5 Decision guides</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="2.1" href="02-1-engine-anatomy.html">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="2.3" href="02-3-scenes-objects.html">2.3 Scenes, objects and components</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="10.3" href="10-3-modern-feature-stack.html">10.3 A modern feature stack</a>, <a class="xref" data-ch="12.5" href="12-5-decision-guides.html">12.5 Decision guides</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
             </dl>
           </header>
 
@@ -120,7 +134,7 @@
             <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
             <p>A game engine gives a team a ready-made editor, renderer, physics, audio and build system, so it can spend its time on the game. Three general-purpose engines are in wide use today.</p>
             <p><dfn class="term" data-term="unreal-engine">Unreal Engine</dfn>, made by Epic Games, is written in C++ and aims first at high-end PCs and consoles. Its fifth version is known for features that let artists use very detailed models and fully dynamic lighting. <dfn class="term" data-term="unity">Unity</dfn>, made by Unity Technologies, is scripted in C# and runs on a very wide range of platforms, from phones and headsets to consoles. <dfn class="term" data-term="godot">Godot</dfn> is free and open source, supported by the Godot Foundation, with its own scripting language, GDScript.</p>
-            <p>All three share the ideas from <a class="xref" data-ch="2.3">2.3 Scenes, objects and components</a>: a <a class="term" data-term="scene" href="glossary.html#scene">scene</a> full of objects built from components, saved as reusable <a class="term" data-term="prefab" href="glossary.html#prefab">prefabs</a>. They name those ideas differently, ship different renderers and charge in different ways.</p>
+            <p>All three share the ideas from <a class="xref" data-ch="2.3" href="02-3-scenes-objects.html">2.3 Scenes, objects and components</a>: a <a class="term" data-term="scene" href="glossary.html#scene">scene</a> full of objects built from components, saved as reusable <a class="term" data-term="prefab" href="glossary.html#prefab">prefabs</a>. They name those ideas differently, ship different renderers and charge in different ways.</p>
             <div class="analogy">
               <div>
                 <span class="label">Everyday comparison</span>
@@ -203,7 +217,7 @@
             <div class="step">
               <h3 class="step-title" id="unity-pipelines"><span class="step-num">2</span> Unity's render pipelines: URP and HDRP</h3>
               <p>A <dfn class="term" data-term="render-pipeline">render pipeline</dfn> is the part of an engine that decides how each frame is drawn: which passes run, in what order, with which lighting model. Most engines have one, with settings. Unity offers more than one, and each project picks one at the start; URP and HDRP are both built on Unity's Scriptable Render Pipeline system.</p>
-              <p>The <dfn class="term" data-term="urp">Universal Render Pipeline</dfn> (URP) runs on every platform Unity supports and is tuned for the <a class="term" data-term="tile-based-gpu" data-forward href="glossary.html#tile-based-gpu">tile-based GPUs</a> in phones and standalone headsets. It offers four <a class="term" data-term="rendering-path" data-forward href="glossary.html#rendering-path">rendering paths</a>, Forward, Forward+, Deferred and Deferred+, which <a class="xref" data-ch="7.3">7.3</a> explains. The <dfn class="term" data-term="hdrp">High Definition Render Pipeline</dfn> (HDRP) targets PCs, Xbox and PlayStation with physically based light units, materials such as skin, hair and eyes, volumetric effects and <a class="term" data-term="ray-tracing" data-forward href="glossary.html#ray-tracing">ray tracing</a> where the hardware supports it.</p>
+              <p>The <dfn class="term" data-term="urp">Universal Render Pipeline</dfn> (URP) runs on every platform Unity supports and is tuned for the <a class="term" data-term="tile-based-gpu" data-forward href="glossary.html#tile-based-gpu">tile-based GPUs</a> in phones and standalone headsets. It offers four <a class="term" data-term="rendering-path" data-forward href="glossary.html#rendering-path">rendering paths</a>, Forward, Forward+, Deferred and Deferred+, which <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3</a> explains. The <dfn class="term" data-term="hdrp">High Definition Render Pipeline</dfn> (HDRP) targets PCs, Xbox and PlayStation with physically based light units, materials such as skin, hair and eyes, volumetric effects and <a class="term" data-term="ray-tracing" data-forward href="glossary.html#ray-tracing">ray tracing</a> where the hardware supports it.</p>
               <p>Unity's render pipeline strategy for 2026 changed the balance. URP is where new work goes, and Unity strongly encourages it for new projects. HDRP receives stability and critical fixes, with no new features planned, though Unity 6.5 added HDRP support for Nintendo Switch 2. The older Built-In Render Pipeline is deprecated as of Unity 6.5.</p>
               <figure>
                 <div class="fig-frame">
@@ -530,7 +544,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Engine choices rarely fail on day one. They fail months later, when a platform, a feature or a bill arrives that nobody checked for.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-the-pipeline-cannot-reach-a-platform">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A box labelled HDRP with an arrow to a VR headset, blocked by a cross.">
                     <rect class="f-acc-soft s-acc" x="16" y="44" width="70" height="40" rx="6"/>
@@ -543,13 +557,13 @@
                     <text class="t-small t-muted mid" x="191" y="104">standalone VR</text>
                   </svg>
                 </div>
-                <h4>The pipeline cannot reach a platform</h4>
+                <h3>The pipeline cannot reach a platform</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The project chose HDRP, which runs on desktop, Xbox and PlayStation (and Switch 2 from Unity 6.5). A later port to phones or a standalone headset has no HDRP to run on, and moving to URP means converting every shader and material.</dd></div>
                   <div><dt>Ask for</dt><dd>A table of every target platform against the chosen pipeline or renderer, agreed in pre-production before content is made.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-feature-is-missing-on-one-target">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two small game frames. The desktop one has soft fog bands; the web one is flat with no fog.">
                     <rect class="f-surface s-strong" x="14" y="24" width="100" height="72" rx="4"/>
@@ -562,13 +576,13 @@
                     <text class="t-small t-pix mid" x="176" y="112">web: no fog</text>
                   </svg>
                 </div>
-                <h4>A feature is missing on one target</h4>
+                <h3>A feature is missing on one target</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The feature exists in one renderer only. Godot web exports must use Compatibility, which has no volumetric fog or real-time GI; Unreal's Virtual Shadow Maps need Shader Model 6.6 GPUs.</dd></div>
                   <div><dt>Ask for</dt><dd>A per-platform feature list with a fallback for each missing feature, and builds on the weakest target from early on.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-code-written-for-the-wrong-version">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three lines of code; the word Spatial is struck through and Node3D is written beside it.">
                     <rect class="f-sunken s-strong" x="14" y="18" width="212" height="94" rx="4"/>
@@ -580,13 +594,13 @@
                     <text class="t-mono t-small t-muted" x="42" y="92">pass</text>
                   </svg>
                 </div>
-                <h4>Code written for the wrong version</h4>
+                <h3>Code written for the wrong version</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>An AI answer or tutorial targets another version or pipeline, such as Godot 3 node names (<code>Spatial</code> became <code>Node3D</code> in Godot 4) or Unity surface shaders, which only the Built-In pipeline supports.</dd></div>
                   <div><dt>Ask for</dt><dd>Engine, version and pipeline at the top of every brief, and code that compiles in the real project before anyone reviews it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-upgrades-stall">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A version timeline from 5.4 to 5.8; the engine has reached 5.8 but the project marker is stuck at 5.4.">
                     <line class="s-strong w15" x1="24" y1="64" x2="216" y2="64"/>
@@ -602,13 +616,13 @@
                     <text class="t-small t-acc end" x="222" y="40">engine today</text>
                   </svg>
                 </div>
-                <h4>Upgrades stall</h4>
+                <h3>Upgrades stall</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The project fell several versions behind, with local engine changes and plugins that each need porting, so every upgrade gets bigger and is put off again.</dd></div>
                   <div><dt>Ask for</dt><dd>An upgrade policy: which LTS or hotfix line to follow, when to move, and a branch where each upgrade is tested before it lands.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-licence-bill-nobody-planned">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A revenue line rising across a dashed threshold line labelled 200K, with the crossing point highlighted.">
                     <line class="s-strong" x1="20" y1="110" x2="226" y2="110"/>
@@ -619,13 +633,13 @@
                     <text class="t-small t-pix" x="160" y="74">seats due</text>
                   </svg>
                 </div>
-                <h4>A licence bill nobody planned</h4>
+                <h3>A licence bill nobody planned</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The licence was chosen for the studio as it was. Funding pushed it past Unity's $200,000 Personal limit, or a game passed Unreal's $1 million, and the budget had no line for seats or royalties.</dd></div>
                   <div><dt>Ask for</dt><dd>A licence check at every funding round and launch, with costs modelled at three revenue levels.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-the-engine-eats-the-team">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two groups of people dots: a large group labelled engine and a small group labelled game.">
                     <g class="f-pix-soft s-pix">
@@ -639,7 +653,7 @@
                     <text class="t-small t-acc mid" x="192" y="98">game</text>
                   </svg>
                 </div>
-                <h4>The engine eats the team</h4>
+                <h3>The engine eats the team</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A custom engine needs constant work for new platforms, GPU features and tools. Halo Studios gave keeping its team focused on games, rather than engines, as a reason to move to Unreal.</dd></div>
                   <div><dt>Ask for</dt><dd>The engine team's headcount and roadmap set against what the next game needs, reviewed every year.</dd></div>
@@ -654,7 +668,7 @@
             <p>The landscape in one table. Unity's two pipelines get a column each because they differ in platforms, features and future.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Version checked</th>
@@ -730,7 +744,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Engine facts change faster than any model's training data. Good briefs pin the version, ask for sources with dates, and make the AI show its arithmetic. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing an engine for a new project</span></div>
               <pre class="prompt-body">We are choosing an engine for a new game.
 Team: 12 people, 4 programmers who know C# and some C++, no engine programmers.
@@ -750,7 +764,7 @@ Cite the official documentation or pricing page for every platform and licence c
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Version pin</span><span class="use-when">Use at the top of any engine coding request</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, Universal Render Pipeline, Forward+ rendering path. Target: Android phones and Meta Quest 3.
 Do not use Built-In Render Pipeline features such as surface shaders or Built-In-only post-processing. Do not use HDRP components.
@@ -809,7 +823,7 @@ Task: add a soft glow around the lanterns in the courtyard using a URP Volume.</
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="3.1"></a> starts the foundations: what a pixel is, and how an image gets from the GPU to the screen.</p>
+              <p><a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a> starts the foundations: what a pixel is, and how an image gets from the GPU to the screen.</p>
             </div>
           </section>
 
@@ -832,7 +846,7 @@ Task: add a soft glow around the lanterns in the courtyard using a URP Volume.</
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="02-3-scenes-objects.html" rel="prev"><span class="dir">Previous</span><span class="title">2.3 Scenes, objects and components</span></a><a href="03-1-pixels-displays.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">3.1 Pixels and displays</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -842,7 +856,6 @@ Task: add a soft glow around the lanterns in the courtyard using a URP Volume.</
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>8.2 Baked lighting · Graphics Handbook</title>
   <meta name="description" content="How lightmaps, lightmap UVs, light probes, spherical harmonics and probe volumes store bounced light computed ahead of time, what baking costs in memory and artists' time, how bakes break, and how to brief and review baked-lighting work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/08-2-baked-lighting.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="8.2 Baked lighting">
+  <meta property="og:description" content="How lightmaps, lightmap UVs, light probes, spherical harmonics and probe volumes store bounced light computed ahead of time, what baking costs in memory and artists' time, how bakes break, and how to brief and review baked-lighting work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/08-2-baked-lighting.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">8.2</span> Baked lighting</h1>
             <p class="lead">The oldest and still the most common way to get bounced light into a game is to compute it in the editor, store it in textures and probes, and read it back for almost nothing at run time. This chapter shows what is stored where, what that costs in memory and in artists' time, and how bakes go wrong.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1">8.1 Direct and indirect light</a>, <a class="xref" data-ch="7.1">7.1 Lights</a>, <a class="xref" data-ch="6.1">6.1 Textures and UVs</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.3">8.3 Ambient occlusion</a>, <a class="xref" data-ch="8.5">8.5 Real-time GI families</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a>, <a class="xref" data-ch="7.1" href="07-1-lights.html">7.1 Lights</a>, <a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3 Ambient occlusion</a>, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI families</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
 
@@ -136,7 +150,7 @@
               </div>
               <div>
                 <span class="label">The problem it solves</span>
-                <p>Bounced light, <a class="term" data-term="global-illumination" href="glossary.html#global-illumination">global illumination</a>, needs light from every direction at every point (<a class="xref" data-ch="8.1">8.1</a>). Computing that every frame is expensive enough that real-time methods are a chapter of their own. Baking does it once, at film quality, and makes it nearly free to display, which is why phones, handhelds and most games with fixed lighting still use it.</p>
+                <p>Bounced light, <a class="term" data-term="global-illumination" href="glossary.html#global-illumination">global illumination</a>, needs light from every direction at every point (<a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1</a>). Computing that every frame is expensive enough that real-time methods are a chapter of their own. Baking does it once, at film quality, and makes it nearly free to display, which is why phones, handhelds and most games with fixed lighting still use it.</p>
               </div>
             </div>
             <aside class="note" data-kind="lead">
@@ -195,14 +209,14 @@
                     <text class="t-small t-muted" x="560" y="216">rays per texel, for millions of texels.</text>
                   </svg>
                 </div>
-                <figcaption><b>A bake is millions of small light-gathering jobs.</b> The texel sits in shadow, out of the sun, yet it is far from black: light reaches it off the sunlit floor patch, the walls and the ceiling. The lightmapper averages many such rays per texel. This is the same bounced light as <a class="xref" data-ch="8.1">8.1</a>'s bounce room, computed once and kept.</figcaption>
+                <figcaption><b>A bake is millions of small light-gathering jobs.</b> The texel sits in shadow, out of the sun, yet it is far from black: light reaches it off the sunlit floor patch, the walls and the ceiling. The lightmapper averages many such rays per texel. This is the same bounced light as <a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1</a>'s bounce room, computed once and kept.</figcaption>
               </figure>
               <p>The settings that matter are the number of bounces, the number of samples per texel and the area to bake carefully. Unreal's Lightmass emits photons across the whole level, so a <strong>Lightmass Importance Volume</strong> around the playable area keeps the effort there; outside it, surfaces get one lower-quality bounce. Its <strong>Build, Lighting Quality</strong> presets run from Preview ("gets the point across, but at least it is fast") to Production ("looks awesome, takes a while"). Unity sets <strong>Max Bounces</strong> (default 2) and direct and indirect sample counts in the Lighting window; Godot's LightmapGI has <strong>Bounces</strong> (default 3) and <a class="term" data-term="quality-preset" data-forward href="glossary.html#quality-preset">quality presets</a> from Low to Ultra.</p>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="lightmap-uvs"><span class="step-num">2</span> Lightmap UVs: a second, unique layout</h3>
-              <p>A lightmap is a texture, so the mesh needs <a class="term" data-term="uv" href="glossary.html#uv">UV coordinates</a> to find its texels (<a class="xref" data-ch="6.1">6.1</a>). The UVs used for the material usually cannot serve. Material UVs are free to overlap and repeat: every plank of a floor can use the same wood texture, and both sides of a symmetrical prop can share one half of its texture. Light is different on every plank and on each side of the prop, so each spot needs its own texel.</p>
+              <p>A lightmap is a texture, so the mesh needs <a class="term" data-term="uv" href="glossary.html#uv">UV coordinates</a> to find its texels (<a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1</a>). The UVs used for the material usually cannot serve. Material UVs are free to overlap and repeat: every plank of a floor can use the same wood texture, and both sides of a symmetrical prop can share one half of its texture. Light is different on every plank and on each side of the prop, so each spot needs its own texel.</p>
               <p><dfn class="term" data-term="lightmap-uvs">Lightmap UVs</dfn> are a second set of coordinates in which every face has its own space, nothing overlaps, and each <a class="term" data-term="uv-island" href="glossary.html#uv-island">UV island</a> has a margin of empty texels around it. Unity stores them in the mesh's second UV channel, <code>Mesh.uv2</code>, which its documentation also calls UV1. Unreal reads the channel named by the mesh's <strong>Lightmap Coordinate Index</strong>; Godot calls it UV2. All three engines can generate them on import.</p>
               <figure>
                 <div class="fig-frame">
@@ -353,7 +367,7 @@
 
             <div class="step">
               <h3 class="step-title" id="mobility"><span class="step-num">4</span> Light mobility: how much of each light is baked</h3>
-              <p>Chapter <a class="xref" data-ch="7.1">7.1</a> introduced <a class="term" data-term="static-light" href="glossary.html#static-light">static</a> and <a class="term" data-term="dynamic-light" href="glossary.html#dynamic-light">dynamic</a> lights. <dfn class="term" data-term="light-mobility">Light mobility</dfn> is the setting on each light that picks between them, with a middle option that bakes some of the light and computes the rest every frame. It is the main switch between quality, speed and freedom.</p>
+              <p>Chapter <a class="xref" data-ch="7.1" href="07-1-lights.html">7.1</a> introduced <a class="term" data-term="static-light" href="glossary.html#static-light">static</a> and <a class="term" data-term="dynamic-light" href="glossary.html#dynamic-light">dynamic</a> lights. <dfn class="term" data-term="light-mobility">Light mobility</dfn> is the setting on each light that picks between them, with a middle option that bakes some of the light and computes the rest every frame. It is the main switch between quality, speed and freedom.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 296" role="img" aria-label="Left: a table of the three mobility settings. Static, called Baked in Unity and Static bake mode in Godot: direct light, bounced light and shadows all baked. Stationary or Mixed: bounced light and static objects' shadows baked, direct light computed every frame, and moving objects cast real-time shadows. Movable, Realtime or Godot's Disabled bake mode: nothing baked. Godot's default Dynamic bake mode bakes only the bounce. Right: a floor plan with four stationary lights whose ranges overlap in one area, which is allowed, and a fifth overlapping them, marked with a cross: in Unreal it falls back to fully dynamic shadows at a considerable cost.">
@@ -526,7 +540,7 @@
                 </div>
                 <figcaption><b>Nine numbers are enough for soft light.</b> Left: the nine SH shapes, from band 0 to band 2. Right: a probe near a window. The light arriving is sharp, but the light a matte surface receives is a blur of it, because each surface gathers its whole half-sphere (<a class="term" data-term="irradiance" href="glossary.html#irradiance">irradiance</a>, 8.1). One number per channel gives the average from all directions; four get the main direction; nine follow the exact curve to within a few per cent in this example.</figcaption>
               </figure>
-              <p>That is why three bands, nine numbers per <a class="term" data-term="colour-channel" href="glossary.html#colour-channel">colour channel</a>, became the standard. Ravi Ramamoorthi and Pat Hanrahan showed in 2001 that nine coefficients describe the irradiance from a distant environment with average errors of around 1%. Unity's probes store exactly that: third-order SH, 27 floating-point values per probe, 9 for each of red, green and blue. Unreal's volumetric lightmap stores a third-order SH per sample too. The same trick is the <a class="term" data-term="irradiance-map" href="glossary.html#irradiance-map">irradiance map</a> of <a class="xref" data-ch="7.6">7.6</a> squeezed into nine numbers.</p>
+              <p>That is why three bands, nine numbers per <a class="term" data-term="colour-channel" href="glossary.html#colour-channel">colour channel</a>, became the standard. Ravi Ramamoorthi and Pat Hanrahan showed in 2001 that nine coefficients describe the irradiance from a distant environment with average errors of around 1%. Unity's probes store exactly that: third-order SH, 27 floating-point values per probe, 9 for each of red, green and blue. Unreal's volumetric lightmap stores a third-order SH per sample too. The same trick is the <a class="term" data-term="irradiance-map" href="glossary.html#irradiance-map">irradiance map</a> of <a class="xref" data-ch="7.6" href="07-6-reflections-ibl.html">7.6</a> squeezed into nine numbers.</p>
               <details class="fold">
                 <summary><span class="fold-kind">Maths</span> What the nine numbers are</summary>
                 <div class="fold-body">
@@ -645,7 +659,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Baked lighting fails in the bake, in the UVs, or at the boundary between baked and moving things.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-hard-lines-across-smooth-surfaces">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wall made of two panels; the left panel's baked lighting is brighter than the right's, leaving a hard line down the middle where they meet.">
                     <rect class="f-buf-hi" x="20" y="10" width="100" height="110"/>
@@ -656,13 +670,13 @@
                     <text class="t-small t-pix" x="126" y="24">seam</text>
                   </svg>
                 </div>
-                <h4>Hard lines across smooth surfaces</h4>
+                <h3>Hard lines across smooth surfaces</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A <dfn class="term" data-term="lightmap-seam">lightmap seam</dfn>: two neighbouring faces whose UV islands sit apart in the lightmap, so their edge texels were baked and filtered separately and disagree.</dd></div>
                   <div><dt>Ask for</dt><dd>Fewer splits in the lightmap UVs on smooth surfaces, matched texel density across the seam, and the engine's seam-stitching option where it has one.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-light-or-shadow-bleeding-at-edges">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark interior room whose floor has a bright band along the base of the wall that faces the sunny outside.">
                     <rect class="f-buf-hi" x="0" y="0" width="240" height="130"/>
@@ -672,13 +686,13 @@
                     <rect class="f-buf-hi" fill-opacity="0.85" x="22" y="40" width="16" height="90" filter="url(#sy-bleed)"/>
                   </svg>
                 </div>
-                <h4>Light or shadow bleeding at edges</h4>
+                <h3>Light or shadow bleeding at edges</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Texels bigger than the wall, so one texel spans inside and outside; or too little padding, so filtering blends neighbouring islands. Epic advises at least four texels of padding.</dd></div>
                   <div><dt>Ask for</dt><dd>More padding, higher density on thin walls, and thick geometry for walls between bright and dark spaces. Probe and voxel <a class="term" data-term="light-leaking" data-forward href="glossary.html#light-leaking">light leaking</a> is covered in 8.5.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-blotchy-or-noisy-baked-light">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A floor whose baked light is covered in soft grey blotches instead of a smooth gradient.">
                     <defs><filter id="sy-blotch" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.2 0 0 0 -0.9"/></filter></defs>
@@ -686,13 +700,13 @@
                     <rect x="0" y="0" width="240" height="130" filter="url(#sy-blotch)" opacity="0.6"/>
                   </svg>
                 </div>
-                <h4>Blotchy or noisy baked light</h4>
+                <h3>Blotchy or noisy baked light</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too few samples, a denoiser smoothing noise into blobs, or a lightmap resolution too low for the light's detail.</dd></div>
                   <div><dt>Ask for</dt><dd>A final bake at higher sample counts, denoiser settings checked on a test scene, and density raised only where the detail is visible.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-patches-of-light-in-the-wrong-places">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A crate whose faces show scrambled patches of light and shadow that do not match its shape.">
                     <rect class="f-buf-hi s-ink" x="60" y="20" width="120" height="100"/>
@@ -703,13 +717,13 @@
                     <text class="t-small t-pix" x="186" y="54">patches</text>
                   </svg>
                 </div>
-                <h4>Patches of light in the wrong places</h4>
+                <h3>Patches of light in the wrong places</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Overlapping lightmap UVs, often the material UVs used by mistake: two faces share texels, so each shows the other's light.</dd></div>
                   <div><dt>Ask for</dt><dd>Generated or hand-made lightmap UVs on every static mesh, and the engine's overlap warnings treated as errors in the asset pipeline.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-moving-objects-lit-wrongly-for-where-they-stand">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark corner of a room with a character standing in it who is lit as brightly as if it stood in the sunny middle of the room.">
                     <rect class="f-buf-hi" x="0" y="0" width="240" height="130"/>
@@ -717,13 +731,13 @@
                     <path class="f-buf-hi s-ink" d="M120,22 C132,22 134,34 131,40 C140,44 143,58 141,120 L99,120 C97,58 100,44 109,40 C106,34 108,22 120,22 Z"/>
                   </svg>
                 </div>
-                <h4>Moving objects lit wrongly for where they stand</h4>
+                <h3>Moving objects lit wrongly for where they stand</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Probes too sparse, missing from an area, or buried inside walls, so a character picks up light from the wrong side; or a large object blending one set of probes for its whole body.</dd></div>
                   <div><dt>Ask for</dt><dd>Probe coverage checked in the probe debug view, probes added where light changes, per-pixel probe volumes for large objects, and leak controls such as APV's Probe Adjustment Volume.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-shadows-and-light-that-do-not-match-the-level">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wall that has been moved, while its old baked shadow is still drawn on the floor where the wall used to be.">
                     <rect class="f-buf-hi" x="0" y="0" width="240" height="130"/>
@@ -734,7 +748,7 @@
                     <text class="t-small t-pix" x="70" y="30">wall was here</text>
                   </svg>
                 </div>
-                <h4>Shadows and light that do not match the level</h4>
+                <h3>Shadows and light that do not match the level</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Stale bake: static geometry or lights changed after the last bake, or an object marked static is moved at run time.</dd></div>
                   <div><dt>Ask for</dt><dd>A rebake step in the build pipeline, a check that fails builds with stale lighting, and objects that move at run time marked as movable.</dd></div>
@@ -750,7 +764,7 @@
             <p>All three engines bake lightmaps and probes. They differ in how much the editor automates, and in how baking fits next to their real-time GI.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Lightmapper</th>
@@ -806,7 +820,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Baking briefs need the engine and lightmapper, what moves in the level, the memory and bake-time budgets, and the platforms. Ask for settings with numbers, and for checks you can run.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when setting up baked lighting for a level</span></div>
               <pre class="prompt-body">Unity 6.6, URP, targets: Nintendo Switch 2 and PC. Indoor level, about 6,000 m² of floor and walls, fixed lights, doors that open, NPCs walking through.
 Budgets: lightmaps 24 MB on Switch 2; preview bake under 5 minutes on our workstations; final bake overnight on the build machine.
@@ -822,7 +836,7 @@ Budgets: lightmaps 24 MB on Switch 2; preview bake under 5 minutes on our workst
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when a bake shows seams and bright edges</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Lumen off, static lighting with CPU Lightmass, Production quality.
 After the last bake: hard lines across the curved concrete wall in the atrium, and bright strips along the floor at the base of the walls that face the sunlit courtyard. Walls are 10 cm thick single meshes. Light Map Resolution 64 on the wall mesh.
@@ -883,7 +897,7 @@ After the last bake: hard lines across the curved concrete wall in the atrium, a
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="8.3"></a> covers the darkening in corners and under objects that bakes capture for static geometry, and how renderers estimate it every frame for everything else.</p>
+              <p><a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3 Ambient occlusion: SSAO to GTAO</a> covers the darkening in corners and under objects that bakes capture for static geometry, and how renderers estimate it every frame for everything else.</p>
             </div>
           </section>
 
@@ -899,7 +913,7 @@ After the last bake: hard lines across the curved concrete wall in the atrium, a
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="08-1-indirect-light.html" rel="prev"><span class="dir">Previous</span><span class="title">8.1 Direct and indirect light</span></a><a href="08-3-ambient-occlusion.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">8.3 Ambient occlusion: SSAO to GTAO</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -909,7 +923,6 @@ After the last bake: hard lines across the curved concrete wall in the atrium, a
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

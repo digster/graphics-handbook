@@ -213,8 +213,8 @@ for (const browserName of BROWSERS) {
       assert.ok(reasons.every((r) => r === "no-webgl2"), `renderer failed to start: ${reasons}`);
       assert.notEqual(browserName, "chromium", "headless Chromium has WebGL2 through SwiftShader");
     }
-    const exposed = await tab.evaluate(() => HB.courtyard);
-    assert.equal(exposed.views.length, 16, "HB.courtyard.views lists the 16 views");
+    const exposed = await tab.evaluate(() => window.HB.courtyard);
+    assert.equal(exposed.views.length, 16, "window.HB.courtyard.views lists the 16 views");
     assert.deepEqual([...exposed.passes], ["shadow", "gbuffer", "ao", "lighting", "ssr", "fog", "bloom", "tonemap", "final"]);
     assert.equal(await tab.locator(".demo-failed").count(), 0, "no instance failed");
     if (webgl === "off") {
@@ -230,7 +230,7 @@ for (const browserName of BROWSERS) {
     if (needsWebGL(t)) return;
     const { tab, context, errors } = await openHarness(browser);
     await settle(tab, "cy-views");
-    const { views, labels } = await tab.evaluate(() => HB.courtyard);
+    const { views, labels } = await tab.evaluate(() => window.HB.courtyard);
     const demo = tab.locator("#cy-views");
     const hashes = new Map();
     for (const view of views) {
@@ -252,7 +252,7 @@ for (const browserName of BROWSERS) {
     if (needsWebGL(t)) return;
     const { tab, context, errors } = await openHarness(browser);
     await settle(tab, "cy-passes");
-    const passes = await tab.evaluate(() => HB.courtyard.passes);
+    const passes = await tab.evaluate(() => window.HB.courtyard.passes);
     const demo = tab.locator("#cy-passes");
     assert.equal(await demo.locator(".byte-table tbody tr").count(), passes.length, "one row per pass");
     assert.equal(await demo.locator("tr.is-hot").count(), 1, "the current pass is highlighted");
@@ -333,7 +333,7 @@ for (const browserName of BROWSERS) {
     const demo = tab.locator("#cy-views");
     for (const view of ["final", "bloom", "hdr-clipped"]) {
       const before = await frames(tab, "cy-views");
-      await demo.getByRole("button", { name: await tab.evaluate((v) => HB.courtyard.labels[v], view), exact: true }).click();
+      await demo.getByRole("button", { name: await tab.evaluate((v) => window.HB.courtyard.labels[v], view), exact: true }).click();
       await waitForFrame(tab, "cy-views", `${view}:final`, before);
       const s = await canvasStats(tab, "cy-views");
       assert.ok(s.stddev > MIN_STDDEV, `${view} (8-bit HDR): picture looks blank (${s.stddev.toFixed(1)})`);

@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>9.1 HDR, exposure and tone mapping · Graphics Handbook</title>
   <meta name="description" content="How a renderer turns scene light into screen values: scene-referred and display-referred values, exposure and EV, auto-exposure and the luminance histogram, tone curves from Reinhard to ACES and AgX, colour grading, LUTs and white balance.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/09-1-tone-mapping.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="9.1 HDR, exposure and tone mapping">
+  <meta property="og:description" content="How a renderer turns scene light into screen values: scene-referred and display-referred values, exposure and EV, auto-exposure and the luminance histogram, tone curves from Reinhard to ACES and AgX, colour grading, LUTs and white balance.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/09-1-tone-mapping.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">9.1</span> HDR, exposure and tone mapping</h1>
             <p class="lead">A lit frame holds light from almost nothing to thousands of times brighter than a screen's white. Exposure decides which of that light becomes the middle of the picture; a tone curve squeezes the rest onto the screen without flat white highlights or black shadows; grading then sets the look. These three steps decide how every lighting decision in the game finally appears.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.2">3.2 Colour done right</a>, <a class="xref" data-ch="7.1">7.1 Lights</a>, <a class="xref" data-ch="8.1">8.1 Direct and indirect light</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.2">9.2 Anti-aliasing</a>, <a class="xref" data-ch="9.4">9.4 Camera effects</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a>, <a class="xref" data-ch="7.1" href="07-1-lights.html">7.1 Lights</a>, <a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a>, <a class="xref" data-ch="9.4" href="09-4-camera-effects.html">9.4 Camera effects</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Tone curve lab</dd></div>
             </dl>
           </header>
@@ -598,7 +612,7 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Exposure and tone mapping bugs rarely crash; they make whole levels look wrong, and artists then compensate light by light. Learn to spot these.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-flat-white-skies-and-windows">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A window in a dark wall showing a completely flat white rectangle with no detail of the view outside.">
                     <rect class="f-buf-lo" x="0" y="0" width="240" height="130"/>
@@ -607,13 +621,13 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
                     <text class="t-small t-on-buf-dark mid" x="120" y="122">all one value</text>
                   </svg>
                 </div>
-                <h4>Flat white skies and windows</h4>
+                <h3>Flat white skies and windows</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>No tone curve, a curve that clips early, or exposure set for a dark interior while a bright exterior is in view.</dd></div>
                   <div><dt>Ask for</dt><dd>The tone mapper and exposure settings, a capture with clipped pixels highlighted, and local exposure or tighter metering where interiors and exteriors meet.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-fire-neon-and-skin-change-colour-as-they-brighten">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A campfire whose flames are pale yellow and white in the middle, with orange only at the very edges.">
                     <defs><filter id="sy-fire" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>
@@ -625,13 +639,13 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
                     <text class="t-small t-on-buf-dark" x="170" y="54">turns yellow</text>
                   </svg>
                 </div>
-                <h4>Fire, neon and skin change colour as they brighten</h4>
+                <h3>Fire, neon and skin change colour as they brighten</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A tone curve applied per channel: the strongest channel reaches the shoulder first, so the hue drifts towards yellow or the secondary colours before white.</dd></div>
                   <div><dt>Ask for</dt><dd>A side-by-side with a hue-preserving option (AgX, a neutral mode, or the engine's hue-preservation settings) on test ramps of saturated colours.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-exposure-pumping">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A brightness graph swinging up and down as the camera pans past a bright lamp.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -641,13 +655,13 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
                     <text class="t-small t-muted" x="12" y="118">pan past lamps: the image pumps</text>
                   </svg>
                 </div>
-                <h4>Exposure pumping</h4>
+                <h3>Exposure pumping</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Auto-exposure reacts too fast, or meters on a few bright pixels such as lamps or effects, so brightness swings as the camera moves.</dd></div>
                   <div><dt>Ask for</dt><dd>Slower adaptation, histogram percentages that ignore the brightest pixels, minimum and maximum exposure limits, and a metering mask.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-grey-washed-out-image">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two copies of the same scene: the left with deep shadows and strong colour, the right grey and washed out.">
                     <rect class="f-buf-lo" x="10" y="20" width="100" height="90"/>
@@ -661,13 +675,13 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
                     <text class="t-small t-pix t-strong mid" x="180" y="124">grey and flat</text>
                   </svg>
                 </div>
-                <h4>A grey, washed-out image</h4>
+                <h3>A grey, washed-out image</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Tone mapping applied twice, a LUT built for a different stage or colour space, a gamma step applied twice, or HDR output fed an SDR curve.</dd></div>
                   <div><dt>Ask for</dt><dd>The order of post-processing stages, which colour space each LUT was authored in, and a capture of the frame before and after the final pass.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-crushed-murky-shadows">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark corridor where everything in the shadows has become solid black, with a crate barely visible.">
                     <rect class="f-buf-lo" x="0" y="0" width="240" height="130"/>
@@ -676,7 +690,7 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
                     <text class="t-small t-on-buf-dark" x="20" y="30">crate? door? lost</text>
                   </svg>
                 </div>
-                <h4>Crushed, murky shadows</h4>
+                <h3>Crushed, murky shadows</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A high-contrast curve's toe plus a low exposure, or grading contrast pushed after the curve, so many dark values end at the same black.</dd></div>
                   <div><dt>Ask for</dt><dd>The curve's toe settings, exposure compensation for dark areas, and a check on several screens at the brightness players will use.</dd></div>
@@ -692,7 +706,7 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
             <p>All four pipelines expose exposure, a tone mapper and grading, but URP has no automatic exposure, and only Godot offers AgX as a built-in mode.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Tone mapper</th>
@@ -747,7 +761,7 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Tone mapping briefs need the engine and pipeline, the current tone mapper and exposure mode, whether HDR output is supported, and reference images. Ask for test scenes and ramps, not just settings.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing the tone mapping setup in pre-production</span></div>
               <pre class="prompt-body">Godot 4.7, Forward+, physical light units on. Stylised but grounded fantasy look; day-night cycle; lots of fire, magic effects and coloured lights. PC, with HDR output wanted later.
 
@@ -762,7 +776,7 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when brightness swings or highlights clip</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Lumen. Auto Exposure Histogram, default speeds, Exposure Compensation 0.5.
 1. Walking through the market, brightness pumps every time a lantern string enters the view.
@@ -823,7 +837,7 @@ For each, explain the cause in terms of metering (Low and High Percent, metering
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="9.2"></a> deals with the jagged edges and shimmer that remain in the frame, and the temporal techniques most games now use to remove them.</p>
+              <p><a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a> deals with the jagged edges and shimmer that remain in the frame, and the temporal techniques most games now use to remove them.</p>
             </div>
           </section>
 
@@ -842,7 +856,7 @@ For each, explain the cause in terms of metering (Low and High Percent, metering
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="08-7-path-tracing.html" rel="prev"><span class="dir">Previous</span><span class="title">8.7 Path tracing and denoising</span></a><a href="09-2-anti-aliasing.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">9.2 Anti-aliasing</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -852,7 +866,6 @@ For each, explain the cause in terms of metering (Low and High Percent, metering
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/courtyard-gl.js"></script>

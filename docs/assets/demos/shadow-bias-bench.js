@@ -179,7 +179,7 @@
   /* ---------- Drawing ---------- */
 
   var VW = 820, VH = 476;
-  var WX0 = -0.6, WX1 = 11.2, WY0 = -0.45, WY1 = 3.25;
+  var WX0 = -0.6, WX1 = 11.2, WY0 = -0.45;
   var SX0 = 24, SX1 = 796, SY0 = 368, SY1 = 92;
   var K = (SX1 - SX0) / (WX1 - WX0);
   function sx(x) { return SX0 + (x - WX0) * K; }

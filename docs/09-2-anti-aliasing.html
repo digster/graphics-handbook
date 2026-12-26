@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>9.2 Anti-aliasing · Graphics Handbook</title>
   <meta name="description" content="Why one sample per pixel aliases, and how SSAA, MSAA, FXAA, SMAA and TAA fix it: jitter, history, motion vectors, ghosting and sharpening, what each costs, how each breaks, and how to brief and review anti-aliasing work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/09-2-anti-aliasing.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="9.2 Anti-aliasing">
+  <meta property="og:description" content="Why one sample per pixel aliases, and how SSAA, MSAA, FXAA, SMAA and TAA fix it: jitter, history, motion vectors, ghosting and sharpening, what each costs, how each breaks, and how to brief and review anti-aliasing work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/09-2-anti-aliasing.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">9.2</span> Anti-aliasing</h1>
             <p class="lead">A pixel that tests one point gets every edge either fully right or fully wrong, so straight lines turn into stairs and thin things break up. Anti-aliasing gives each pixel a better idea of what it covers: more samples in the same frame, a guess from the finished image, or samples gathered over many frames. This chapter explains each family, from SSAA to TAA, what it costs and the artifacts it leaves behind.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.3">5.3 Rasterization</a>, <a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="9.1">9.1 HDR, exposure and tone mapping</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.3">9.3 Upscaling and frame generation</a>, <a class="xref" data-ch="9.4">9.4 Camera effects</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a>, <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="9.1" href="09-1-tone-mapping.html">9.1 HDR, exposure and tone mapping</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a>, <a class="xref" data-ch="9.4" href="09-4-camera-effects.html">9.4 Camera effects</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>TAA time machine</dd></div>
             </dl>
           </header>
@@ -1659,7 +1673,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Most anti-aliasing bugs are TAA bugs, and most TAA bugs are history from the wrong place or something the history cannot follow.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-ghost-trails-behind-moving-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A ball moving right across a wall, trailed by three fading copies of itself.">
                     <defs><marker id="sy92-gh-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 Z"/></marker></defs>
@@ -1673,13 +1687,13 @@
                     <text class="t-small t-muted" x="40" y="16">moving</text>
                   </svg>
                 </div>
-                <h4>Ghost trails behind moving objects</h4>
+                <h3>Ghost trails behind moving objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Disoccluded pixels blend history that still shows the object, and rejection or clamping is too weak to remove it; or the object writes no motion vectors.</dd></div>
                   <div><dt>Ask for</dt><dd>A check that every moving thing writes motion vectors, tighter neighbourhood clamping or speed rejection, and a higher minimum weight for the new frame where ghosting shows.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-soft-image-smeared-in-motion">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A checkerboard texture, crisp on the left half and smeared into grey blur on the right half.">
                     <defs>
@@ -1695,13 +1709,13 @@
                     <text class="t-small t-strong mid" x="180" y="124">camera moving</text>
                   </svg>
                 </div>
-                <h4>A soft image, smeared in motion</h4>
+                <h3>A soft image, smeared in motion</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>TAA blur from history resampling and clamping, with no sharpening or mip bias to compensate; worse at low frame rates, where each frame moves further.</dd></div>
                   <div><dt>Ask for</dt><dd>A sharpening pass with an exposed strength, a negative mip bias tied to the AA mode, and sharper history resampling where the engine offers it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-flicker-on-thin-detail">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wire fence of thin diagonal lines, with some segments missing in one frame and other segments missing in the next.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -1718,13 +1732,13 @@
                     <text class="t-small t-muted mid" x="180" y="128">frame 2</text>
                   </svg>
                 </div>
-                <h4>Flicker on thin detail</h4>
+                <h3>Flicker on thin detail</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Wires, fences, grass blades and bright highlights thinner than a pixel are missing from the neighbourhood some frames, so their history is clamped away, and they blink.</dd></div>
                   <div><dt>Ask for</dt><dd>Anti-flicker settings in the TAA, geometric specular AA or roughness limiting for shiny detail, and LODs or thicker cards so distant thin geometry stays at least a pixel wide.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-wobbling-interface-or-effects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A health bar and the word Health drawn twice, slightly offset, as if the interface were shaking.">
                     <rect class="f-solid" x="0" y="0" width="240" height="130"/>
@@ -1737,13 +1751,13 @@
                     <text class="t-head" x="38" y="58">Health</text>
                   </svg>
                 </div>
-                <h4>Wobbling interface or effects</h4>
+                <h3>Wobbling interface or effects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Something drawn after TAA still uses the jittered camera: interface elements in <a class="term" data-term="world-space" href="glossary.html#world-space">world space</a>, or effects that read the jittered depth buffer. They shake by the jitter each frame.</dd></div>
                   <div><dt>Ask for</dt><dd>The interface drawn after TAA with an unjittered projection, and a list of passes after TAA that read depth, so each can use the unjittered matrix.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-smeared-particles-and-animated-materials">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Sparks from a fire, each drawn as a long smeared streak instead of a point.">
                     <defs><linearGradient id="sy92-sp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="stop-lit" stop-opacity="0"/><stop offset="1" class="stop-lit"/></linearGradient></defs>
@@ -1758,7 +1772,7 @@
                     <circle class="f-lit" cx="200" cy="42" r="3"/>
                   </svg>
                 </div>
-                <h4>Smeared particles and animated materials</h4>
+                <h3>Smeared particles and animated materials</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Particles, scrolling textures and transparent effects write no motion vectors and have no single history, so TAA drags old frames along with them.</dd></div>
                   <div><dt>Ask for</dt><dd>Velocity output for vertex animation, a responsive or reactive mask that lowers history weight under small transparent effects, as Karis's Responsive AA flag does, or drawing them after TAA.</dd></div>
@@ -1773,7 +1787,7 @@
             <p>All three engines offer every family; they differ in defaults, in where MSAA is allowed, and in how much of TAA they let you tune.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Methods</th>
@@ -1821,7 +1835,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Anti-aliasing briefs work when they name the engine and the exact method in use, describe the artifact with where and when it appears, and ask how to verify the fix with a capture or a debug view.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when moving things leave trails</span></div>
               <pre class="prompt-body">Unity 6.6, URP, camera anti-aliasing set to TAA, Quality High, default advanced settings.
 Two problems:
@@ -1838,7 +1852,7 @@ Tell us how to confirm each cause first, for example with URP's motion vector de
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing the AA setup for several platforms</span></div>
               <pre class="prompt-body">Godot 4.7. Stylised third-person game with lots of grass and thin fences. Targets: desktop (Forward+) and Android phones (Mobile renderer).
 1. Recommend an anti-aliasing setup for each target from MSAA, FXAA, SMAA 1x, TAA and FSR 2.2 at native resolution, with the reasons.
@@ -1905,7 +1919,7 @@ Tell us how to confirm each cause first, for example with URP's motion vector de
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="9.3"></a> takes TAA one step further: render fewer pixels, jitter them, and let the history fill in the rest at full resolution, then generate whole frames in between.</p>
+              <p><a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a> takes TAA one step further: render fewer pixels, jitter them, and let the history fill in the rest at full resolution, then generate whole frames in between.</p>
             </div>
           </section>
 
@@ -1923,7 +1937,7 @@ Tell us how to confirm each cause first, for example with URP's motion vector de
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="09-1-tone-mapping.html" rel="prev"><span class="dir">Previous</span><span class="title">9.1 HDR, exposure and tone mapping</span></a><a href="09-3-upscaling.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">9.3 Upscaling and frame generation</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -1933,7 +1947,6 @@ Tell us how to confirm each cause first, for example with URP's motion vector de
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/taa-time-machine.js"></script>

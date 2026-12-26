@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>8.7 Path tracing and denoising · Graphics Handbook</title>
   <meta name="description" content="How path tracing computes every bounce of light from random samples, why the result is noisy, and how importance sampling, ReSTIR, SVGF and AI denoisers such as DLSS Ray Reconstruction make it usable in real time.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/08-7-path-tracing.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="8.7 Path tracing and denoising">
+  <meta property="og:description" content="How path tracing computes every bounce of light from random samples, why the result is noisy, and how importance sampling, ReSTIR, SVGF and AI denoisers such as DLSS Ray Reconstruction make it usable in real time.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/08-7-path-tracing.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">8.7</span> Path tracing and denoising</h1>
             <p class="lead">Path tracing follows light the way the rendering equation describes it: one random path per sample, bounce after bounce, until it reaches a light. Averaged over enough samples it is the reference every other technique is judged against. Real time can afford a sample or two per pixel, so the raw image is mostly noise, and smarter sampling and denoising do the rest.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1">8.1 Direct and indirect light</a>, <a class="xref" data-ch="8.6">8.6 Ray tracing</a>, <a class="xref" data-ch="8.3">8.3 Ambient occlusion</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.2">9.2 Anti-aliasing</a>, <a class="xref" data-ch="9.3">9.3 Upscaling and frame generation</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 40 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a>, <a class="xref" data-ch="8.6" href="08-6-ray-tracing.html">8.6 Ray tracing</a>, <a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3 Ambient occlusion</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a>, <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Samples per pixel</dd></div>
             </dl>
           </header>
@@ -549,7 +563,7 @@
               <p>Path tracing appears in games in two very different roles. As <dfn class="term" data-term="reference-rendering">reference rendering</dfn>, the engine's path tracer accumulates thousands of samples while the camera stands still and restarts when anything moves; Epic describes Unreal's as being for final shots and ground truth comparisons, not gameplay. As <a class="term" data-term="real-time-rendering" href="glossary.html#real-time-rendering">real-time rendering</a>, a game traces about one or two paths per pixel, samples lights with ReSTIR, denoises with a network, and upscales. NVIDIA's Cyberpunk 2077 Overdrive mode, which it calls full ray tracing, otherwise known as path tracing, recommended a GeForce RTX 40 series GPU with DLSS 3 at launch in 2023.</p>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th scope="col"></th><th scope="col">Reference path tracing</th><th scope="col">Real-time path tracing</th><th scope="col">Hybrid ray tracing (8.6)</th></tr></thead>
+                  <thead><tr><td></td><th scope="col">Reference path tracing</th><th scope="col">Real-time path tracing</th><th scope="col">Hybrid ray tracing (8.6)</th></tr></thead>
                   <tbody>
                     <tr><th scope="row">Samples</th><td>Hundreds to thousands per pixel, accumulated</td><td>About 1 or 2 paths per pixel per frame</td><td>A quarter to 1 ray per pixel per effect</td></tr>
                     <tr><th scope="row">Light</th><td>Every bounce, every light</td><td>Every bounce, lights chosen by resampling</td><td>Chosen effects; the rest from probes and screen-space</td></tr>
@@ -592,7 +606,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Path tracing's own failures are noise and fireflies. Most of what players report, though, comes from the denoiser and the reuse across frames that hide the noise.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-fireflies-bright-specks-that-flicker">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dim room corner sprinkled with isolated bright white specks.">
                     <rect class="f-buf-lo" x="0" y="0" width="240" height="130"/>
@@ -605,13 +619,13 @@
                     <circle class="f-paint-daylight" fill-opacity="0.35" cx="191" cy="105" r="6"/>
                   </svg>
                 </div>
-                <h4>Fireflies: bright specks that flicker</h4>
+                <h3>Fireflies: bright specks that flicker</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Rare paths that reach a small, bright light, often through a mirror, glass or glossy metal. Bloom (9.4) can spread them into blobs.</dd></div>
                   <div><dt>Ask for</dt><dd>Better light sampling for that light, a firefly clamp (Max Path Intensity, Maximum Intensity) at the lowest value that does not visibly darken the scene, and denoiser outlier rejection.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-blotchy-boiling-light-in-motion">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wall covered in soft, blotchy light and dark patches, like moving clouds.">
                     <defs>
@@ -624,13 +638,13 @@
                     <rect x="0" y="0" width="240" height="130" filter="url(#sy-blotch)"/>
                   </svg>
                 </div>
-                <h4>Blotchy, boiling light in motion</h4>
+                <h3>Blotchy, boiling light in motion</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The denoiser has turned fine grain into large patches that crawl as the noise changes each frame: too few samples for the light, or history lost to camera motion.</dd></div>
                   <div><dt>Ask for</dt><dd>Captures in motion, the samples per pixel for the worst lights, and whether temporal history is being reset too often.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-light-smears-behind-moving-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A lit character moving right across a dark corridor, leaving a fading trail of light on the wall behind it.">
                     <defs>
@@ -648,13 +662,13 @@
                     <line class="s-ink w15" x1="60" y1="18" x2="130" y2="18" marker-end="url(#sy-trail-arr)"/>
                   </svg>
                 </div>
-                <h4>Light smears behind moving objects</h4>
+                <h3>Light smears behind moving objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Temporal reuse keeps light, or a ReSTIR light choice, from where an object was. It is <a class="term" data-term="ghosting" data-forward href="glossary.html#ghosting">ghosting</a>, and it shows most at <a class="term" data-term="disocclusion" data-forward href="glossary.html#disocclusion">disocclusion</a> and on objects without correct motion vectors.</dd></div>
                   <div><dt>Ask for</dt><dd><a class="term" data-term="history-rejection" data-forward href="glossary.html#history-rejection">History rejection</a> settings, motion vectors on every moving object, including particles and animated materials, and slow-motion captures of the trail.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-lighting-lags-behind-changes">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A lamp drawn as switched off, but the wall around it still glows for a moment.">
                     <defs><filter id="sy-lag" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12"/></filter></defs>
@@ -665,13 +679,13 @@
                     <text class="t-small t-muted mid" x="120" y="112">lamp off, glow lingers</text>
                   </svg>
                 </div>
-                <h4>Lighting lags behind changes</h4>
+                <h3>Lighting lags behind changes</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Accumulation over many frames: a switched-off light or an opened door takes several frames to show, because old samples still dominate the average.</dd></div>
                   <div><dt>Ask for</dt><dd>History reset or faster blending on large lighting changes, and a recording of the change at the target frame rate.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-soft-waxy-look-lost-contact-shadows">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two crates on a floor. On the left, a crisp dark contact shadow under the crate. On the right, the same shadow blurred into a faint smudge, and the crate's planks smoothed away.">
                     <defs><filter id="sy-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter></defs>
@@ -685,7 +699,7 @@
                     <text class="t-small t-pix t-strong mid" x="180" y="30">over-filtered</text>
                   </svg>
                 </div>
-                <h4>A soft, waxy look: lost contact shadows</h4>
+                <h3>A soft, waxy look: lost contact shadows</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A spatial filter strong enough for the noise also smooths small, real lighting detail: <a class="term" data-term="contact-shadows" href="glossary.html#contact-shadows">contact shadows</a>, creases, light in small gaps.</dd></div>
                   <div><dt>Ask for</dt><dd>Side-by-side comparison with the engine's reference path tracer, more samples rather than more blur where detail matters, and the denoiser's edge-stopping settings.</dd></div>
@@ -701,7 +715,7 @@
             <p>Unreal and HDRP both ship a reference path tracer built on their hardware ray tracing, plus denoisers for their real-time ray-traced effects. URP and Godot ship neither.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, HDRP</th><th scope="col">Unity 6, URP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, HDRP</th><th scope="col">Unity 6, URP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Reference path tracer</th>
@@ -749,7 +763,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Path tracing briefs need the purpose (reference stills, cinematics, or real-time), the sample and bounce budget, the denoiser, and what "clean enough" means. Ask for comparisons with a reference image, not adjectives.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when setting up a lighting reference</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Lumen GI and reflections in hardware mode. We want a path-traced reference for our five lighting test rooms, to compare against Lumen.
 
@@ -764,7 +778,7 @@
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when ray-traced lighting looks noisy or smeared</span></div>
               <pre class="prompt-body">Unity 6.6, HDRP 17.6, ray-traced GI and reflections on, Performance mode, denoising on. 1440p, RTX 4070.
 1. In the neon alley, the walls shimmer with bright specks that come and go.
@@ -823,7 +837,7 @@ For each problem, say whether it is a sampling problem, a denoising problem or a
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="9.1"></a> starts Part 9 with what happens to all this light after it is computed: exposure and tone mapping squeeze it into what a screen can show.</p>
+              <p><a class="xref" data-ch="9.1" href="09-1-tone-mapping.html">9.1 HDR, exposure and tone mapping</a> starts Part 9 with what happens to all this light after it is computed: exposure and tone mapping squeeze it into what a screen can show.</p>
             </div>
           </section>
 
@@ -843,7 +857,7 @@ For each problem, say whether it is a sampling problem, a denoising problem or a
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="08-6-ray-tracing.html" rel="prev"><span class="dir">Previous</span><span class="title">8.6 Ray tracing</span></a><a href="09-1-tone-mapping.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">9.1 HDR, exposure and tone mapping</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -853,7 +867,6 @@ For each problem, say whether it is a sampling problem, a denoising problem or a
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/spp-slider.js"></script>

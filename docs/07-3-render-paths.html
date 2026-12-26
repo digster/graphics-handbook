@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>7.3 Forward, deferred and clustered · Graphics Handbook</title>
   <meta name="description" content="How renderers organise lighting work: forward and deferred rendering, the G-buffer and its bandwidth, tiled and clustered light culling, Forward+, visibility buffers, and why transparency and MSAA complicate deferred.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/07-3-render-paths.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="7.3 Forward, deferred and clustered">
+  <meta property="og:description" content="How renderers organise lighting work: forward and deferred rendering, the G-buffer and its bandwidth, tiled and clustered light culling, Forward+, visibility buffers, and why transparency and MSAA complicate deferred.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/07-3-render-paths.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">7.3</span> Forward, deferred and clustered</h1>
             <p class="lead">Every lit pixel needs its material and every light that reaches it. Forward, deferred and clustered rendering are three ways of organising that work, and the choice decides how many lights a game can afford, how much memory traffic each frame costs, and whether transparency and <a class="term" data-term="msaa" data-forward href="glossary.html#msaa">MSAA</a> come easily.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="7.2">7.2 Shading models</a>, <a class="xref" data-ch="7.1">7.1 Lights</a>, <a class="xref" data-ch="5.6">5.6 Shaders in practice</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.4">7.4 Shadow maps</a>, <a class="xref" data-ch="10.1">10.1 A deferred frame, pass by pass</a>, <a class="xref" data-ch="10.2">10.2 A mobile frame</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2 Shading models</a>, <a class="xref" data-ch="7.1" href="07-1-lights.html">7.1 Lights</a>, <a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.4" href="07-4-shadow-maps.html">7.4 Shadow maps</a>, <a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a>, <a class="xref" data-ch="10.2" href="10-2-mobile-frame.html">10.2 A mobile frame</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>G-buffer viewer, light count and cost</dd></div>
             </dl>
           </header>
@@ -52,7 +66,7 @@
           <!-- ============ 2. In plain words ============ -->
           <section class="beat" id="plain" data-beat="plain">
             <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
-            <p>A <a class="term" data-term="shading-model" href="glossary.html#shading-model">shading model</a> (<a class="xref" data-ch="7.2">7.2</a>) says how one light lights one point. A frame has about two million points on screen at 1080p and often dozens of lights. The <dfn class="term" data-term="rendering-path">rendering path</dfn> is how a renderer organises that multiplication: which light meets which pixel, in which pass, and what gets written to memory in between.</p>
+            <p>A <a class="term" data-term="shading-model" href="glossary.html#shading-model">shading model</a> (<a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2</a>) says how one light lights one point. A frame has about two million points on screen at 1080p and often dozens of lights. The <dfn class="term" data-term="rendering-path">rendering path</dfn> is how a renderer organises that multiplication: which light meets which pixel, in which pass, and what gets written to memory in between.</p>
             <p>There are two classic answers. <dfn class="term" data-term="forward-rendering">Forward rendering</dfn> lights each object as it is drawn. <dfn class="term" data-term="deferred-rendering">Deferred rendering</dfn> first draws every object into a set of screen-sized images that record each pixel's surface, and adds the light afterwards. Modern renderers add a third ingredient to either: they cut the screen into small regions and work out in advance which lights reach each one.</p>
             <div class="analogy">
               <div>
@@ -116,7 +130,7 @@
                 </div>
                 <figcaption><b>Bytes per pixel decide the bill.</b> URP's deferred layout is taken from Unity's documentation; the Courtyard's from its own source code. The bars below are computed: pixels × bytes × 2 for one write and one read. At 4K the same layout moves four times as much as at 1080p. The figures leave out depth testing, decals, AO and reflections, which read parts of the G-buffer again.</figcaption>
               </figure>
-              <p>Layouts are a constant negotiation. Normals squeezed into 24 bits band on smooth surfaces, so URP offers a slower, more accurate encoding as an option. A deferred renderer also needs to know which shading model (<a class="xref" data-ch="7.2">7.2</a>) each pixel uses; URP keeps it in the top four bits of the <a class="term" data-term="stencil-buffer" href="glossary.html#stencil-buffer">stencil buffer</a>. Materials that do not fit the layout at all, such as URP's Complex Lit or <a class="term" data-term="hdrp" href="glossary.html#hdrp">HDRP</a>'s Fabric and Hair shaders, are drawn with a forward pass alongside the deferred ones.</p>
+              <p>Layouts are a constant negotiation. Normals squeezed into 24 bits band on smooth surfaces, so URP offers a slower, more accurate encoding as an option. A deferred renderer also needs to know which shading model (<a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2</a>) each pixel uses; URP keeps it in the top four bits of the <a class="term" data-term="stencil-buffer" href="glossary.html#stencil-buffer">stencil buffer</a>. Materials that do not fit the layout at all, such as URP's Complex Lit or <a class="term" data-term="hdrp" href="glossary.html#hdrp">HDRP</a>'s Fabric and Hair shaders, are drawn with a forward pass alongside the deferred ones.</p>
             </div>
 
             <div class="step">
@@ -161,7 +175,7 @@
 
             <div class="step">
               <h3 class="step-title" id="transparency"><span class="step-num">8</span> Why transparent objects fall back to forward</h3>
-              <p>A G-buffer stores one surface per pixel. A window in front of a wall needs two, the glass and the wall behind it, and blending them needs both lit. So deferred renderers draw the opaque world into the G-buffer and light it, then draw transparent objects afterwards with an ordinary forward pass, sorted back to front and blended on top, as in <a class="xref" data-ch="5.5">5.5 Depth and blending</a>.</p>
+              <p>A G-buffer stores one surface per pixel. A window in front of a wall needs two, the glass and the wall behind it, and blending them needs both lit. So deferred renderers draw the opaque world into the G-buffer and light it, then draw transparent objects afterwards with an ordinary forward pass, sorted back to front and blended on top, as in <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth and blending</a>.</p>
               <figure>
                 <div class="fig-frame">
 <svg class="dg is-wide" viewBox="0 0 900 222" role="img" aria-label="Left: a camera looks through a 40 percent opaque glass pane at a brick wall, so one pixel shows two surfaces. Middle: the G-buffer stores one surface per pixel, here the wall's albedo, normal and depth, with no slot for the glass. Right: so deferred renderers draw opaque surfaces into the G-buffer, light them, and then draw transparent objects in a forward pass, lit per object, sorted back to front and blended over the result."><defs><marker id="tp-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-muted" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="tp-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-acc" d="M0,0 L8,4 L0,8 Z"/></marker></defs><text class="t-caps" x="20" y="24">ONE PIXEL, TWO SURFACES</text><circle class="f-ink" cx="40" cy="120" r="5"/><text class="t-small mid" x="40" y="146">camera</text><line class="s-muted" x1="46" y1="120" x2="340" y2="120" marker-end="url(#tp-muted)"/><rect class="f-acc-soft s-acc" x="150" y="60" width="10" height="120" fill-opacity="0.6"/><text class="t-small t-acc t-strong mid" x="155" y="50">glass, 40% opaque</text><rect class="f-solid s-ink" x="340" y="50" width="18" height="140"/><text class="t-small mid" x="349" y="40">brick wall</text><text class="t-caps" x="400" y="24">THE G-BUFFER HOLDS ONE</text><rect class="f-pix-soft s-pix" x="400" y="70" width="150" height="34"/><text class="mid" x="475" y="92">albedo: brick</text><rect class="f-pix-soft s-pix" x="400" y="106" width="150" height="34"/><text class="mid" x="475" y="128">normal: wall</text><rect class="f-sunken s-pix" x="400" y="142" width="150" height="34"/><text class="mid" x="475" y="164">depth: 4.0 m</text><text class="t-small t-pix t-strong" x="400" y="200">no slot for the glass in front</text><text class="t-caps" x="600" y="24">SO TRANSPARENTS GO LAST, FORWARD</text><rect class="f-surface s-strong" x="600" y="40" width="280" height="32" rx="5"/><text class="t-small t-strong" x="612" y="61">1  G-buffer: opaque surfaces</text><line class="s-muted" x1="740" y1="73" x2="740" y2="81" marker-end="url(#tp-muted)"/><rect class="f-surface s-strong" x="600" y="82" width="280" height="32" rx="5"/><text class="t-small t-strong" x="612" y="103">2  Lighting pass</text><line class="s-muted" x1="740" y1="115" x2="740" y2="123" marker-end="url(#tp-muted)"/><rect class="f-acc-soft s-acc" x="600" y="124" width="280" height="88" rx="5"/><text class="t-small t-strong" x="612" y="145">3  Transparent pass, forward:</text><text class="t-small" x="612" y="160">each glass object lit with its lights,</text><text class="t-small" x="612" y="175">sorted back to front and blended over</text><text class="t-small" x="612" y="190">the lit opaque image</text></svg>
@@ -173,7 +187,7 @@
 
             <div class="step">
               <h3 class="step-title" id="msaa"><span class="step-num">9</span> MSAA and deferred</h3>
-              <p>Multisample anti-aliasing, MSAA, smooths edges by keeping several <a class="term" data-term="samples-per-pixel" data-forward href="glossary.html#samples-per-pixel">samples per pixel</a> along triangle edges (<a class="xref" data-ch="9.2">9.2 Anti-aliasing</a>). In a deferred renderer every sample needs its own G-buffer data, so 4× MSAA multiplies the G-buffer by four: URP's 20 bytes become 80 bytes per pixel, 633 MB for one 4K G-buffer. Engines do not offer it. Unreal supports MSAA only with its forward renderer, URP only on its Forward and Forward+ paths, and HDRP only in Forward Only or Both modes.</p>
+              <p>Multisample anti-aliasing, MSAA, smooths edges by keeping several <a class="term" data-term="samples-per-pixel" data-forward href="glossary.html#samples-per-pixel">samples per pixel</a> along triangle edges (<a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a>). In a deferred renderer every sample needs its own G-buffer data, so 4× MSAA multiplies the G-buffer by four: URP's 20 bytes become 80 bytes per pixel, 633 MB for one 4K G-buffer. Engines do not offer it. Unreal supports MSAA only with its forward renderer, URP only on its Forward and Forward+ paths, and HDRP only in Forward Only or Both modes.</p>
               <p>Deferred engines use temporal anti-aliasing and upscalers instead. Forward rendering keeps MSAA available, which is one reason it is common in VR: Epic's documentation notes that the constant small head movements in VR make temporal techniques look blurry, "making MSAA a better choice".</p>
             </div>
 
@@ -227,51 +241,51 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Most rendering-path problems show up as lights misbehaving, transparent objects looking out of place, or a frame that slows down far more than expected when the resolution goes up.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-lights-pop-in-and-out">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A corridor floor with a row of torches; two of the pools of light are missing, shown as dashed outlines."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><polygon class="f-solid" points="0,130 240,130 180,50 60,50"/><ellipse class="f-lit-soft" cx="40" cy="110" rx="26" ry="10"/><circle class="f-lit" cx="40" cy="86" r="4"/><ellipse class="f-lit-soft" cx="90" cy="100" rx="26" ry="10"/><circle class="f-lit" cx="90" cy="76" r="4"/><ellipse class="s-pix dash" cx="140" cy="100" rx="26" ry="10"/><circle class="s-pix" cx="140" cy="76" r="4"/><ellipse class="s-pix dash" cx="190" cy="110" rx="26" ry="10"/><circle class="s-pix" cx="190" cy="86" r="4"/><ellipse class="f-lit-soft" cx="118" cy="70" rx="26" ry="10"/><circle class="f-lit" cx="118" cy="46" r="4"/></svg>
                 </div>
-                <h4>Lights pop in and out</h4>
+                <h3>Lights pop in and out</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A limit is reached: lights per object in a forward path, or the maximum lights or clustered elements per view, so the engine drops different lights as the camera moves.</dd></div>
                   <div><dt>Ask for</dt><dd>The engine's light complexity or cluster view at that spot, the limit that applies to the path in use, and the cheapest fix: smaller ranges, fewer lights, split meshes or a clustered path.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-glass-lit-differently-from-the-wall-behind-it">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A brightly lit wall with a glass pane in front of it that looks dull and grey, missing the light that reaches the wall."><rect class="f-lit-soft" x="0" y="0" width="240" height="130" rx="4"/><circle class="f-lit" cx="60" cy="40" r="6"/><rect class="f-strong s-ink" x="120" y="24" width="84" height="84" fill-opacity="0.7"/><text class="t-small t-strong mid" x="162" y="72">glass</text></svg>
                 </div>
-                <h4>Glass lit differently from the wall behind it</h4>
+                <h3>Glass lit differently from the wall behind it</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Transparent objects go through the forward fallback, which has its own light limits, shadow support and features, so they miss lights the deferred world receives.</dd></div>
                   <div><dt>Ask for</dt><dd>The light list and limits for transparent materials on this path, and a side-by-side of the same light on an opaque and a transparent surface.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-jagged-edges-and-no-msaa-option">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A diagonal edge drawn as a hard staircase of pixels, with the MSAA option crossed out."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><path class="f-solid s-ink" d="M20,110 L36,110 L36,103 L52,103 L52,96 L68,96 L68,89 L84,89 L84,82 L100,82 L100,75 L116,75 L116,68 L132,68 L132,61 L148,61 L148,54 L164,54 L164,47 L180,47 L180,40 L196,40 L196,33 L212,33 L212,26 L212,110 Z"/><text class="t-small t-pix t-strong mid" x="52" y="32">MSAA</text><line class="s-pix w2" x1="32" y1="36" x2="72" y2="22"/></svg>
                 </div>
-                <h4>Jagged edges and no MSAA option</h4>
+                <h3>Jagged edges and no MSAA option</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The project uses a deferred path, where MSAA is not available, and temporal anti-aliasing is off or unsuitable, as often in VR.</dd></div>
                   <div><dt>Ask for</dt><dd>A comparison of the engine's temporal options against switching to a forward path with MSAA, with the features each choice gives up.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-stepped-rings-in-smooth-highlights">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A smooth, glossy surface whose highlight is broken into visible stepped rings."><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="4"/><ellipse class="f-buf-hi" cx="110" cy="60" rx="44" ry="26" fill-opacity="0.18"/><ellipse class="f-buf-hi" cx="110" cy="60" rx="37" ry="22" fill-opacity="0.18"/><ellipse class="f-buf-hi" cx="110" cy="60" rx="30" ry="18" fill-opacity="0.18"/><ellipse class="f-buf-hi" cx="110" cy="60" rx="23" ry="14" fill-opacity="0.18"/><ellipse class="f-buf-hi" cx="110" cy="60" rx="16" ry="10" fill-opacity="0.18"/><ellipse class="f-buf-hi" cx="110" cy="60" rx="9" ry="6" fill-opacity="0.18"/><path class="s-pix" d="M154,60 L190,40"/><text class="t-small t-pix t-strong" x="196" y="38">steps</text></svg>
                 </div>
-                <h4>Stepped rings in smooth highlights</h4>
+                <h3>Stepped rings in smooth highlights</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Normals are packed into too few bits in the G-buffer, so smooth, glossy surfaces show steps in their highlights that forward rendering does not.</dd></div>
                   <div><dt>Ask for</dt><dd>The G-buffer normal format and any accurate-normals option, such as URP's, with its cost measured on the target hardware.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-4k-or-mobile-frames-slow-down-far-more-than-expected">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two frame-time bars: at 1080p the G-buffer and lighting passes are a small part; at 4K they take four times as long and push the frame past its budget line."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><text class="t-small" x="14" y="40">1080p</text><rect class="f-surface s-strong" x="56" y="28" width="70" height="18"/><rect class="f-pix-soft s-pix" x="126" y="28" width="30" height="18"/><text class="t-small" x="14" y="86">4K</text><rect class="f-surface s-strong" x="56" y="74" width="70" height="18"/><rect class="f-pix-soft s-pix" x="126" y="74" width="104" height="18"/><line class="s-ink dash" x1="200" y1="16" x2="200" y2="112"/><text class="t-small mid" x="200" y="124">budget</text></svg>
                 </div>
-                <h4>4K or mobile frames slow down far more than expected</h4>
+                <h3>4K or mobile frames slow down far more than expected</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The G-buffer and lighting passes are limited by memory bandwidth, which grows with pixels and bytes per pixel, and on mobile by extra passes that leave <a class="term" data-term="tile-memory" data-forward href="glossary.html#tile-memory">tile memory</a>.</dd></div>
                   <div><dt>Ask for</dt><dd>A GPU capture with the time and memory traffic of the G-buffer and lighting passes at both resolutions, and options: fewer G-buffer bytes, a lower <a class="term" data-term="internal-resolution" data-forward href="glossary.html#internal-resolution">internal resolution</a> with an upscaler, or a forward path.</dd></div>
@@ -293,7 +307,7 @@
             </figure>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Where to set it</th>
@@ -352,7 +366,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Rendering-path briefs need the engine, the platforms and their frame budgets, the light counts as numbers, and the features that must keep working. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing a rendering path</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, URP. Targets: PC at 60 fps and Meta Quest 3 at 72 fps.
 Our levels have up to 60 dynamic point and spot lights in view, of which 6 cast shadows. We need decals, soft particles and water, and MSAA on Quest.
@@ -368,7 +382,7 @@ Our levels have up to 60 dynamic point and spot lights in view, of which 6 cast 
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when frame time jumps with resolution</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, deferred renderer, PlayStation 5. Our GPU frame time is 11 ms at 1080p internal resolution and 26 ms at native 4K, more than the 4 × pixel count would explain for the passes we expected.
 
@@ -426,7 +440,7 @@ Take GPU captures at both resolutions. Report the time and memory traffic of the
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="7.4"></a> adds shadows: how a renderer finds out, for every pixel and every light, whether something stands in the way.</p>
+              <p><a class="xref" data-ch="7.4" href="07-4-shadow-maps.html">7.4 Shadow maps</a> adds shadows: how a renderer finds out, for every pixel and every light, whether something stands in the way.</p>
             </div>
           </section>
 
@@ -445,7 +459,7 @@ Take GPU captures at both resolutions. Report the time and memory traffic of the
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="07-2-shading-models.html" rel="prev"><span class="dir">Previous</span><span class="title">7.2 Shading models</span></a><a href="07-4-shadow-maps.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">7.4 Shadow maps</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -455,7 +469,6 @@ Take GPU captures at both resolutions. Report the time and memory traffic of the
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/light-count-cost.js"></script>

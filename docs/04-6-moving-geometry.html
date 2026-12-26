@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>4.6 Moving geometry · Graphics Handbook</title>
   <meta name="description" content="How characters and other meshes move every frame: skeletons, bind poses, skin weights, linear blend and dual-quaternion skinning, blend shapes, vertex animation textures and where the work runs, with costs and failures.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/04-6-moving-geometry.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="4.6 Moving geometry">
+  <meta property="og:description" content="How characters and other meshes move every frame: skeletons, bind poses, skin weights, linear blend and dual-quaternion skinning, blend shapes, vertex animation textures and where the work runs, with costs and failures.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/04-6-moving-geometry.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">4.6</span> Moving geometry</h1>
             <p class="lead">A character's mesh is stored once, in one pose, and never changes. Every frame the <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a> moves each vertex to where the animation wants it, by following a skeleton, mixing stored shapes, or reading positions baked into a texture.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="2.3">2.3 Scenes, objects and components</a>, <a class="xref" data-ch="3.4">3.4 Spaces and transforms</a>, <a class="xref" data-ch="4.2">4.2 Vertex buffers and index buffers</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.2">5.2 Vertex shaders</a>, <a class="xref" data-ch="5.6">5.6 Shaders in practice</a>, <a class="xref" data-ch="11.3">11.3 Where CPU time goes</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="2.3" href="02-3-scenes-objects.html">2.3 Scenes, objects and components</a>, <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a>, <a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2 Vertex buffers and index buffers</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.2" href="05-2-vertex-shaders.html">5.2 Vertex shaders</a>, <a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a>, <a class="xref" data-ch="11.3" href="11-3-cpu-time.html">11.3 Where CPU time goes</a></dd></div>
               <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Two-bone arm</dd></div>
             </dl>
@@ -221,7 +235,7 @@
                     <text class="t-small t-muted" x="20" y="226">An influence that is dropped, for example a fifth bone when the limit is four, changes how the joint bends.</text>
                   </svg>
                 </div>
-                <figcaption><b>Every skinned vertex carries its bones and their weights.</b> Four influences cost 8 bytes per vertex when stored as bytes, the "bones" and "weights" slots of the skinned layout in <a class="xref" data-ch="4.2">4.2</a>. If the weights are stored as 8-bit numbers, the four must add up to exactly 255.</figcaption>
+                <figcaption><b>Every skinned vertex carries its bones and their weights.</b> Four influences cost 8 bytes per vertex when stored as bytes, the "bones" and "weights" slots of the skinned layout in <a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2</a>. If the weights are stored as 8-bit numbers, the four must add up to exactly 255.</figcaption>
               </figure>
             </div>
 
@@ -302,7 +316,7 @@
 
             <div class="step">
               <h3 class="step-title" id="vertex-animation"><span class="step-num">7</span> Moving vertices without a skeleton</h3>
-              <p>Some movement needs no skeleton at all. A <a class="term" data-term="vertex-shader" data-forward href="glossary.html#vertex-shader">vertex shader</a> can move each vertex with a formula, which <a class="xref" data-ch="5.2">5.2</a> calls <a class="term" data-term="vertex-animation" data-forward href="glossary.html#vertex-animation">vertex animation</a>: grass and flags sway with sine waves, water rolls, and the courtyard's banner below ripples in the wind. Nothing in the vertex buffer changes, and the cost is a few instructions per vertex.</p>
+              <p>Some movement needs no skeleton at all. A <a class="term" data-term="vertex-shader" data-forward href="glossary.html#vertex-shader">vertex shader</a> can move each vertex with a formula, which <a class="xref" data-ch="5.2" href="05-2-vertex-shaders.html">5.2</a> calls <a class="term" data-term="vertex-animation" data-forward href="glossary.html#vertex-animation">vertex animation</a>: grass and flags sway with sine waves, water rolls, and the courtyard's banner below ripples in the wind. Nothing in the vertex buffer changes, and the cost is a few instructions per vertex.</p>
               <figure>
                 <div class="demo" data-demo="courtyard" data-view="wireframe" data-views="wireframe,final">
                   <p class="demo-hint">The courtyard scene needs WebGL 2. Its wireframe view shows every triangle edge, including the banner hanging in the arch, whose vertices the vertex shader pushes back and forth each frame.</p>
@@ -396,7 +410,7 @@
           <!-- ============ 4. What it costs ============ -->
           <section class="beat" id="cost" data-beat="cost">
             <h2 class="beat-title"><span class="beat-num">4</span> What it costs</h2>
-            <p>Take the character from <a class="xref" data-ch="4.2">4.2</a>: 30,000 vertices with four influences each, drawn in a depth pass, four shadow cascades and the main pass.</p>
+            <p>Take the character from <a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2</a>: 30,000 vertices with four influences each, drawn in a depth pass, four shadow cascades and the main pass.</p>
             <ul>
               <li><strong>Per vertex</strong>, skinning with four influences blends four bone matrices and transforms the position, normal and tangent: roughly 80 multiply-adds.</li>
               <li><strong>Per pass</strong>, that is about 2.4 million multiply-adds for the character. Skinned in the vertex shader, it is repeated in all six passes; skinned once in a compute shader, it is done once and costs a buffer of about 0.92 MB at 32 bytes per vertex, enough for position, packed normal and tangent, and last frame's position for motion vectors.</li>
@@ -438,19 +452,19 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Skinning bugs show up in motion and at the extremes of a pose, so review characters animating, through their full range of movement, not in the bind pose.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-pinched-wrists-and-elbows">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A forearm drawn as a tube that pinches to a thin waist where it is twisted.">
                     <polygon class="f-solid s-strong" points="20,26 25,26 30,26 35,26 40,26 45,26.2 50,26.8 55,27.7 60,28.9 65,30.4 70,32.2 75,34.3 80,36.5 85,39 90,41.6 95,44.4 100,47.3 105,50.2 110,53.1 115,55.9 120,57.3 125,55.9 130,53.1 135,50.2 140,47.3 145,44.4 150,41.6 155,39 160,36.5 165,34.3 170,32.2 175,30.4 180,28.9 185,27.7 190,26.8 195,26.2 200,26 205,26 210,26 215,26 220,26 220,94 215,94 210,94 205,94 200,94 195,93.8 190,93.2 185,92.3 180,91.1 175,89.6 170,87.8 165,85.7 160,83.5 155,81 150,78.4 145,75.6 140,72.7 135,69.8 130,66.9 125,64.1 120,62.7 115,64.1 110,66.9 105,69.8 100,72.7 95,75.6 90,78.4 85,81 80,83.5 75,85.7 70,87.8 65,89.6 60,91.1 55,92.3 50,93.2 45,93.8 40,94 35,94 30,94 25,94 20,94"/><text class="t-small t-pix mid" x="120" y="122">wrist twisted 170°</text>
                   </svg>
                 </div>
-                <h4>Pinched wrists and elbows</h4>
+                <h3>Pinched wrists and elbows</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Linear blend skinning on a joint that twists or bends far: the candy-wrapper artefact, made worse by weights spread too wide.</dd></div>
                   <div><dt>Ask for</dt><dd>Twist bones along the forearm, corrective blend shapes for extreme bends, or dual-quaternion skinning where the engine supports it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-spikes-and-stretched-parts">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character whose arm is stretched into long thin triangles reaching to a far corner.">
                     <circle class="f-solid s-strong" cx="70" cy="30" r="12"/>
@@ -461,13 +475,13 @@
                     <text class="t-small t-pix" x="120" y="111">to the wrong bone</text>
                   </svg>
                 </div>
-                <h4>Spikes and stretched parts</h4>
+                <h3>Spikes and stretched parts</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The mesh's bone numbers do not match the skeleton it is drawn with, often after a reimport or a skeleton change, or the bind pose differs from the one the weights were made in.</dd></div>
                   <div><dt>Ask for</dt><dd>A check that mesh and skeleton come from the same export, bone names and order compared, and the bind pose verified.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-characters-vanish-at-the-screen-edge">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A screen with a character near its right edge; the character's arm reaches into view but its dashed bounding box is outside the screen, so the arm is missing.">
                     <rect class="s-strong" x="14" y="12" width="150" height="100"/>
@@ -478,13 +492,13 @@
                     <text class="t-small t-pix" x="24" y="98">arm missing</text>
                   </svg>
                 </div>
-                <h4>Characters vanish at the screen edge</h4>
+                <h3>Characters vanish at the screen edge</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The <a class="term" data-term="bounding-volume" href="glossary.html#bounding-volume">bounding volume</a> used for <a class="term" data-term="culling" href="glossary.html#culling">culling</a> was computed for the bind pose and does not cover a pose that reaches out of it, so the whole mesh is culled while part of it is on screen.</dd></div>
                   <div><dt>Ask for</dt><dd>Bounds that cover the animation's full range, or bounds recomputed while animating where the engine offers it, at its cost.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-stiff-creased-joints-on-low-settings">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two bent elbows: one bends smoothly, the other bends with a hard crease, labelled four bones and one bone.">
                     <path class="f-solid s-strong" d="M14,100 H62 Q86,100 88,76 V20 H112 V80 Q108,124 62,124 H14 Z"/>
@@ -494,13 +508,13 @@
                     <text class="t-small t-pix mid" x="176" y="14">capped to 1</text>
                   </svg>
                 </div>
-                <h4>Stiff, creased joints on low settings</h4>
+                <h3>Stiff, creased joints on low settings</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A quality setting caps influences per vertex below what the rig was weighted with, so blended joints snap to one bone.</dd></div>
                   <div><dt>Ask for</dt><dd>The influence limit per platform and quality level, and whether import already trimmed the weights.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-faces-without-expressions">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A face that should be smiling shows a straight neutral mouth.">
                     <ellipse class="f-solid s-strong" cx="120" cy="64" rx="56" ry="50"/>
@@ -510,13 +524,13 @@
                     <text class="t-small t-pix mid" x="120" y="126">expected smile</text>
                   </svg>
                 </div>
-                <h4>Faces without expressions</h4>
+                <h3>Faces without expressions</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Blend shapes were not imported, were stripped from lower LODs, or the mesh uses a path that does not support them, such as a Nanite mesh in Unreal.</dd></div>
                   <div><dt>Ask for</dt><dd>The import setting for blend shapes, which LODs keep them, and the <a class="term" data-term="rendering-path" data-forward href="glossary.html#rendering-path">rendering path</a> each character uses.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-sliding-feet-and-jittery-fingers">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A foot on the ground drawn in three successive frames at slightly different positions, sliding and jittering, with a hand whose fingers shake.">
                     <line class="s-ink" x1="14" y1="96" x2="226" y2="96"/>
@@ -526,7 +540,7 @@
                     <text class="t-small t-pix mid" x="120" y="118">feet slide, fingers shake</text>
                   </svg>
                 </div>
-                <h4>Sliding feet and jittery fingers</h4>
+                <h3>Sliding feet and jittery fingers</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Animation compressed too hard: errors near the root of a chain grow by the time they reach the feet and fingers at its ends.</dd></div>
                   <div><dt>Ask for</dt><dd>Lower error tolerances for the affected clips, checked on the extremities, and a review of compression settings per clip type.</dd></div>
@@ -542,7 +556,7 @@
             <p>All three engines skin on the GPU by default and import skeletons, weights and blend shapes from FBX and glTF. They differ in influence limits, where skinning runs and what they offer beyond bones.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Skinned meshes</th>
@@ -597,7 +611,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Skinning briefs need numbers: characters on screen, vertices, bones, influences and passes. Ask for the cost per frame and a way to see the result in motion.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when planning a crowd</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, URP. Target: PlayStation 5 at 60 fps.
 A stadium scene needs about 3,000 spectators visible at once. Each has 8,000 vertices and a 45-bone skeleton, and they only cheer, sit and stand.
@@ -613,7 +627,7 @@ A stadium scene needs about 3,000 spectators visible at once. Each has 8,000 ver
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when joints deform badly</span></div>
               <pre class="prompt-body">Our hero character's wrists collapse into a thin waist when the forearm twists past about 120°, and her elbows pinch when bent fully. Unreal Engine 5.8, a Skeletal Mesh with 4 influences per vertex, linear blend skinning, no twist bones.
 
@@ -671,7 +685,7 @@ Explain why linear blend skinning does this, then propose fixes in order of cost
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="5.1"></a> follows every triangle, still or moving, through the fixed route it takes inside the GPU.</p>
+              <p><a class="xref" data-ch="5.1" href="05-1-pipeline-overview.html">5.1 The pipeline in one picture</a> follows every triangle, still or moving, through the fixed route it takes inside the GPU.</p>
             </div>
           </section>
 
@@ -688,7 +702,7 @@ Explain why linear blend skinning does this, then propose fixes in order of cost
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="04-5-level-of-detail.html" rel="prev"><span class="dir">Previous</span><span class="title">4.5 Level of detail</span></a><a href="05-1-pipeline-overview.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">5.1 The pipeline in one picture</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -698,7 +712,6 @@ Explain why linear blend skinning does this, then propose fixes in order of cost
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/courtyard-gl.js"></script>

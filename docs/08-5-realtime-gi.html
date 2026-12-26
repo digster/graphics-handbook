@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>8.5 Real-time GI families · Graphics Handbook</title>
   <meta name="description" content="How light propagation volumes, voxel cone tracing, DDGI probes, SDFGI, Lumen's surface cache and screen probes, radiance cascades and Enlighten compute bounced light every frame, what each costs, where each leaks light, which engines ship them, and how to choose.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/08-5-realtime-gi.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="8.5 Real-time GI families">
+  <meta property="og:description" content="How light propagation volumes, voxel cone tracing, DDGI probes, SDFGI, Lumen's surface cache and screen probes, radiance cascades and Enlighten compute bounced light every frame, what each costs, where each leaks light, which engines ship them, and how to choose.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/08-5-realtime-gi.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">8.5</span> Real-time GI families</h1>
             <p class="lead">Every method that computes bounced light while the game runs does three things: it traces light against a simplified copy of the scene, stores the result in some shape, and reuses it over many frames. The shape it chooses, a grid, voxels, probes, a cache on surfaces or a stack of cascades, decides what it costs, how fast it reacts and where light leaks through walls.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1">8.1 Direct and indirect light</a>, <a class="xref" data-ch="8.2">8.2 Baked lighting</a>, <a class="xref" data-ch="8.4">8.4 Screen-space tricks</a>, <a class="xref" data-ch="7.5">7.5 Shadows at scale</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.6">8.6 Ray tracing</a>, <a class="xref" data-ch="8.7">8.7 Path tracing and denoising</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 40 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a>, <a class="xref" data-ch="8.2" href="08-2-baked-lighting.html">8.2 Baked lighting</a>, <a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks</a>, <a class="xref" data-ch="7.5" href="07-5-shadows-at-scale.html">7.5 Shadows at scale</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.6" href="08-6-ray-tracing.html">8.6 Ray tracing</a>, <a class="xref" data-ch="8.7" href="08-7-path-tracing.html">8.7 Path tracing and denoising</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
 
@@ -160,7 +174,7 @@
           <!-- ============ 2. In plain words ============ -->
           <section class="beat" id="plain" data-beat="plain">
             <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
-            <p><a class="term" data-term="baked-lighting" href="glossary.html#baked-lighting">Baked lighting</a> (<a class="xref" data-ch="8.2">8.2</a>) computes bounced light once, in the editor. Screen-space GI (<a class="xref" data-ch="8.4">8.4</a>) computes it every frame, but only from what is on screen. The families in this chapter sit between them: they compute bounced light while the game runs, from the whole scene around the camera, so it follows moving lights, opening doors and the time of day.</p>
+            <p><a class="term" data-term="baked-lighting" href="glossary.html#baked-lighting">Baked lighting</a> (<a class="xref" data-ch="8.2" href="08-2-baked-lighting.html">8.2</a>) computes bounced light once, in the editor. Screen-space GI (<a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4</a>) computes it every frame, but only from what is on screen. The families in this chapter sit between them: they compute bounced light while the game runs, from the whole scene around the camera, so it follows moving lights, opening doors and the time of day.</p>
             <p>None of them can afford to trace rays against every triangle for every pixel. Instead each one keeps a cheaper version of the scene to trace against, stores the light it finds in a structure that is much coarser than the screen, and refreshes only part of it each frame. Every pixel then looks up nearby stored light.</p>
             <figure>
               <div class="fig-frame">
@@ -394,7 +408,7 @@
 
             <div class="step">
               <h3 class="step-title" id="lumen"><span class="step-num">6</span> Lumen: a cache on surfaces, gathered by screen probes</h3>
-              <p><dfn class="term" data-term="lumen">Lumen</dfn> is Unreal Engine 5's real-time global illumination and reflection system, on by default in new projects. Its design, presented by Daniel Wright, Krzysztof Narkowicz and Patrick Kelly at SIGGRAPH 2022, combines ideas from this whole Part: screen traces from <a class="xref" data-ch="8.4">8.4</a>, distance fields from 7.5, probes, and caching over frames.</p>
+              <p><dfn class="term" data-term="lumen">Lumen</dfn> is Unreal Engine 5's real-time global illumination and reflection system, on by default in new projects. Its design, presented by Daniel Wright, Krzysztof Narkowicz and Patrick Kelly at SIGGRAPH 2022, combines ideas from this whole Part: screen traces from <a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4</a>, distance fields from 7.5, probes, and caching over frames.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 360" role="img" aria-label="Lumen's pipeline as Epic documents it. The Lumen Scene: a simplified copy of the world, as mesh distance fields merged into a global distance field for software ray tracing, or the triangles themselves for hardware ray tracing. The surface cache: cards captured around each mesh, holding material and lighting, updated over several frames and fed back into itself for multiple bounces. Rays are traced first in screen space, then against the Lumen Scene, then the sky. The final gather: screen probes, one per 16 by 16 pixels with 8 by 8 directions, plus a world-space radiance cache for light beyond about 2 metres, then a temporal filter and short-range ambient occlusion, give each pixel its indirect light. Reflections reuse the same tracing.">
@@ -579,7 +593,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Real-time GI goes wrong in space, where light lands in the wrong place, and in time, where it arrives late or flickers.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-light-leaking-through-walls">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark room next to a sunny exterior, with a bright glow on the inside of the wall at floor level where light has leaked through.">
                     <defs><filter id="sy5-leak" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
@@ -590,13 +604,13 @@
                     <text class="t-small t-muted" x="140" y="40">inside</text>
                   </svg>
                 </div>
-                <h4>Light leaking through walls</h4>
+                <h3>Light leaking through walls</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Walls thinner than the method's cells, voxels or probe spacing, or single-plane walls. Epic's minimum for Lumen is 10 cm.</dd></div>
                   <div><dt>Ask for</dt><dd>Wall thickness checks against the method's rule, the method's leak settings, and probe placement kept out of walls.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-dark-blotches-in-lit-areas">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A bright room with an unnaturally dark blotch on the floor near one wall.">
                     <defs><filter id="sy5-dark" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter></defs>
@@ -606,13 +620,13 @@
                     <circle class="s-pix w15 dash" cx="70" cy="100" r="30"/>
                   </svg>
                 </div>
-                <h4>Dark blotches in lit areas</h4>
+                <h3>Dark blotches in lit areas</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Darkness leaking: a probe buried inside geometry reports black and is blended into nearby pixels, or a mesh the surface cache covers badly bounces no light.</dd></div>
                   <div><dt>Ask for</dt><dd>Probe relocation or invalidation where the method has it, and the method's debug view of its scene, such as Lumen's surface cache view, where uncovered areas show pink.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-bounced-light-lags-behind-changes">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three frames after a lamp switches on: the area right around the lamp lights at once, but the room's bounced light builds up gradually over the frames.">
                     <rect class="f-sunken" x="0" y="0" width="76" height="130"/><rect class="f-sunken" x="82" y="0" width="76" height="130"/><rect class="f-sunken" x="164" y="0" width="76" height="130"/>
@@ -621,13 +635,13 @@
                     <text class="t-small t-muted mid" x="38" y="120">frame 1</text><text class="t-small t-muted mid" x="120" y="120">frame 10</text><text class="t-small t-muted mid" x="202" y="120">frame 30</text>
                   </svg>
                 </div>
-                <h4>Bounced light lags behind changes</h4>
+                <h3>Bounced light lags behind changes</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Stores refreshed a slice per frame and blended over time: DDGI's hysteresis, Lumen's temporal filter, SDFGI's 30 frames to converge, Enlighten's multi-frame updates.</dd></div>
                   <div><dt>Ask for</dt><dd>The method's update-speed settings, such as Lumen's Lighting Update Speed controls, and a recording of sudden changes at the target frame rate.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-popping-and-shifting-as-the-camera-moves">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A corridor whose indirect light changes in visible bands as the camera moves forward, with a step in brightness across the floor.">
                     <rect class="f-buf-hi" x="0" y="0" width="240" height="130"/>
@@ -637,13 +651,13 @@
                     <text class="t-small t-pix" x="126" y="20">step moves with</text><text class="t-small t-pix" x="126" y="34">the camera</text>
                   </svg>
                 </div>
-                <h4>Popping and shifting as the camera moves</h4>
+                <h3>Popping and shifting as the camera moves</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Cascades or caches centred on the camera move and are rebuilt: SDFGI's documentation notes visible cascade shifts with fast movement; Lumen's scene can lag when the camera moves fast.</dd></div>
                   <div><dt>Ask for</dt><dd>Captures of fast traversal and camera cuts, more cascades or reach where shifts land in view, and pre-warming after cuts.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-blotchy-boiling-indirect-light">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A small, very bright emissive sign on a wall surrounded by a blotchy, flickering speckle of light on the nearby floor.">
                     <defs><filter id="sy5-boil" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="8"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -1.1"/></filter></defs>
@@ -653,13 +667,13 @@
                     <rect class="f-lit" x="104" y="20" width="32" height="10"/>
                   </svg>
                 </div>
-                <h4>Blotchy, boiling indirect light</h4>
+                <h3>Blotchy, boiling indirect light</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too few rays for a small, very bright source: Epic's Lumen talk notes a limit to how small and bright emissive areas can be without noise. Low quality presets make it worse.</dd></div>
                   <div><dt>Ask for</dt><dd>Real lights for small bright sources, larger and dimmer emissive areas, and the GI quality setting per platform reviewed in motion.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-moving-objects-missing-from-the-bounce">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character standing next to a red wall: the wall's red bounce reaches the floor, but the character casts no bounce or occlusion onto the floor around it.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -669,7 +683,7 @@
                     <text class="t-small t-pix" x="150" y="20">not in the GI scene</text>
                   </svg>
                 </div>
-                <h4>Moving objects missing from the bounce</h4>
+                <h3>Moving objects missing from the bounce</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The method's scene leaves them out: SDFGI ignores dynamic occluders and emissives, Lumen's software tracing does not represent skinned meshes, VoxelGI only includes baked or Dynamic-mode meshes.</dd></div>
                   <div><dt>Ask for</dt><dd>Which objects each method's scene includes, screen-space AO or traces for the rest, and hardware ray tracing where characters must bounce light.</dd></div>
@@ -685,7 +699,7 @@
             <p>Each engine ships different families, with different limits on what contributes and where they run.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Real-time GI</th>
@@ -736,7 +750,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>GI briefs need what changes in the game, every target platform and its budget, the kinds of spaces, and the content rules the team can live with. Ask for the method's failure cases as well as its settings.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing a real-time GI method</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8. Targets: PlayStation 5 and Xbox Series X at 60 fps, Xbox Series S at 30 fps, PC down to an RTX 2060.
 Game: a city at night with a day-night cycle, enterable shops, destructible facades, lots of neon signs.
@@ -752,7 +766,7 @@ Game: a city at night with a day-night cycle, enterable shops, destructible faca
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when light leaks or lags in a real-time GI method</span></div>
               <pre class="prompt-body">Godot 4.7, Forward+, SDFGI with default cascades. Interior scenes in an open town.
 1. Sunlight leaks onto the floor inside houses along the base of walls that face the street. Walls are 15 cm thick.
@@ -827,7 +841,7 @@ For each problem, explain the cause in terms of SDFGI's cascades, cell sizes and
             </div>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="8.6"></a> covers the tracing that DDGI and Lumen's hardware mode rely on: rays against the real triangles, accelerated by GPU hardware.</p>
+              <p><a class="xref" data-ch="8.6" href="08-6-ray-tracing.html">8.6 Ray tracing</a> covers the tracing that DDGI and Lumen's hardware mode rely on: rays against the real triangles, accelerated by GPU hardware.</p>
             </div>
           </section>
 
@@ -847,7 +861,7 @@ For each problem, explain the cause in terms of SDFGI's cascades, cell sizes and
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="08-4-screen-space.html" rel="prev"><span class="dir">Previous</span><span class="title">8.4 Screen-space tricks and their blind spots</span></a><a href="08-6-ray-tracing.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">8.6 Ray tracing</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -857,7 +871,6 @@ For each problem, explain the cause in terms of SDFGI's cascades, cell sizes and
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

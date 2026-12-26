@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>9.5 Atmosphere · Graphics Handbook</title>
   <meta name="description" content="Distance and height fog, volumetric fog in froxels, light shafts, Rayleigh and Mie scattering, sky models, aerial perspective and volumetric clouds: how each is computed, what it costs, how it breaks, and how to brief and review atmosphere work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/09-5-atmosphere.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="9.5 Atmosphere">
+  <meta property="og:description" content="Distance and height fog, volumetric fog in froxels, light shafts, Rayleigh and Mie scattering, sky models, aerial perspective and volumetric clouds: how each is computed, what it costs, how it breaks, and how to brief and review atmosphere work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/09-5-atmosphere.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">9.5</span> Atmosphere</h1>
             <p class="lead">Air is never empty. Fog, haze, beams of sunlight, the blue of the sky and the clouds are all light bouncing off particles between the camera and the scene. This chapter shows how renderers fake that cheaply with height fog, simulate it in a grid of froxels, draw the sky from a model of the atmosphere and march rays through clouds, and what each of those costs.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="9.1">9.1 HDR, exposure and tone mapping</a>, <a class="xref" data-ch="7.4">7.4 Shadow maps</a>, <a class="xref" data-ch="8.4">8.4 Screen-space tricks and their blind spots</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.6">9.6 Special surfaces and effects</a>, <a class="xref" data-ch="10.1">10.1 A deferred frame, pass by pass</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="9.1" href="09-1-tone-mapping.html">9.1 HDR, exposure and tone mapping</a>, <a class="xref" data-ch="7.4" href="07-4-shadow-maps.html">7.4 Shadow maps</a>, <a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks and their blind spots</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.6" href="09-6-special-surfaces.html">9.6 Special surfaces and effects</a>, <a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Lantern Courtyard, with and without fog</dd></div>
             </dl>
           </header>
@@ -195,7 +209,7 @@
             <div class="step">
               <h3 class="step-title" id="in-the-frame"><span class="step-num">9</span> Where atmosphere sits in the frame</h3>
               <p>Atmosphere runs after the opaque scene is lit and before transparent objects. HDRP's documentation spells the order out: opaque surfaces, then the sky, then fog, then transparents. The froxel volume itself can be built much earlier, as soon as the shadow maps exist, because it does not read the scene's colour; Wronski suggests overlapping it with the G-buffer pass on the <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a>'s compute queue.</p>
-              <p>Transparent objects, glass, water and particles, are the awkward part. A fog pass that works from the depth buffer only fogs what is in the depth buffer, and transparent surfaces usually are not. They need fog applied in their own shaders: by reading the froxel volume at their depth, which is one reason engines build it, or per vertex, as Hillaire's paper does for aerial perspective. <a class="xref" data-ch="10.1">10.1 A deferred frame, pass by pass</a> shows the courtyard's fog pass in place between reflections and bloom.</p>
+              <p>Transparent objects, glass, water and particles, are the awkward part. A fog pass that works from the depth buffer only fogs what is in the depth buffer, and transparent surfaces usually are not. They need fog applied in their own shaders: by reading the froxel volume at their depth, which is one reason engines build it, or per vertex, as Hillaire's paper does for aerial perspective. <a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a> shows the courtyard's fog pass in place between reflections and bloom.</p>
             </div>
           </section>
 
@@ -234,61 +248,61 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Atmosphere bugs come from three places: the coarseness of the grid, the history that hides it, and the parts of the frame that never pass through the fog.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-fog-in-visible-bands-or-blocks">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Fog over a dark scene drawn as a stack of visible horizontal bands instead of a smooth gradient."><rect class="f-buf-lo" x="0" y="0" width="240" height="130"/><rect class="f-buf-hi" x="0" y="60" width="240" height="10" fill-opacity="0.1"/><rect class="f-buf-hi" x="0" y="70" width="240" height="10" fill-opacity="0.1"/><rect class="f-buf-hi" x="0" y="80" width="240" height="10" fill-opacity="0.2"/><rect class="f-buf-hi" x="0" y="90" width="240" height="10" fill-opacity="0.3"/><rect class="f-buf-hi" x="0" y="100" width="240" height="10" fill-opacity="0.3"/><rect class="f-buf-hi" x="0" y="110" width="240" height="10" fill-opacity="0.4"/><rect class="f-buf-hi" x="0" y="120" width="240" height="10" fill-opacity="0.5"/><polygon class="f-buf-hi" points="170,130 170,40 200,40 200,130" fill-opacity="0.1"/><text class="t-small t-on-buf-dark" x="8" y="22">fog in visible steps</text></svg>
                 </div>
-                <h4>Fog in visible bands or blocks</h4>
+                <h3>Fog in visible bands or blocks</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too few slices or cells for the fog's range, a fog <a class="term" data-term="render-target" href="glossary.html#render-target">render target</a> with too little precision, or temporal jitter switched off so the grid shows. Dark scenes show it most, as <a class="term" data-term="colour-banding" href="glossary.html#colour-banding">colour banding</a>.</dd></div>
                   <div><dt>Ask for</dt><dd>More slices near the camera or a shorter volumetric range, jitter and temporal filtering on, and <a class="term" data-term="dithering" href="glossary.html#dithering">dithering</a> when the result is written out.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-glow-that-trails-behind-moving-lights">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A moving torch in fog with its glow smeared into a fading trail behind it."><defs><filter id="sy95-tr" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130"/><circle class="f-paint-candle" cx="60" cy="70" r="30" fill-opacity="0.1" filter="url(#sy95-tr)"/><circle class="f-paint-candle" cx="90" cy="70" r="30" fill-opacity="0.1" filter="url(#sy95-tr)"/><circle class="f-paint-candle" cx="120" cy="70" r="30" fill-opacity="0.2" filter="url(#sy95-tr)"/><circle class="f-paint-candle" cx="150" cy="70" r="30" fill-opacity="0.3" filter="url(#sy95-tr)"/><circle class="f-paint-candle" cx="180" cy="70" r="30" fill-opacity="0.6" filter="url(#sy95-tr)"/><circle class="f-paint-tungsten" cx="180" cy="70" r="6"/><text class="t-small t-on-buf-dark" x="8" y="22">glow lags behind the torch</text></svg>
                 </div>
-                <h4>Glow that trails behind moving lights</h4>
+                <h3>Glow that trails behind moving lights</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The fog's temporal history keeps last frames' light, so a torch or a muzzle flash leaves a smear, a fog version of <a class="term" data-term="ghosting" href="glossary.html#ghosting">ghosting</a>.</dd></div>
                   <div><dt>Ask for</dt><dd>A lower history weight, keeping fast flickering lights out of the volumetric fog, or a separate cheap glow for them.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-glass-and-particles-that-ignore-the-fog">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two objects at the same distance in thick fog: a solid one fades into the fog, a glass panel beside it stays crisp and saturated."><rect class="f-paint-sky" x="0" y="0" width="240" height="130"/><rect class="f-buf-hi" x="0" y="0" width="240" height="130" fill-opacity="0.6"/><rect class="f-paint-green" x="40" y="30" width="60" height="90" fill-opacity="0.3"/><rect class="f-paint-sky" x="140" y="26" width="60" height="94"/><rect class="s-strong" x="140" y="26" width="60" height="94"/><text class="t-small t-on-buf mid" x="70" y="22">fogged</text><text class="t-small t-on-buf mid" x="170" y="18">glass, unfogged</text></svg>
                 </div>
-                <h4>Glass and particles that ignore the fog</h4>
+                <h3>Glass and particles that ignore the fog</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Fog applied as a full-screen pass from the depth buffer, which transparent surfaces do not write, so they stay crisp and bright inside thick fog.</dd></div>
                   <div><dt>Ask for</dt><dd>Fog applied inside the transparent shaders, from the froxel volume or per vertex, and a check of every transparent material in the densest fog.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-grey-band-where-land-meets-sky">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Distant hills that end abruptly at a flat grey band of fog that does not match the blue sky above."><rect class="f-paint-sky" x="0" y="0" width="240" height="74"/><rect class="f-paint-green" x="0" y="74" width="240" height="56"/><rect class="f-buf-hi" x="0" y="60" width="240" height="70" fill-opacity="0.6"/><polygon class="f-paint-green" points="0,60 60,44 120,56 170,40 240,52 240,60" fill-opacity="0.9"/><line class="s-shade w15" x1="0" y1="60" x2="240" y2="60" stroke-opacity="0.5"/><text class="t-small t-on-buf" x="8" y="22">hills cut off by a grey line</text></svg>
                 </div>
-                <h4>A grey band where land meets sky</h4>
+                <h3>A grey band where land meets sky</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A constant fog colour that does not match the sky, a fog cut-off distance, or the sky excluded from fog, so distant terrain ends in a line.</dd></div>
                   <div><dt>Ask for</dt><dd>Fog coloured from the sky (sky-colour mode or directional inscattering), aerial perspective from the sky model, and fog that reaches the sky by the right amount.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-light-shafts-that-vanish-when-the-camera-turns">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two frames side by side: in the first, light shafts stream across the image; in the second, after a small camera turn, they have faded away."><rect class="f-buf-lo" x="0" y="0" width="240" height="130"/><polygon class="f-paint-daylight" points="20,0 60,0 150,130 100,130" fill-opacity="0.2"/><polygon class="f-paint-daylight" points="150,0 190,0 240,90 240,130 220,130" fill-opacity="0.1"/><line class="s-surface dash" x1="120" y1="0" x2="120" y2="130"/><text class="t-small t-on-buf-dark" x="8" y="22">frame 1</text><text class="t-small t-on-buf-dark" x="128" y="22">frame 2: gone</text></svg>
                 </div>
-                <h4>Light shafts that vanish when the camera turns</h4>
+                <h3>Light shafts that vanish when the camera turns</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Screen-space shafts made by blurring bright pixels from the sun's position. When the sun or the window leaves the screen there is nothing left to blur.</dd></div>
                   <div><dt>Ask for</dt><dd>Shafts from shadowed volumetric fog for any shot that matters, keeping screen-space shafts only as an extra on sun-facing views.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-speckled-or-smeared-clouds">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A cloud made of speckled, blocky noise instead of soft, smooth shapes."><rect class="f-paint-sky" x="0" y="0" width="240" height="130"/><rect class="f-paint-daylight" x="139.7" y="81.9" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="190.8" y="81.8" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="44.6" y="62.6" width="4" height="4" fill-opacity="0.9"/><rect class="f-paint-daylight" x="143.8" y="93.1" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="115.1" y="47.3" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="131.8" y="30.9" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="84.7" y="94.1" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="65.5" y="85.8" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="138.8" y="38.9" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="179.4" y="44.7" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="197.2" y="91.1" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="193.8" y="67.7" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="72.8" y="95.9" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="194.7" y="92.6" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="97.8" y="41.6" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="50.4" y="51.1" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="40.5" y="77.5" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="89.6" y="87.3" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="90.5" y="63.7" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="49.1" y="98.3" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="160" y="89.1" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="166" y="55.6" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="41.5" y="33.3" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="192.8" y="43.8" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="188.7" y="95.9" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="96.8" y="66.7" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="57.3" y="82.4" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="177.6" y="32.6" width="4" height="4" fill-opacity="0.9"/><rect class="f-paint-daylight" x="54.6" y="53.9" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="186.9" y="53.8" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="127.2" y="51.9" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="68.4" y="35.5" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="150.3" y="99.8" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="47.8" y="99.1" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="104.9" y="46.6" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="172.2" y="61.9" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="48.9" y="94.1" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="119" y="88.7" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="157.1" y="96.5" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="166.1" y="37.5" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="63.9" y="89.1" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="112.5" y="100" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="196.2" y="61.7" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="156.7" y="63.5" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="104.6" y="40.3" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="198.1" y="97.2" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="119.9" y="53.7" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="83.6" y="84.7" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="97.8" y="85" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="151.1" y="76.5" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="98.1" y="79.3" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="117.7" y="83.9" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="87" y="96.2" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="132.9" y="30.8" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="80.1" y="77" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="170.7" y="75.3" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="95.7" y="75.1" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="172.5" y="54.5" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="179.2" y="78.2" width="4" height="4" fill-opacity="0.9"/><rect class="f-paint-daylight" x="193" y="66.3" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="66.6" y="88.6" width="4" height="4" fill-opacity="0.9"/><rect class="f-paint-daylight" x="116.4" y="78.4" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="156.9" y="42" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="132.9" y="76.6" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="139.8" y="84.2" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="155.3" y="31.9" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="110.6" y="75.5" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="149.8" y="74.2" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="115.5" y="45.8" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="61.4" y="52.2" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="70.9" y="32.5" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="100.8" y="72.8" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="78.1" y="93.2" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="104.9" y="49.5" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="58.4" y="88.2" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="45.8" y="72.9" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="127.2" y="53.8" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="193.3" y="87.3" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="170.1" y="75" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="62.7" y="71.7" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="193.2" y="97.8" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="96.2" y="92.5" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="57.3" y="69.6" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="62.5" y="74.1" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="100.1" y="60.2" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="86.6" y="98.1" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="193.8" y="94" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="81.6" y="98.7" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="106.5" y="52.3" width="4" height="4" fill-opacity="0.9"/><rect class="f-paint-daylight" x="118.7" y="50" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="59.5" y="73.5" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="86.9" y="84.7" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="42.1" y="67.3" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="189.6" y="84.7" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="82.8" y="40.8" width="4" height="4" fill-opacity="0.9"/><rect class="f-paint-daylight" x="86.9" y="72.6" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="143.2" y="72.3" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="58.9" y="83.2" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="125.4" y="53.5" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="124.8" y="62.5" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="159.2" y="71.4" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="80.4" y="61.9" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="182.1" y="68.2" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="164.5" y="59.9" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="153.3" y="74.3" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="185.9" y="57" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="176.3" y="43.8" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="172.8" y="34.6" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="151.1" y="60.3" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="164.9" y="93.7" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="116.5" y="68.4" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="92.9" y="40.7" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="169.9" y="34.8" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="171.1" y="85.4" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="44.1" y="80.6" width="4" height="4" fill-opacity="0.9"/><rect class="f-paint-daylight" x="199.7" y="79.1" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="174.7" y="45.3" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="192.4" y="79.9" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="86.8" y="94.3" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="137.7" y="59" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="139.6" y="33" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="100.7" y="35" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="132" y="82" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="61.5" y="60.2" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="136" y="64.3" width="4" height="4" fill-opacity="0.9"/><rect class="f-paint-daylight" x="99.9" y="33.9" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="64.2" y="74.2" width="4" height="4" fill-opacity="0.6"/><rect class="f-paint-daylight" x="185.7" y="68.8" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="82.1" y="68.6" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="160.1" y="66.2" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="77.5" y="56" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="68.7" y="79.9" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="53.6" y="76.8" width="4" height="4" fill-opacity="0.3"/><rect class="f-paint-daylight" x="60" y="71.6" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="180.3" y="63.6" width="4" height="4" fill-opacity="0.5"/><rect class="f-paint-daylight" x="167.4" y="32.1" width="4" height="4" fill-opacity="0.7"/><rect class="f-paint-daylight" x="48.6" y="40.6" width="4" height="4" fill-opacity="0.9"/><rect class="f-paint-daylight" x="149" y="45.6" width="4" height="4" fill-opacity="0.4"/><rect class="f-paint-daylight" x="195.6" y="76.6" width="4" height="4" fill-opacity="0.8"/><rect class="f-paint-daylight" x="62.4" y="73.7" width="4" height="4" fill-opacity="0.5"/><text class="t-small t-on-buf" x="8" y="18">speckled, crawling clouds</text></svg>
                 </div>
-                <h4>Speckled or smeared clouds</h4>
+                <h3>Speckled or smeared clouds</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too few march steps or light samples, or temporal reprojection failing when the camera turns quickly or at the screen edges, where there is no history.</dd></div>
                   <div><dt>Ask for</dt><dd>More primary steps where the cloud layer is seen, a tuned accumulation factor, and a test of fast camera turns and cuts, not only slow pans.</dd></div>
@@ -303,7 +317,7 @@
             <p>Unreal and HDRP ship every technique in this chapter. URP has distance fog only. Godot has height fog, volumetric fog in Forward+ and an analytic sky, but no clouds.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Distance and height fog</th>
@@ -365,7 +379,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Atmosphere briefs go well when they name which layer is involved (height fog, volumetric fog, sky or clouds), the lights that feed it, the camera moves that show the problem, and a budget in milliseconds.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when fog misbehaves around moving lights</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Exponential Height Fog with Volumetric Fog on, PlayStation 5, 60 fps.
 Players carry a torch (point light, Cast Volumetric Shadow on). When they swing it quickly, its glow in the fog smears behind it for about half a second. Static lights look fine.
@@ -381,7 +395,7 @@ Players carry a torch (point light, Cast Volumetric Shadow on). When they swing 
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when setting up atmosphere for a day–night cycle</span></div>
               <pre class="prompt-body">Unity 6, HDRP. Open world, 4 km view distance, full day–night cycle. Platforms: PC and PlayStation 5 at 60 fps.
 Budget for all atmosphere (fog, sky, clouds): 2.5 ms at 1440p internal on PS5.
@@ -443,7 +457,7 @@ Budget for all atmosphere (fog, sky, clouds): 2.5 ms at 1440p internal on PS5.
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="9.6"></a> turns to the surfaces that break the normal rules: particles, decals, water, foliage, skin, hair and terrain.</p>
+              <p><a class="xref" data-ch="9.6" href="09-6-special-surfaces.html">9.6 Special surfaces and effects</a> turns to the surfaces that break the normal rules: particles, decals, water, foliage, skin, hair and terrain.</p>
             </div>
           </section>
 
@@ -460,7 +474,7 @@ Budget for all atmosphere (fog, sky, clouds): 2.5 ms at 1440p internal on PS5.
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="09-4-camera-effects.html" rel="prev"><span class="dir">Previous</span><span class="title">9.4 Camera effects</span></a><a href="09-6-special-surfaces.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">9.6 Special surfaces and effects</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -470,7 +484,6 @@ Budget for all atmosphere (fog, sky, clouds): 2.5 ms at 1440p internal on PS5.
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/courtyard-gl.js"></script>

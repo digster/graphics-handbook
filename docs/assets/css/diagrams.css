@@ -226,6 +226,10 @@ svg.dg .stop-black { stop-color: #000000; }  /* masks only: never visible */
   gap: 0.3rem;
 }
 
+.control[aria-disabled="true"] {
+  opacity: 0.45;
+}
+
 .control > .label {
   font-size: 0.68rem;
 }

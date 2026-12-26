@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>6.2 Filtering and mipmaps · Graphics Handbook</title>
   <meta name="description" content="What the GPU does when texels and pixels are different sizes: nearest, bilinear, trilinear and anisotropic filtering, mipmaps and their memory cost, mip level selection, LOD bias, and the shimmer and blur they prevent or cause.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/06-2-filtering-mipmaps.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="6.2 Filtering and mipmaps">
+  <meta property="og:description" content="What the GPU does when texels and pixels are different sizes: nearest, bilinear, trilinear and anisotropic filtering, mipmaps and their memory cost, mip level selection, LOD bias, and the shimmer and blur they prevent or cause.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/06-2-filtering-mipmaps.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">6.2</span> Filtering and mipmaps</h1>
             <p class="lead">A texture almost never reaches the screen at its own size. Up close one texel covers many pixels; in the distance one pixel covers hundreds of texels. Filtering decides what colour each pixel gets in both cases, and mipmaps, pre-shrunk copies of every texture, keep the distant case sharp, calm and cheap.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="6.1">6.1 Textures and UVs</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.3">6.3 Texture memory</a>, <a class="xref" data-ch="9.2">9.2 Anti-aliasing</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a>, <a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Filter floor</dd></div>
             </dl>
@@ -216,7 +230,7 @@
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
-                <p>The step sizes are the <a class="term" data-term="screen-space-derivatives" href="glossary.html#screen-space-derivatives">screen-space derivatives</a> that <a class="term" data-term="pixel-shader" href="glossary.html#pixel-shader">pixel shaders</a> can also ask for directly, which <a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a> covers. Hardware may approximate the lengths, and the <a class="term" data-term="graphics-api" href="glossary.html#graphics-api">graphics APIs</a> allow some freedom in exactly how the span is measured.</p>
+                <p>The step sizes are the <a class="term" data-term="screen-space-derivatives" href="glossary.html#screen-space-derivatives">screen-space derivatives</a> that <a class="term" data-term="pixel-shader" href="glossary.html#pixel-shader">pixel shaders</a> can also ask for directly, which <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a> covers. Hardware may approximate the lengths, and the <a class="term" data-term="graphics-api" href="glossary.html#graphics-api">graphics APIs</a> allow some freedom in exactly how the span is measured.</p>
               </aside>
             </div>
 
@@ -281,7 +295,7 @@
             <div class="step">
               <h3 class="step-title" id="lod-bias"><span class="step-num">8</span> LOD bias</h3>
               <p>The <dfn class="term" data-term="lod-bias">LOD bias</dfn> is a number added to the chosen level before the read. A bias of −1 reads one level sharper than the pixel size calls for; +1 reads one level blurrier. Negative bias brings back detail, along with some of the shimmer mipmaps were removing; positive bias saves bandwidth and hides noise at the price of blur.</p>
-              <p>The main legitimate use is with temporal anti-aliasing and upscaling (<a class="xref" data-ch="9.2">9.2</a>, <a class="xref" data-ch="9.3">9.3</a>). When the frame is rendered at a lower <a class="term" data-term="internal-resolution" data-forward href="glossary.html#internal-resolution">internal resolution</a>, every pixel is bigger, so the GPU picks blurrier mips; and <a class="term" data-term="taa" data-forward href="glossary.html#taa">TAA</a> recovers detail over several frames anyway. Engines therefore add a negative bias. Godot documents both: −0.5 when TAA is on, and log2 of the 3D scale when rendering below full resolution, so half resolution on each axis gives −1. Unity's scripting reference advises against more than −0.5 on a texture, and suggests anisotropic filtering instead.</p>
+              <p>The main legitimate use is with temporal anti-aliasing and upscaling (<a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2</a>, <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3</a>). When the frame is rendered at a lower <a class="term" data-term="internal-resolution" data-forward href="glossary.html#internal-resolution">internal resolution</a>, every pixel is bigger, so the GPU picks blurrier mips; and <a class="term" data-term="taa" data-forward href="glossary.html#taa">TAA</a> recovers detail over several frames anyway. Engines therefore add a negative bias. Godot documents both: −0.5 when TAA is on, and log2 of the 3D scale when rendering below full resolution, so half resolution on each axis gives −1. Unity's scripting reference advises against more than −0.5 on a texture, and suggests anisotropic filtering instead.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 230" role="img" aria-label="Three strips showing one row of a striped floor from near on the left to far on the right, filtered with trilinear filtering at LOD bias minus 1, 0 and plus 1. At minus 1 the stripes stay visible further but break into irregular patterns; at 0 they fade to grey where they become too fine; at plus 1 they turn grey much sooner.">
@@ -333,63 +347,63 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Filtering faults are easiest to see in motion. Record a slow camera move across a floor or a fence, and most of these show at once.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-shimmer-and-moire-in-the-distance">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A tiled floor whose far part shows curved false stripes across the tile lines."><polygon class="f-surface s-strong" points="20,124 220,124 150,30 90,30"/><path class="s-acc" stroke-opacity="0.6" d="M20,124 L90,30 M29.52,124 L92.86,30 M39.05,124 L95.71,30 M48.57,124 L98.57,30 M58.1,124 L101.43,30 M67.62,124 L104.29,30 M77.14,124 L107.14,30 M86.67,124 L110,30 M96.19,124 L112.86,30 M105.71,124 L115.71,30 M115.24,124 L118.57,30 M124.76,124 L121.43,30 M134.29,124 L124.29,30 M143.81,124 L127.14,30 M153.33,124 L130,30 M162.86,124 L132.86,30 M172.38,124 L135.71,30 M181.9,124 L138.57,30 M191.43,124 L141.43,30 M200.95,124 L144.29,30 M210.48,124 L147.14,30 M220,124 L150,30 M20,124 L220,124 M35.4,103.32 L204.6,103.32 M47.41,87.19 L192.59,87.19 M56.78,74.61 L183.22,74.61 M64.09,64.79 L175.91,64.79 M69.79,57.14 L170.21,57.14 M74.24,51.17 L165.76,51.17 M77.7,46.51 L162.3,46.51 M80.41,42.88 L159.59,42.88 M82.52,40.05 L157.48,40.05 M84.16,37.84 L155.84,37.84 M85.45,36.11 L154.55,36.11 M86.45,34.77 L153.55,34.77 M87.23,33.72 L152.77,33.72 "/><path class="s-pix w3" stroke-opacity="0.55" fill="none" d="M95,40 Q120,62 145,40 M100,52 Q120,74 140,52"/></svg>
 </div>
-<h4>Shimmer and moiré in the distance</h4>
+<h3>Shimmer and moiré in the distance</h3>
 <dl>
 <div><dt>Cause</dt><dd>The texture has no mipmaps, so distant pixels read a few texels out of many. Common with textures imported with 2D or UI settings and then used in 3D.</dd></div>
 <div><dt>Ask for</dt><dd>Mipmaps generated for every texture used in 3D, enforced by an import preset, and a mip level debug view to find the ones without.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-lines-across-floors-that-slide-with-the-camera">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A floor with three hard horizontal lines across it, where the texture's sharpness changes in steps."><polygon class="f-surface s-strong" points="20,124 220,124 150,30 90,30"/><polygon class="f-acc" fill-opacity="0.1" points="20,124 220,124 196.17,92 43.83,92"/><polygon class="f-acc" fill-opacity="0.22" points="43.83,92 196.17,92 176.81,66 63.19,66"/><polygon class="f-acc" fill-opacity="0.34" points="63.19,66 176.81,66 163.4,48 76.6,48"/><polygon class="f-acc" fill-opacity="0.46" points="76.6,48 163.4,48 150,30 90,30"/><line class="s-pix w15" x1="43.83" y1="92" x2="196.17" y2="92"/><line class="s-pix w15" x1="63.19" y1="66" x2="176.81" y2="66"/><line class="s-pix w15" x1="76.6" y1="48" x2="163.4" y2="48"/></svg>
 </div>
-<h4>Lines across floors that slide with the camera</h4>
+<h3>Lines across floors that slide with the camera</h3>
 <dl>
 <div><dt>Cause</dt><dd>Bilinear filtering with mipmaps rounds to one level per pixel, so the sharpness jumps where the level changes. Set per texture, or project-wide for cheaper presets.</dd></div>
 <div><dt>Ask for</dt><dd>Trilinear filtering on 3D textures, and a check of any project setting that forces nearest-mip filtering, such as Godot's use_nearest_mipmap_filter.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-ground-and-roads-go-to-mush-in-the-distance">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A road whose lane markings are sharp near the camera and dissolve into an even blur further away."><defs><linearGradient id="fms-blur" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="stop-acc" stop-opacity="0"/><stop offset="0.45" class="stop-acc" stop-opacity="0"/><stop offset="0.8" class="stop-acc" stop-opacity="0.32"/><stop offset="1" class="stop-acc" stop-opacity="0.32"/></linearGradient><clipPath id="fms-clip"><polygon points="20,124 220,124 150,30 90,30"/></clipPath></defs>
   <polygon class="f-surface s-strong" points="20,124 220,124 150,30 90,30"/>
   <g clip-path="url(#fms-clip)"><path class="s-acc w2" d="M60,124 L105,30 M100,124 L115,30 M140,124 L125,30 M180,124 L135,30 M20,104 H220 M20,88 H220"/><rect x="0" y="28" width="240" height="100" class="f-surface" fill-opacity="0"/><rect x="0" y="28" width="240" height="100" fill="url(#fms-blur)"/></g></svg>
 </div>
-<h4>Ground and roads go to mush in the distance</h4>
+<h3>Ground and roads go to mush in the distance</h3>
 <dl>
 <div><dt>Cause</dt><dd>No anisotropic filtering, or too low a level, so stretched footprints are read with one square, blurry sample.</dd></div>
 <div><dt>Ask for</dt><dd>Anisotropic filtering of 8× or 16× on ground, road and wall textures, set per quality preset, with its cost measured on the lowest target.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-dark-or-coloured-lines-at-seams-only-far-away">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two neighbouring texture regions with a dark line between them, as seen from a distance."><rect class="f-surface s-strong" x="14" y="14" width="212" height="102"/><rect class="f-acc" fill-opacity="0.3" x="20" y="20" width="96" height="90"/><rect class="f-acc" fill-opacity="0.3" x="124" y="20" width="96" height="90"/><rect class="f-ink" fill-opacity="0.7" x="116" y="20" width="8" height="90"/><text class="t-small t-pix" x="128" y="124">dark line far away</text></svg>
 </div>
-<h4>Dark or coloured lines at seams, only far away</h4>
+<h3>Dark or coloured lines at seams, only far away</h3>
 <dl>
 <div><dt>Cause</dt><dd>The smaller mip levels average each island with the empty space or the neighbour beside it. The gap between islands halves at every level, so it runs out.</dd></div>
 <div><dt>Ask for</dt><dd>Wider gaps between islands and atlas regions, and the space around islands filled with the island's own edge colour, a step usually called dilation.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-foliage-and-fences-thin-out-with-distance">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three clumps of grass: dense near the camera, thinner in the middle, and only a few blades far away."><path class="f-geo" fill-opacity="0.75" d="M50,116 q-14.1,-30 -23.5,-48.4 q4.7,20 20.37,48.4 Z"/><path class="f-geo" fill-opacity="0.75" d="M50,116 q-10.16,-30 -16.94,-55.599999999999994 q3.39,20 14.68,55.599999999999994 Z"/><path class="f-geo" fill-opacity="0.75" d="M50,116 q-5.32,-30 -8.87,-62.8 q1.77,20 7.68,62.8 Z"/><path class="f-geo" fill-opacity="0.75" d="M50,116 q0,-30 0,-70 q0,20 0,70 Z"/><path class="f-geo" fill-opacity="0.75" d="M50,116 q5.32,-30 8.87,-62.800000000000004 q-1.77,20 -7.68,62.800000000000004 Z"/><path class="f-geo" fill-opacity="0.75" d="M50,116 q10.16,-30 16.94,-55.6 q-3.39,20 -14.68,55.6 Z"/><path class="f-geo" fill-opacity="0.75" d="M50,116 q14.1,-30 23.5,-48.400000000000006 q-4.7,20 -20.37,48.400000000000006 Z"/><path class="f-geo" fill-opacity="0.75" d="M120,116 q-14.1,-30 -23.5,-48.4 q4.7,20 20.37,48.4 Z"/><path class="f-geo" fill-opacity="0.75" d="M120,116 q-5.32,-30 -8.87,-62.8 q1.77,20 7.68,62.8 Z"/><path class="f-geo" fill-opacity="0.75" d="M120,116 q0,-30 0,-70 q0,20 0,70 Z"/><path class="f-geo" fill-opacity="0.75" d="M120,116 q10.16,-30 16.94,-55.6 q-3.39,20 -14.68,55.6 Z"/><path class="f-geo" fill-opacity="0.75" d="M120,116 q14.1,-30 23.5,-48.400000000000006 q-4.7,20 -20.37,48.400000000000006 Z"/><path class="f-geo" fill-opacity="0.75" d="M190,116 q-14.1,-30 -23.5,-48.4 q4.7,20 20.37,48.4 Z"/><path class="f-geo" fill-opacity="0.75" d="M190,116 q0,-30 0,-70 q0,20 0,70 Z"/><path class="f-geo" fill-opacity="0.75" d="M190,116 q14.1,-30 23.5,-48.400000000000006 q-4.7,20 -20.37,48.400000000000006 Z"/><text class="t-small t-muted mid" x="50" y="128">near</text><text class="t-small t-muted mid" x="190" y="128">far</text></svg>
 </div>
-<h4>Foliage and fences thin out with distance</h4>
+<h3>Foliage and fences thin out with distance</h3>
 <dl>
 <div><dt>Cause</dt><dd>Alpha-tested textures average their alpha in the mips, so it falls below the cut-off and whole blades and wires vanish at a distance.</dd></div>
 <div><dt>Ask for</dt><dd>Mipmaps built to preserve alpha coverage, such as Unity's Preserve Coverage and Alpha Cutoff import settings matched to the material's cut-off, and a check at several distances.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-pixel-art-looks-smeared">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="The same small pixel-art sprite twice: crisp blocks on the left, a soft blur on the right."><defs><filter id="fms-soft" x="-0.3" y="-0.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="4"/></filter></defs><rect class="f-acc" x="46" y="33" width="16" height="16"/><rect class="f-acc" x="62" y="33" width="16" height="16"/><rect class="f-acc" x="30" y="49" width="16" height="16"/><rect class="f-acc" x="46" y="49" width="16" height="16"/><rect class="f-acc" x="62" y="49" width="16" height="16"/><rect class="f-acc" x="78" y="49" width="16" height="16"/><rect class="f-acc" x="30" y="65" width="16" height="16"/><rect class="f-acc" x="78" y="65" width="16" height="16"/><rect class="f-acc" x="30" y="81" width="16" height="16"/><rect class="f-acc" x="46" y="81" width="16" height="16"/><rect class="f-acc" x="62" y="81" width="16" height="16"/><rect class="f-acc" x="78" y="81" width="16" height="16"/><g filter="url(#fms-soft)"><rect class="f-acc" x="162" y="33" width="16" height="16"/><rect class="f-acc" x="178" y="33" width="16" height="16"/><rect class="f-acc" x="146" y="49" width="16" height="16"/><rect class="f-acc" x="162" y="49" width="16" height="16"/><rect class="f-acc" x="178" y="49" width="16" height="16"/><rect class="f-acc" x="194" y="49" width="16" height="16"/><rect class="f-acc" x="146" y="65" width="16" height="16"/><rect class="f-acc" x="194" y="65" width="16" height="16"/><rect class="f-acc" x="146" y="81" width="16" height="16"/><rect class="f-acc" x="162" y="81" width="16" height="16"/><rect class="f-acc" x="178" y="81" width="16" height="16"/><rect class="f-acc" x="194" y="81" width="16" height="16"/></g><text class="t-small t-muted mid" x="62" y="122">nearest</text><text class="t-small t-pix mid" x="178" y="122">bilinear + mips</text></svg>
 </div>
-<h4>Pixel art looks smeared</h4>
+<h3>Pixel art looks smeared</h3>
 <dl>
 <div><dt>Cause</dt><dd>Bilinear filtering and mipmaps are on for textures meant to show hard-edged pixels, usually from a project-wide default.</dd></div>
 <div><dt>Ask for</dt><dd>Nearest filtering and no mipmaps for pixel-art textures and UI drawn at exact size, as an import preset, with the camera snapped to whole pixels.</dd></div>
@@ -405,7 +419,7 @@
             <p>Unreal and Unity keep filtering on the texture asset, with project-wide overrides in quality settings. Godot keeps it on the material, with defaults in the project settings.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Filter</th>
@@ -452,7 +466,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good filtering briefs name the texture types involved, the platforms and their quality presets, and ask for a way to see the result in motion, since most filtering faults hide in still images.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when setting texture filtering defaults</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, URP. Platforms: PC (high and medium presets) and Nintendo Switch-class mobile hardware (low preset).
 
@@ -467,7 +481,7 @@ Explain the visual risk of each choice, estimate the memory effect of the mipmap
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when floors shimmer or show lines</span></div>
               <pre class="prompt-body">Godot 4.7, Forward+ renderer. In our town level the cobblestone streets shimmer when the camera moves, and on some streets there are faint lines across the road that slide along with the camera. Other textures look fine.
 
@@ -521,7 +535,7 @@ Check, for the cobblestone textures and their materials: whether mipmaps were ge
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="6.3"></a> covers how textures are compressed for the GPU and streamed in and out of memory, which is where mip levels earn their keep a second time.</p>
+              <p><a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a> covers how textures are compressed for the GPU and streamed in and out of memory, which is where mip levels earn their keep a second time.</p>
             </div>
           </section>
 
@@ -539,7 +553,7 @@ Check, for the cobblestone textures and their materials: whether mipmaps were ge
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="06-1-textures-uvs.html" rel="prev"><span class="dir">Previous</span><span class="title">6.1 Textures and UVs</span></a><a href="06-3-texture-memory.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">6.3 Texture memory</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -549,7 +563,6 @@ Check, for the cobblestone textures and their materials: whether mipmaps were ge
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/filter-floor.js"></script>

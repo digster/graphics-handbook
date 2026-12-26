@@ -203,6 +203,9 @@
     /* Look-up pages, read out of order. Shown after the parts in the
        sidebar and the contents, and indexed for search. */
     reference: [
+      { id: "symptoms", title: "Symptom index", file: "symptoms.html", blurb: "Every fault the handbook describes, by what you see on screen, with the usual cause and what to ask for." },
+      { id: "briefs", title: "Brief library", file: "briefs.html", blurb: "Every AI brief from the chapters, ready to copy and adapt." },
+      { id: "review", title: "Review", file: "review.html", blurb: "The chapters' questions as short quizzes that bring back the ones you missed." },
       { id: "glossary", title: "Glossary", file: "glossary.html", blurb: "Every term the handbook defines, with the chapter that teaches it." },
       { id: "acronyms", title: "Acronym decoder", file: "acronyms.html", blurb: "Every acronym in the handbook, spelled out, in one sorted list." },
       { id: "cheat-sheets", title: "Cheat sheets", file: "cheat-sheets.html", blurb: "Four printable one-page sheets: the pipeline, the anatomy of a frame, budgets, and the settings menu decoded." },

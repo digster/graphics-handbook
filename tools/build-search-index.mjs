@@ -7,11 +7,13 @@
  * this tool and committed. The structure tests fail if it is stale.
  *
  * Entry fields (short names keep the file small):
- *   k  kind: "chapter" | "section" | "term" | "page"
+ *   k  kind: "chapter" | "section" | "term" | "symptom" | "brief" | "page"
  *   t  title shown in results
- *   s  subtitle (chapter for sections, definition for terms)
+ *   s  subtitle (chapter for sections, definition for terms, cause for
+ *      symptoms, chapter for briefs)
  *   u  relative URL
- *   w  extra keywords searched but not shown
+ *   w  extra keywords searched but not shown; for terms, the other names,
+ *      separated by "|"
  *   p  1 when the chapter is not written yet
  *
  * Usage: npm run build:search      (LOG_LEVEL=debug for detail)
@@ -19,7 +21,7 @@
 import { writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { DATA_DIR, DOCS, loadData, readPage, headingsWithId, firstText } from "./lib/site.mjs";
+import { DATA_DIR, DOCS, loadData, readPage, headingsWithId, firstText, symptomsIn, briefsIn } from "./lib/site.mjs";
 import { logger } from "./lib/log.mjs";
 
 const log = logger("search-index");
@@ -46,11 +48,19 @@ export function buildIndex() {
       continue;
     }
     const html = readPage(ch.file);
-    entries.push({ k: "chapter", t: label, s: clip(firstText(html, "p", "lead"), 140), u: ch.file, w: ch.terms });
+    entries.push({ k: "chapter", t: label, s: clip(firstText(html, "p", "lead"), 140), u: ch.file, w: `${ch.terms}, ${nav.parts[ch.part].title}` });
     // Step headings (h3 with an id) are specific enough to be worth finding.
     // The eight beat headings are the same in every chapter, so they are left out.
     for (const hd of headingsWithId(html, 3)) {
       entries.push({ k: "section", t: hd.text, s: label, u: `${ch.file}#${hd.id}` });
+    }
+    // Every "How it breaks" card: readers search for what they see on screen.
+    // The thumbnail's description is the best plain-language account of it.
+    for (const sym of symptomsIn(html)) {
+      entries.push({ k: "symptom", t: sym.title, s: clip(sym.cause, 140), u: `${ch.file}#${sym.id}`, w: `${ch.title} ${sym.looks}` });
+    }
+    for (const brief of briefsIn(html)) {
+      entries.push({ k: "brief", t: brief.when, s: label, u: `${ch.file}#${brief.id}` });
     }
     log.debug(`indexed ${ch.file}`);
   }
@@ -60,7 +70,7 @@ export function buildIndex() {
   }
 
   for (const [id, g] of Object.entries(glossary)) {
-    entries.push({ k: "term", t: g.term, s: clip(g.def, 140), u: `glossary.html#${id}`, w: (g.aka || []).join(" ") });
+    entries.push({ k: "term", t: g.term, s: clip(g.def, 140), u: `glossary.html#${id}`, w: (g.aka || []).join("|") });
   }
   return entries;
 }

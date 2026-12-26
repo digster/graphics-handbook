@@ -446,8 +446,8 @@
         " metres. " + c.submitted + " objects are sent to the GPU, " + c.visible + " are actually visible, " + c.wasted + " are sent but not visible. Culled: " +
         c.frustum + " outside the view, " + c.size + " too small, " + c.occlusion + " hidden behind buildings.");
       var deg = Math.round(((cam.yaw * 180) / Math.PI + 360) % 360);
-      camHandle.setAttribute("aria-valuetext", "Camera at " + cam.x.toFixed(0) + " by " + cam.y.toFixed(0) + " metres. " + c.submitted + " objects sent, " + c.visible + " visible.");
-      aim.setAttribute("aria-valuetext", "Facing " + deg + " degrees. " + c.submitted + " objects sent, " + c.visible + " visible.");
+      HB.sliderValue(camHandle, cam.x, 0, WORLD.w, "Camera at " + cam.x.toFixed(0) + " by " + cam.y.toFixed(0) + " metres. " + c.submitted + " objects sent, " + c.visible + " visible.");
+      HB.sliderValue(aim, deg, 0, 360, "Facing " + deg + " degrees. " + c.submitted + " objects sent, " + c.visible + " visible.");
       root.setAttribute("data-submitted", String(c.submitted));
     }
 

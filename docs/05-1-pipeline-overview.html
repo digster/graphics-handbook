@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>5.1 The pipeline in one picture · Graphics Handbook</title>
   <meta name="description" content="The fixed route every triangle takes through the GPU: input assembler, vertex shader, primitive assembly, rasterizer, pixel shader and output merger; which stages run your code, what each costs, and where compute and mesh shaders fit.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/05-1-pipeline-overview.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="5.1 The pipeline in one picture">
+  <meta property="og:description" content="The fixed route every triangle takes through the GPU: input assembler, vertex shader, primitive assembly, rasterizer, pixel shader and output merger; which stages run your code, what each costs, and where compute and mesh shaders fit.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/05-1-pipeline-overview.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">5.1</span> The pipeline in one picture</h1>
             <p class="lead">Every triangle a game draws takes the same route through the GPU. Its corners are fetched and moved into place, the triangle is turned into pixels, and each pixel is coloured and merged into the image. Two of the six stages run code written for the game; the other four are <a class="term" data-term="fixed-hardware" href="glossary.html#fixed-hardware">fixed hardware</a> that you set with switches.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a>, <a class="xref" data-ch="4.2">4.2 Vertex buffers and index buffers</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.2">5.2 Vertex shaders</a>, <a class="xref" data-ch="5.3">5.3 Rasterization</a>, <a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a>, <a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2 Vertex buffers and index buffers</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.2" href="05-2-vertex-shaders.html">5.2 Vertex shaders</a>, <a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a>, <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Pipeline stepper</dd></div>
             </dl>
@@ -176,7 +190,7 @@
               <h3 class="step-title" id="six-stages"><span class="step-num">1</span> The six stages</h3>
               <p>A <a class="term" data-term="draw-call" href="glossary.html#draw-call">draw call</a> starts the route. It names the buffers to read, the two shaders to run and the settings for everything else. Then:</p>
               <ol>
-                <li>The <dfn class="term" data-term="input-assembler">input assembler</dfn> reads the <a class="term" data-term="index-buffer" href="glossary.html#index-buffer">index buffer</a> and fetches the <a class="term" data-term="vertex-buffer" href="glossary.html#vertex-buffer">vertex buffer</a> rows it points to, exactly as <a class="xref" data-ch="4.2">4.2 Vertex buffers and index buffers</a> described.</li>
+                <li>The <dfn class="term" data-term="input-assembler">input assembler</dfn> reads the <a class="term" data-term="index-buffer" href="glossary.html#index-buffer">index buffer</a> and fetches the <a class="term" data-term="vertex-buffer" href="glossary.html#vertex-buffer">vertex buffer</a> rows it points to, exactly as <a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2 Vertex buffers and index buffers</a> described.</li>
                 <li>The <a class="term" data-term="vertex-shader" data-forward href="glossary.html#vertex-shader">vertex shader</a> runs once per <a class="term" data-term="vertex" href="glossary.html#vertex">vertex</a> and works out where that corner lands on screen.</li>
                 <li><dfn class="term" data-term="primitive-assembly">Primitive assembly</dfn> joins each three shaded corners into a triangle, drops triangles that face away from the camera, and deals with any part outside the view.</li>
                 <li>The <dfn class="term" data-term="rasterizer">rasterizer</dfn> finds which <a class="term" data-term="pixel" href="glossary.html#pixel">pixels</a> each triangle covers, and blends the corners' values for each one.</li>
@@ -192,14 +206,14 @@
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
-                <p>Real GPUs blur these boundaries. Direct3D documents clipping, the divide by w and the mapping to the screen as part of its rasterizer stage, and most GPUs test depth before the pixel shader whenever they can, which <a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a> covers. Hardware also rarely cuts triangles exactly at the sides of the screen: it clips precisely where it must, mainly at the <a class="term" data-term="near-plane" href="glossary.html#near-plane">near plane</a>, and elsewhere just skips pixels that are off screen. The order of the work, and what each stage needs and produces, is as shown.</p>
+                <p>Real GPUs blur these boundaries. Direct3D documents clipping, the divide by w and the mapping to the screen as part of its rasterizer stage, and most GPUs test depth before the pixel shader whenever they can, which <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a> covers. Hardware also rarely cuts triangles exactly at the sides of the screen: it clips precisely where it must, mainly at the <a class="term" data-term="near-plane" href="glossary.html#near-plane">near plane</a>, and elsewhere just skips pixels that are off screen. The order of the work, and what each stage needs and produces, is as shown.</p>
               </aside>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="fixed-and-programmable"><span class="step-num">2</span> Your code and fixed hardware</h3>
-              <p>The two programmable stages run on the GPU's <a class="term" data-term="compute-unit" href="glossary.html#compute-unit">compute units</a>, the groups of lanes that <a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a> described. The same lanes switch between vertex work, pixel work and compute work as the frame needs. The fixed stages are separate blocks of circuitry beside them, each built for one job.</p>
-              <p>Fixed does not mean unconfigurable. Every draw carries a set of switches for the fixed stages: which order of corners counts as the front of a triangle, whether to cull the back, whether to test and write depth, and how to blend. Together with the two shaders, these switches make up the draw's pipeline state, which <a class="xref" data-ch="5.6">5.6 Shaders in practice</a> covers in detail.</p>
+              <p>The two programmable stages run on the GPU's <a class="term" data-term="compute-unit" href="glossary.html#compute-unit">compute units</a>, the groups of lanes that <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a> described. The same lanes switch between vertex work, pixel work and compute work as the frame needs. The fixed stages are separate blocks of circuitry beside them, each built for one job.</p>
+              <p>Fixed does not mean unconfigurable. Every draw carries a set of switches for the fixed stages: which order of corners counts as the front of a triangle, whether to cull the back, whether to test and write depth, and how to blend. Together with the two shaders, these switches make up the draw's pipeline state, which <a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a> covers in detail.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 288" role="img" aria-label="The six stages in a row. Under each of the four fixed stages, two setting switches: for the input assembler, topology and index size; for primitive assembly, which side is the front and which side to cull; for the rasterizer, fill mode and depth bias; for the output merger, depth test and write, and blend mode. The vertex shader and pixel shader connect down to one shared band of compute units, which also runs compute shaders.">
@@ -262,7 +276,7 @@
 
             <div class="step">
               <h3 class="step-title" id="data-flow"><span class="step-num">3</span> Where the data lives</h3>
-              <p>Only the ends of the route move data in bulk. The input assembler reads vertex and index buffers from <a class="term" data-term="vram" href="glossary.html#vram">VRAM</a>. The shaders read constants, such as the object's matrices and the time, and <a class="term" data-term="texture" data-forward href="glossary.html#texture">textures</a>. The output merger reads and writes the depth buffer and the image being drawn, which is called a <a class="term" data-term="render-target" data-forward href="glossary.html#render-target">render target</a> (<a class="xref" data-ch="5.6">5.6</a>). Between stages, work passes through small buffers on the chip and is gone once the next stage has used it.</p>
+              <p>Only the ends of the route move data in bulk. The input assembler reads vertex and index buffers from <a class="term" data-term="vram" href="glossary.html#vram">VRAM</a>. The shaders read constants, such as the object's matrices and the time, and <a class="term" data-term="texture" data-forward href="glossary.html#texture">textures</a>. The output merger reads and writes the depth buffer and the image being drawn, which is called a <a class="term" data-term="render-target" data-forward href="glossary.html#render-target">render target</a> (<a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6</a>). Between stages, work passes through small buffers on the chip and is gone once the next stage has used it.</p>
               <p>That is why the output merger is so often a memory problem. Every pixel it writes is a write to VRAM, and blending adds a read of the colour already there. A 2560 × 1440 image at 8 bytes per pixel is 28.1 MB, and it is touched again for every layer drawn over it.</p>
               <figure>
                 <div class="fig-frame">
@@ -326,7 +340,7 @@
                     <text class="t-small t-pix" x="850" y="140">write</text>
                   </svg>
                 </div>
-                <figcaption><b>Memory traffic sits at the two ends.</b> The input assembler and the shaders read from VRAM; the output merger reads and writes it for every pixel. Data between stages stays on the chip on desktop and console GPUs. Phone GPUs differ: a <a class="term" data-term="tile-based-gpu" href="glossary.html#tile-based-gpu">tile-based GPU</a> writes every visible vertex's outputs to memory and reads them back tile by tile, but keeps depth and colour on the chip until each tile is finished (<a class="xref" data-ch="3.5">3.5</a>).</figcaption>
+                <figcaption><b>Memory traffic sits at the two ends.</b> The input assembler and the shaders read from VRAM; the output merger reads and writes it for every pixel. Data between stages stays on the chip on desktop and console GPUs. Phone GPUs differ: a <a class="term" data-term="tile-based-gpu" href="glossary.html#tile-based-gpu">tile-based GPU</a> writes every visible vertex's outputs to memory and reads them back tile by tile, but keeps depth and colour on the chip until each tile is finished (<a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5</a>).</figcaption>
               </figure>
             </div>
 
@@ -343,7 +357,7 @@
                 </div>
                 <figcaption><b>Per frame, vertex and pixel counts are both in the millions.</b> On a log scale every grid step is ten times the last, so the gap between draws and pixels is more than a thousandfold. The two shader counts are within a few times of each other here, but a pixel shader run usually costs far more than a vertex shader run: it reads textures and adds up lights, where a vertex shader mostly multiplies by matrices. Your own counts come from a <a class="term" data-term="frame-capture" data-forward href="glossary.html#frame-capture">frame capture</a>.</figcaption>
               </figure>
-              <p>Per object the gap is much wider. The crate in <a class="xref" data-ch="0.1">0.1 The whole journey on one page</a> costs 24 vertex shader runs and about 25,000 pixel shader runs. Raw triangle throughput is rarely the limit either: Brian Karis of Epic puts the triangle setup rate of modern GPUs at 4 per clock, which at 2.5 GHz is 10 billion a second. The trouble comes from triangles much smaller than a pixel, which waste most of the rasterizer's effort; <a class="xref" data-ch="5.3">5.3 Rasterization</a> shows why.</p>
+              <p>Per object the gap is much wider. The crate in <a class="xref" data-ch="0.1" href="00-1-whole-journey.html">0.1 The whole journey on one page</a> costs 24 vertex shader runs and about 25,000 pixel shader runs. Raw triangle throughput is rarely the limit either: Brian Karis of Epic puts the triangle setup rate of modern GPUs at 4 per clock, which at 2.5 GHz is 10 billion a second. The trouble comes from triangles much smaller than a pixel, which waste most of the rasterizer's effort; <a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a> shows why.</p>
             </div>
 
             <div class="step">
@@ -495,9 +509,9 @@
               <table class="is-wide">
                 <thead><tr><th scope="col">Stage</th><th scope="col">Runs once per</th><th scope="col">Cost grows with</th><th scope="col">Usual fix</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">Input assembler</th><td>vertex</td><td>Vertex count and bytes per vertex</td><td>Compact <a class="term" data-term="vertex-layout" href="glossary.html#vertex-layout">vertex layouts</a> (<a class="xref" data-ch="4.2">4.2</a>)</td></tr>
+                  <tr><th scope="row">Input assembler</th><td>vertex</td><td>Vertex count and bytes per vertex</td><td>Compact <a class="term" data-term="vertex-layout" href="glossary.html#vertex-layout">vertex layouts</a> (<a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2</a>)</td></tr>
                   <tr><th scope="row">Vertex shader</th><td>vertex, in every pass</td><td>Vertices × passes × shader length</td><td><a class="term" data-term="lod" href="glossary.html#lod">Level of detail</a>, fewer passes</td></tr>
-                  <tr><th scope="row">Primitive assembly</th><td>triangle</td><td>Triangle count</td><td>Culling (<a class="xref" data-ch="4.4">4.4</a>), level of detail</td></tr>
+                  <tr><th scope="row">Primitive assembly</th><td>triangle</td><td>Triangle count</td><td>Culling (<a class="xref" data-ch="4.4" href="04-4-culling.html">4.4</a>), level of detail</td></tr>
                   <tr><th scope="row">Rasterizer</th><td>triangle and covered pixel</td><td>Covered pixels; triangles far smaller than a pixel</td><td>Level of detail that keeps triangles several pixels across</td></tr>
                   <tr><th scope="row">Pixel shader</th><td>covered pixel</td><td>Resolution × overdraw × shader length</td><td>Simpler materials, fewer overlapping layers, a lower <a class="term" data-term="internal-resolution" data-forward href="glossary.html#internal-resolution">internal resolution</a></td></tr>
                   <tr><th scope="row">Output merger</th><td>covered pixel</td><td>Pixels × bytes per pixel, doubled by blending</td><td>Smaller formats, fewer transparent layers</td></tr>
@@ -521,7 +535,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Most pipeline bugs come from one stage receiving something it did not expect, or one switch set wrongly. Name the stage and the fix is usually close.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-an-object-vanishes-completely">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A floor and a dashed outline where a crate should be, with nothing drawn inside it.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -530,13 +544,13 @@
                     <text class="t-head t-pix mid" x="119" y="72">?</text>
                   </svg>
                 </div>
-                <h4>An object vanishes completely</h4>
+                <h3>An object vanishes completely</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>None of its pixels reach the image. The vertex shader writes bad positions (a wrong or missing matrix, or w of zero), the cull switch drops every triangle because the front is defined the wrong way round, or the depth test rejects every pixel.</dd></div>
                   <div><dt>Ask for</dt><dd>A frame capture of the draw showing its vertex shader output, triangles reaching the rasterizer and pixels written, plus its cull and depth settings.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-things-show-through-walls">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A grey wall with a figure behind it drawn on top of the wall, as if the wall were not there.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -546,13 +560,13 @@
                     <rect class="f-pix" x="108" y="58" width="28" height="44" rx="6"/>
                   </svg>
                 </div>
-                <h4>Things show through walls</h4>
+                <h3>Things show through walls</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The output merger's depth test or <a class="term" data-term="depth-write" data-forward href="glossary.html#depth-write">depth write</a> is off for one of the draws, or its comparison is set the wrong way, so whatever is drawn later wins.</dd></div>
                   <div><dt>Ask for</dt><dd>The depth settings of the wall's draw and the figure's draw in a capture, and why either was changed.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-geometry-sliced-open-near-the-camera">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Side view of a camera, its view widening to the right, and the near plane just in front of it. A crate overlaps the near plane: the part between the camera and the near plane is cut away and only its dashed outline remains.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -567,13 +581,13 @@
                     <text class="t-small t-pix mid" x="64" y="30">cut</text>
                   </svg>
                 </div>
-                <h4>Geometry sliced open near the camera</h4>
+                <h3>Geometry sliced open near the camera</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Clipping doing its job. Anything nearer than the camera's near plane is cut away, so a camera inside or too close to an object shows its hollow inside.</dd></div>
                   <div><dt>Ask for</dt><dd>The camera's near-plane distance and the collision that keeps the camera out of walls, especially for first-person weapons and tight corners.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-fine-at-1080p-slow-at-4k">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two bars of GPU time: a short one at 1080p and one about four times as tall at 4K.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -584,13 +598,13 @@
                     <text class="t-small mid" x="164" y="126">4K</text>
                   </svg>
                 </div>
-                <h4>Fine at 1080p, slow at 4K</h4>
+                <h3>Fine at 1080p, slow at 4K</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The pixel half of the route is the limit: pixel shader cost, overdraw or output merger bandwidth. Vertex work does not change with resolution, so it cannot be the cause.</dd></div>
-                  <div><dt>Ask for</dt><dd>GPU time at two resolutions, then the most expensive pixel passes, and whether rendering at a lower internal resolution and upscaling (<a class="xref" data-ch="9.3">9.3</a>) is acceptable.</dd></div>
+                  <div><dt>Ask for</dt><dd>GPU time at two resolutions, then the most expensive pixel passes, and whether rendering at a lower internal resolution and upscaling (<a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3</a>) is acceptable.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-slow-with-detailed-meshes-even-far-away">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A small, very dense wireframe statue in the distance, its triangles packed so tightly they form a solid blob.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -601,7 +615,7 @@
                     <text class="t-small t-muted mid" x="120" y="118">3,000 pixels on screen</text>
                   </svg>
                 </div>
-                <h4>Slow with detailed meshes, even far away</h4>
+                <h3>Slow with detailed meshes, even far away</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Vertex and triangle work: millions of triangles, many smaller than a pixel, keep the vertex shader and triangle setup busy while drawing few pixels. Shadow passes multiply the cost.</dd></div>
                   <div><dt>Ask for</dt><dd>Triangle counts per draw and per pass for the worst meshes, and level-of-detail or Nanite settings for them.</dd></div>
@@ -617,7 +631,7 @@
             <p>Every engine exposes the same split. The two programmable stages appear as two halves of a material or shader, and the fixed stages appear as material settings.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Vertex stage</th>
@@ -664,7 +678,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about the pipeline name the stage you suspect, ask for counts per stage, and ask how to measure before anything is changed.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when a scene misses its GPU budget and nobody knows why</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8, DirectX 12. Target: 60 fps at 2560 × 1440 on an RTX 3060.
 Our forest level takes 22 ms of GPU time per frame. We do not know whether vertex work, pixel work or blending is the limit.
@@ -680,7 +694,7 @@ Our forest level takes 22 ms of GPU time per frame. We do not know whether verte
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when a shader change makes objects disappear</span></div>
               <pre class="prompt-body">After a change to our custom foliage shader, every tree disappears in game but still shows in the material preview. Unity 6.6, URP, on Vulkan (Android) and DirectX 12 (PC); both are affected.
 
@@ -734,7 +748,7 @@ Take a frame capture and find the tree draws. Tell me at which pipeline stage th
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="5.2"></a> opens the first programmable stage: what a vertex shader receives, what it must output, and how games use it to make whole worlds sway.</p>
+              <p><a class="xref" data-ch="5.2" href="05-2-vertex-shaders.html">5.2 Vertex shaders</a> opens the first programmable stage: what a vertex shader receives, what it must output, and how games use it to make whole worlds sway.</p>
             </div>
           </section>
 
@@ -753,7 +767,7 @@ Take a frame capture and find the tree draws. Tell me at which pipeline stage th
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="04-6-moving-geometry.html" rel="prev"><span class="dir">Previous</span><span class="title">4.6 Moving geometry</span></a><a href="05-2-vertex-shaders.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">5.2 Vertex shaders</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -763,7 +777,6 @@ Take a frame capture and find the tree draws. Tell me at which pipeline stage th
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/pipeline-stepper.js"></script>

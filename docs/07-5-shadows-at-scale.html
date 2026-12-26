@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>7.5 Shadows at scale · Graphics Handbook</title>
   <meta name="description" content="How games shadow whole worlds: cascaded shadow maps and their splits, shadow distance, seams, shadow atlases, caching, virtual shadow maps, contact shadows, distance-field and capsule shadows, ray-traced shadows, what each costs and how they break.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/07-5-shadows-at-scale.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="7.5 Shadows at scale">
+  <meta property="og:description" content="How games shadow whole worlds: cascaded shadow maps and their splits, shadow distance, seams, shadow atlases, caching, virtual shadow maps, contact shadows, distance-field and capsule shadows, ray-traced shadows, what each costs and how they break.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/07-5-shadows-at-scale.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">7.5</span> Shadows at scale</h1>
             <p class="lead">One shadow map can cover a room. Stretched over a valley, each of its texels grows wider than a hand, and the shadows right in front of the player turn to blocks. This chapter shows how engines spend shadow texels where the camera needs them, with cascades, atlases and virtual shadow maps, and how they fill the gaps at the smallest and largest scales.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="7.4">7.4 Shadow maps</a>, <a class="xref" data-ch="6.3">6.3 Texture memory</a>, <a class="xref" data-ch="3.4">3.4 Spaces and transforms</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.2">8.2 Baked lighting</a>, <a class="xref" data-ch="8.6">8.6 Ray tracing</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="7.4" href="07-4-shadow-maps.html">7.4 Shadow maps</a>, <a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a>, <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.2" href="08-2-baked-lighting.html">8.2 Baked lighting</a>, <a class="xref" data-ch="8.6" href="08-6-ray-tracing.html">8.6 Ray tracing</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Cascade splits</dd></div>
             </dl>
           </header>
@@ -715,7 +729,7 @@
             <div class="step">
               <h3 class="step-title" id="capsule-rt"><span class="step-num">12</span> Capsule shadows and ray-traced shadows</h3>
               <p>Characters move and deform, so they cannot have a baked distance field. <dfn class="term" data-term="capsule-shadows">Capsule shadows</dfn>, an Unreal feature, stand a character in for a set of capsules attached to its bones, taken from a physics asset, and cast soft shadows from those. Their main use is in areas lit by baked or bounced light, where a shadow map has no single direction to work from: Capsule Indirect Shadow casts a soft, directional shadow there, from Lightmass's volume lighting samples. Capsule Direct Shadow, the version for <a class="term" data-term="direct-light" data-forward href="glossary.html#direct-light">direct light</a>, is not rendered for lights that use virtual shadow maps.</p>
-              <p>At the top end, <a class="term" data-term="ray-tracing" data-forward href="glossary.html#ray-tracing">ray tracing</a> (<a class="xref" data-ch="8.6">8.6</a>) answers the shadow question directly: for each pixel, trace a ray to the light against the real triangles. There is no texel size, no cascade and no bias to tune, and an <a class="term" data-term="area-light" href="glossary.html#area-light">area light</a>'s soft shadow falls out of tracing several rays towards different points of it. The costs are dedicated hardware, an <a class="term" data-term="acceleration-structure" data-forward href="glossary.html#acceleration-structure">acceleration structure</a> for the whole scene, and <a class="term" data-term="noise" data-forward href="glossary.html#noise">noise</a> that needs <a class="term" data-term="denoising" data-forward href="glossary.html#denoising">denoising</a> when only a few rays per pixel are affordable. In HDRP, <a class="term" data-term="ray-traced-shadows" data-forward href="glossary.html#ray-traced-shadows">ray-traced shadows</a> replace the cascade shadow map for a directional light, with a Sample Count per light whose cost grows linearly.</p>
+              <p>At the top end, <a class="term" data-term="ray-tracing" data-forward href="glossary.html#ray-tracing">ray tracing</a> (<a class="xref" data-ch="8.6" href="08-6-ray-tracing.html">8.6</a>) answers the shadow question directly: for each pixel, trace a ray to the light against the real triangles. There is no texel size, no cascade and no bias to tune, and an <a class="term" data-term="area-light" href="glossary.html#area-light">area light</a>'s soft shadow falls out of tracing several rays towards different points of it. The costs are dedicated hardware, an <a class="term" data-term="acceleration-structure" data-forward href="glossary.html#acceleration-structure">acceleration structure</a> for the whole scene, and <a class="term" data-term="noise" data-forward href="glossary.html#noise">noise</a> that needs <a class="term" data-term="denoising" data-forward href="glossary.html#denoising">denoising</a> when only a few rays per pixel are affordable. In HDRP, <a class="term" data-term="ray-traced-shadows" data-forward href="glossary.html#ray-traced-shadows">ray-traced shadows</a> replace the cascade shadow map for a directional light, with a Sample Count per light whose cost grows linearly.</p>
             </div>
           </section>
 
@@ -758,7 +772,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Large-scale shadow bugs tend to show at fixed distances from the camera, which is the clue that separates them from the bias and acne problems of 7.4.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-line-on-the-ground-that-follows-the-camera">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A shadow edge on the ground that changes from fine steps to coarse steps at a vertical line.">
                     <rect class="f-lit-soft" x="10" y="10" width="220" height="110"/>
@@ -767,13 +781,13 @@
                     <text class="t-small t-pix t-strong" x="126" y="114">seam</text>
                   </svg>
                 </div>
-                <h4>A line on the ground that follows the camera</h4>
+                <h3>A line on the ground that follows the camera</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A cascade boundary with no blend band, or one too narrow, so shadow detail and softness jump at a fixed distance.</dd></div>
                   <div><dt>Ask for</dt><dd>The blend or border setting per cascade, split distances moved away from where players look most, and a capture with cascades colour-coded.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-shadows-pop-in-a-few-steps-ahead">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three near trees with shadows, a dashed line, and three far trees with no shadows beyond it.">
                     <rect class="f-lit-soft" x="10" y="60" width="220" height="60"/>
@@ -788,13 +802,13 @@
                     <text class="t-small t-pix" x="126" y="114">no shadows</text>
                   </svg>
                 </div>
-                <h4>Shadows pop in a few steps ahead</h4>
+                <h3>Shadows pop in a few steps ahead</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The shadow distance ends where the player can clearly see, with a short or missing fade, and nothing covers the range beyond it.</dd></div>
                   <div><dt>Ask for</dt><dd>The shadow distance and fade per quality level, and a plan for the far range: distance-field shadows, baked shadows, far cascades for large objects, or fog.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-blocky-shadows-at-the-player-s-feet">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character standing near the camera whose shadow is a few large blocks.">
                     <rect class="f-lit-soft" x="10" y="80" width="220" height="40"/>
@@ -803,13 +817,13 @@
                     <circle class="f-surface s-strong" cx="91" cy="14" r="9"/>
                   </svg>
                 </div>
-                <h4>Blocky shadows at the player's feet</h4>
+                <h3>Blocky shadows at the player's feet</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The first cascade is too long, from even splits or a long shadow distance, so its texels are many screen pixels wide.</dd></div>
                   <div><dt>Ask for</dt><dd>Texels per metre where the character stands, a first split that ends just past the character, and a shorter shadow distance before a higher resolution.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-shadows-of-tall-objects-cut-off-or-missing">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A long shadow of a tall tower across the ground that stops at a straight edge.">
                     <rect class="f-lit-soft" x="10" y="40" width="220" height="80"/>
@@ -819,13 +833,13 @@
                     <text class="t-small t-muted" x="20" y="30">tower behind the camera</text>
                   </svg>
                 </div>
-                <h4>Shadows of tall objects cut off or missing</h4>
+                <h3>Shadows of tall objects cut off or missing</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Casters outside the cascade's box, towards the light or behind the camera, are culled from the shadow pass, so their shadows end at a straight line or vanish.</dd></div>
                   <div><dt>Ask for</dt><dd>How casters outside each cascade are kept (Godot's Pancake Size fixes missing shadows from large objects; URP's Conservative Enclosing Sphere stops culling at cascade corners), and a test with tall objects just out of view.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-square-holes-or-flicker-in-virtual-shadows">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A large shadow on the ground with several square holes in it where pages are missing.">
                     <rect class="f-lit-soft" x="10" y="10" width="220" height="110"/>
@@ -836,13 +850,13 @@
                     <path class="s-pix" d="M66,48 h18 v18 h-18 Z M138,30 h18 v18 h-18 Z M156,66 h18 v18 h-18 Z"/>
                   </svg>
                 </div>
-                <h4>Square holes or flicker in virtual shadows</h4>
+                <h3>Square holes or flicker in virtual shadows</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The physical page pool overflowed, or too many pages are invalidated every frame by moving lights, foliage with World Position Offset or deforming meshes.</dd></div>
                   <div><dt>Ask for</dt><dd>Virtual shadow map page statistics, the pool size, per-object Shadow Cache Invalidation Behavior for swaying foliage, and fewer shadow-casting local lights.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-contact-shadows-from-things-that-should-not-cast">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A glass pane standing on the floor, set not to cast shadows, with a dark contact streak under it anyway.">
                     <rect class="f-lit-soft" x="10" y="90" width="220" height="30"/>
@@ -851,7 +865,7 @@
                     <text class="t-small t-muted" x="120" y="40">Cast Shadows: Off</text>
                   </svg>
                 </div>
-                <h4>Contact shadows from things that should not cast</h4>
+                <h3>Contact shadows from things that should not cast</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Contact shadows read the depth buffer, so anything that writes depth casts them, even with shadow casting switched off. HDRP documents this.</dd></div>
                   <div><dt>Ask for</dt><dd>Which materials write depth, a material that does not for glass, effects and helpers, and a shorter contact length.</dd></div>
@@ -867,7 +881,7 @@
             <p>All four handle the sun with cascades or something that replaces them, but the defaults differ more than for any other shadow setting.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Default for the sun</th>
@@ -933,7 +947,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Large-scale shadow briefs need the technique in use, the camera's typical distance to what matters, the shadow distance and cascade numbers, and the platform budget. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when setting up sun shadows for an open level</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, URP, Forward+. Third-person camera, character usually 4 m from the camera, view distance 600 m. Target: PS5 at 60 fps, 1.5 ms for the main light's shadows.
 Current settings: Max Distance 300 m, 4 cascades, splits 6.7% / 20% / 46.7%, Shadow Resolution 4096.
@@ -949,7 +963,7 @@ Current settings: Max Distance 300 m, 4 cascades, splits 6.7% / 20% / 46.7%, Sha
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when shadow cost spikes with virtual shadow maps</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Virtual Shadow Maps, Lumen. In the forest level the shadow depth pass jumps from 1.8 ms to 5.5 ms when the wind is on, and some shadows show square holes when many trees are in view. Trees are Nanite with World Position Offset for wind; the sun moves slowly with a day-night cycle.
 
@@ -1006,7 +1020,7 @@ Find the cause. Report virtual shadow map page statistics with wind on and off: 
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="7.6"></a> turns from what blocks light to what surfaces reflect: environment maps, reflection probes, screen-space and planar reflections.</p>
+              <p><a class="xref" data-ch="7.6" href="07-6-reflections-ibl.html">7.6 Reflections and image-based lighting</a> turns from what blocks light to what surfaces reflect: environment maps, reflection probes, screen-space and planar reflections.</p>
             </div>
           </section>
 
@@ -1024,7 +1038,7 @@ Find the cause. Report virtual shadow map page statistics with wind on and off: 
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="07-4-shadow-maps.html" rel="prev"><span class="dir">Previous</span><span class="title">7.4 Shadow maps</span></a><a href="07-6-reflections-ibl.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">7.6 Reflections and image-based lighting</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -1034,7 +1048,6 @@ Find the cause. Report virtual shadow map page statistics with wind on and off: 
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/cascade-splits.js"></script>

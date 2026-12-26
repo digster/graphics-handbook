@@ -39,7 +39,6 @@
     if (LEVELS[level] < LEVELS[active]) return;
     var method = level === "debug" ? "log" : level;
     var prefix = "[hb:" + scope + "]";
-    // eslint-disable-next-line no-console
     console[method].apply(console, [prefix].concat(Array.prototype.slice.call(args)));
   }
 

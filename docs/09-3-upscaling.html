@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>9.3 Upscaling and frame generation · Graphics Handbook</title>
   <meta name="description" content="How games render fewer pixels than they show: internal resolution, quality modes, temporal upscalers (TSR, DLSS, FSR, XeSS, STP), dynamic resolution, variable rate shading and frame generation, with costs, latency, failure modes and how to brief the work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/09-3-upscaling.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="9.3 Upscaling and frame generation">
+  <meta property="og:description" content="How games render fewer pixels than they show: internal resolution, quality modes, temporal upscalers (TSR, DLSS, FSR, XeSS, STP), dynamic resolution, variable rate shading and frame generation, with costs, latency, failure modes and how to brief the work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/09-3-upscaling.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">9.3</span> Upscaling and frame generation</h1>
             <p class="lead">Most games on current hardware no longer render every pixel they show. They render a quarter to a half of them, let a temporal upscaler rebuild the rest from earlier frames, and on some GPUs invent whole frames in between. This chapter explains how that works, what each mode really renders, what it costs in milliseconds and latency, and where it breaks.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="9.2">9.2 Anti-aliasing</a>, <a class="xref" data-ch="3.1">3.1 Pixels and displays</a>, <a class="xref" data-ch="2.2">2.2 The game loop and threads</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.4">9.4 Camera effects</a>, <a class="xref" data-ch="11.1">11.1 Frame budgets</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a>, <a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a>, <a class="xref" data-ch="2.2" href="02-2-game-loop-threads.html">2.2 The game loop and threads</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.4" href="09-4-camera-effects.html">9.4 Camera effects</a>, <a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
 
@@ -747,7 +761,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Upscalers fail the way TAA does, more visibly at lower modes. Frame generation adds failures of its own at the interface and in timing.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-shimmer-and-fizz-around-moving-things">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Grass blades and a fence behind a character: sharp on the right, but a fizzing, blocky noise in the strip just revealed behind the character's left side.">
                     <defs><filter id="sy93-fizz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="1" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.3"/></filter></defs>
@@ -759,13 +773,13 @@
                     <text class="t-small t-pix t-strong" x="8" y="22">revealed: fizzing</text>
                   </svg>
                 </div>
-                <h4>Shimmer and fizz around moving things</h4>
+                <h3>Shimmer and fizz around moving things</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Newly revealed areas and thin detail have few real samples; at Performance or Ultra Performance it takes many frames to fill them in.</dd></div>
                   <div><dt>Ask for</dt><dd>A higher mode or minimum dynamic resolution, the vendor's recommended jitter phase count, and a disocclusion test scene for each mode.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-blurry-textures-with-upscaling-on">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A poster with text: crisp on the left at native resolution, blurred on the right with upscaling.">
                     <defs><filter id="sy93-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
@@ -776,13 +790,13 @@
                     <text class="t-small t-muted mid" x="62" y="124">native</text><text class="t-small t-muted mid" x="178" y="124">upscaled</text>
                   </svg>
                 </div>
-                <h4>Blurry textures with upscaling on</h4>
+                <h3>Blurry textures with upscaling on</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Textures still choose mip levels for the internal resolution, so they are a level or two softer than at native.</dd></div>
                   <div><dt>Ask for</dt><dd>The vendor's mip bias formula applied per mode, an exception for flickering high-frequency textures, and a side-by-side check of signs and text against native.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-smeared-particles-and-transparent-effects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A glowing magic projectile with a long smeared tail behind it, much longer than the effect itself.">
                     <defs><linearGradient id="sy93-tail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="stop-acc" stop-opacity="0"/><stop offset="1" class="stop-acc" stop-opacity="0.8"/></linearGradient></defs>
@@ -792,13 +806,13 @@
                     <circle class="f-surface" cx="186" cy="65" r="5"/>
                   </svg>
                 </div>
-                <h4>Smeared particles and transparent effects</h4>
+                <h3>Smeared particles and transparent effects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Particles, glass and animated materials write no motion vectors and are not in the <a class="term" data-term="depth-buffer" href="glossary.html#depth-buffer">depth buffer</a>, so the upscaler blends them with history from where they were.</dd></div>
                   <div><dt>Ask for</dt><dd>Reactive or transparency masks for those materials, as the vendor SDKs describe, and motion vectors for any opaque animated surface.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-interface-warping-with-frame-generation">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A crosshair and ammunition counter warped and doubled where the background moves behind them.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -808,13 +822,13 @@
                     <text class="t-head" x="166" y="114" opacity="0.4">30 / 90</text>
                   </svg>
                 </div>
-                <h4>Interface warping with frame generation</h4>
+                <h3>Interface warping with frame generation</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The generator receives a frame with the interface already drawn in and moves it with the scene, so text and crosshairs wobble or double.</dd></div>
                   <div><dt>Ask for</dt><dd>The frame without the interface plus the interface separately (NVIDIA calls them the hudless and UI buffers), and a test pass over every menu and HUD element with frame generation on.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-high-frame-counter-sluggish-controls">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame counter reading 120 fps beside a hand on a mouse with a long delay arrow to the screen.">
                     <defs><marker id="sy93-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-pix" d="M0,0 L8,4 L0,8 Z"/></marker></defs>
@@ -827,7 +841,7 @@
                     <text class="t-small t-pix t-strong" x="62" y="118">late response</text>
                   </svg>
                 </div>
-                <h4>High frame counter, sluggish controls</h4>
+                <h3>High frame counter, sluggish controls</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Frame generation from a low base frame rate: input is read only per rendered frame and each one waits behind the generated frames.</dd></div>
                   <div><dt>Ask for</dt><dd>Reflex, Anti-Lag 2 or Xe Low Latency always on with generation, a minimum base frame rate (AMD suggests 60), and latency measured, not inferred from the frame counter.</dd></div>
@@ -842,7 +856,7 @@
             <p>Unreal ships a temporal upscaler on by default and takes vendor upscalers as plugins. Unity's two pipelines differ: HDRP has DLSS and FSR 2 built in, URP has STP and FSR 1. Godot has FSR 2.2 and Apple's MetalFX.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Built-in upscaling</th>
@@ -897,7 +911,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Upscaling briefs need the engine and pipeline, the output resolution and target frame rate per platform, which vendor SDKs you are allowed to ship, and the artifacts you care about. Ask for the mip bias, jitter and mask requirements explicitly; they are where integrations go wrong.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when planning upscaling support</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Lumen and Nanite on. PC (min spec RTX 3060 / RX 6600, 1440p) and PS5 / Xbox Series X (4K output, 60 fps mode).
 1. Propose the upscaling setup per platform: TSR, DLSS, FSR, XeSS, quality modes offered, and default screen percentage, with reasons.
@@ -912,7 +926,7 @@
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when an upscaler or frame generation misbehaves</span></div>
               <pre class="prompt-body">Unity 6.6, HDRP, DLSS Super Resolution at Balanced, 4K output, RTX 4070.
 1. Shop signs and posters are noticeably blurrier than at native resolution.
@@ -974,7 +988,7 @@ For each: the likely cause in terms of mip bias, motion vectors, masks or sample
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="9.4"></a> covers the effects that run around the upscaler: bloom, depth of field, motion blur and the other imperfections of real cameras.</p>
+              <p><a class="xref" data-ch="9.4" href="09-4-camera-effects.html">9.4 Camera effects</a> covers the effects that run around the upscaler: bloom, depth of field, motion blur and the other imperfections of real cameras.</p>
             </div>
           </section>
 
@@ -994,7 +1008,7 @@ For each: the likely cause in terms of mip bias, motion vectors, masks or sample
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="09-2-anti-aliasing.html" rel="prev"><span class="dir">Previous</span><span class="title">9.2 Anti-aliasing</span></a><a href="09-4-camera-effects.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">9.4 Camera effects</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -1004,7 +1018,6 @@ For each: the likely cause in terms of mip bias, motion vectors, masks or sample
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

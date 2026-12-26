@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>8.4 Screen-space tricks and their blind spots · Graphics Handbook</title>
   <meta name="description" content="How SSR, SSGI and contact shadows march rays through the depth buffer, how Hi-Z makes the march fast, the four blind spots every screen-space effect shares, what engines fall back on, and how to brief and review the work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/08-4-screen-space.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="8.4 Screen-space tricks and their blind spots">
+  <meta property="og:description" content="How SSR, SSGI and contact shadows march rays through the depth buffer, how Hi-Z makes the march fast, the four blind spots every screen-space effect shares, what engines fall back on, and how to brief and review the work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/08-4-screen-space.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">8.4</span> Screen-space tricks and their blind spots</h1>
             <p class="lead">Screen-space reflections, screen-space global illumination and contact shadows all do the same thing: they march rays through the depth buffer the frame has already drawn. That makes them cheap, sharp and fully dynamic. It also gives all of them the same four blind spots, and every engine pairs them with something else to answer when the screen cannot.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.3">8.3 Ambient occlusion</a>, <a class="xref" data-ch="7.6">7.6 Reflections</a>, <a class="xref" data-ch="5.5">5.5 Depth</a>, <a class="xref" data-ch="4.4">4.4 Culling</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.5">8.5 Real-time GI families</a>, <a class="xref" data-ch="9.2">9.2 Temporal techniques</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3 Ambient occlusion</a>, <a class="xref" data-ch="7.6" href="07-6-reflections-ibl.html">7.6 Reflections</a>, <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth</a>, <a class="xref" data-ch="4.4" href="04-4-culling.html">4.4 Culling</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI families</a>, <a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Temporal techniques</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Screen ray lab</dd></div>
             </dl>
           </header>
@@ -363,7 +377,7 @@
                 </div>
                 <figcaption><b>Three reads, three comparisons.</b> Ray A from the picture, zoomed in. The ray never touches the crate's triangles: each step only compares two numbers. The first step that lands behind the stored surface, by less than the thickness the tracer allows, is the hit. Real tracers then halve the last step a few times to place the hit precisely, as the courtyard's SSR does with five halving steps (7.6).</figcaption>
               </figure>
-              <p>The answer at a hit is the pixel itself. Its colour in the lit image becomes the reflection or the bounce, and its position tells the effect how far the ray went. <a class="term" data-term="ssr" href="glossary.html#ssr">SSR</a>, introduced in <a class="xref" data-ch="7.6">7.6 Reflections</a>, is this march along the mirror direction. The rest of this chapter is about what goes wrong with it, and what else uses it.</p>
+              <p>The answer at a hit is the pixel itself. Its colour in the lit image becomes the reflection or the bounce, and its position tells the effect how far the ray went. <a class="term" data-term="ssr" href="glossary.html#ssr">SSR</a>, introduced in <a class="xref" data-ch="7.6" href="07-6-reflections-ibl.html">7.6 Reflections</a>, is this march along the mirror direction. The rest of this chapter is about what goes wrong with it, and what else uses it.</p>
             </div>
 
             <div class="step">
@@ -426,7 +440,7 @@
                 </div>
                 <figcaption><b>Every setting trades one wrong answer for another.</b> The rose band is what the tracer treats as solid behind each surface it can see. Long steps skip thin objects. A thin band lets rays tunnel through solid ones; a deep band stops rays that should pass behind thin ones. Lumen's authors show exactly the first problem, linear steps skipping tables, doors and walkways, and use the Hi-Z walk of step 3 instead.</figcaption>
               </figure>
-              <p>The guess about depth is the same <a class="term" data-term="thickness-heuristic" href="glossary.html#thickness-heuristic">thickness heuristic</a> that screen-space AO uses to avoid dark halos (<a class="xref" data-ch="8.3">8.3</a>). Engines expose it under different names: <a class="term" data-term="hdrp" href="glossary.html#hdrp">HDRP</a>'s SSR has <strong>Object Thickness</strong>, its SSGI has <strong>Depth Tolerance</strong>, Godot's SSR has <strong>Depth Tolerance</strong> (default 0.5). McGuire and Mara's widely used tracer gives every depth-buffer sample a thickness and recommends matching it to the objects in the scene.</p>
+              <p>The guess about depth is the same <a class="term" data-term="thickness-heuristic" href="glossary.html#thickness-heuristic">thickness heuristic</a> that screen-space AO uses to avoid dark halos (<a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3</a>). Engines expose it under different names: <a class="term" data-term="hdrp" href="glossary.html#hdrp">HDRP</a>'s SSR has <strong>Object Thickness</strong>, its SSGI has <strong>Depth Tolerance</strong>, Godot's SSR has <strong>Depth Tolerance</strong> (default 0.5). McGuire and Mara's widely used tracer gives every depth-buffer sample a thickness and recommends matching it to the objects in the scene.</p>
             </div>
 
             <div class="step">
@@ -583,7 +597,7 @@
                     <text class="t-small t-muted" x="12" y="276">Rose lines and hatching: what the depth buffer holds, or does not. Camera on the left in each panel.</text>
                   </svg>
                 </div>
-                <figcaption><b>Four ways a screen runs out of information.</b> Behind objects and off screen, there is simply no data. For thin objects and back faces there is data, but it describes a different surface from the one the ray meets. Ambient occlusion in <a class="xref" data-ch="8.3">8.3</a> met the first two; reflections and bounced light meet all four, because their rays travel much further.</figcaption>
+                <figcaption><b>Four ways a screen runs out of information.</b> Behind objects and off screen, there is simply no data. For thin objects and back faces there is data, but it describes a different surface from the one the ray meets. Ambient occlusion in <a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3</a> met the first two; reflections and bounced light meet all four, because their rays travel much further.</figcaption>
               </figure>
               <p>A ray that leaves the frame is an <dfn class="term" data-term="off-screen-miss">off-screen miss</dfn>. It is the most common of the four for reflections, because the mirror of a downward-looking camera points up, out of the top of the screen, and the mirror of a surface facing the camera points back behind it. To hide the moment a reflection loses its data, tracers apply a <dfn class="term" data-term="screen-edge-fade">screen edge fade</dfn>: hits close to the border are blended away. HDRP calls it <strong>Screen Edge Fade Distance</strong>. It turns a hard pop into a soft fade, but the information is still gone.</p>
               <p>Rays that pass behind objects, or into the hidden area under a thin object, sometimes reappear when the camera moves and the space becomes visible. That makes the effect view-dependent: the same spot reflects or bounces differently depending on where the camera is.</p>
@@ -591,14 +605,14 @@
 
             <div class="step">
               <h3 class="step-title" id="ssgi"><span class="step-num">6</span> SSGI: the same march for bounced light</h3>
-              <p><dfn class="term" data-term="ssgi">SSGI</dfn>, screen-space global illumination, uses the march for <a class="term" data-term="diffuse-gi" href="glossary.html#diffuse-gi">diffuse GI</a>. Each pixel sends rays over the half-sphere above its surface, takes the lit colour wherever they hit, and averages it, weighting rays near the <a class="term" data-term="normal" href="glossary.html#normal">normal</a> more, as in <a class="xref" data-ch="8.3">8.3</a>. The average is one <a class="term" data-term="bounce" href="glossary.html#bounce">bounce</a> of light from what is on screen, including <a class="term" data-term="colour-bleeding" href="glossary.html#colour-bleeding">colour bleeding</a> from a red wall onto a white floor and light from <a class="term" data-term="emissive" href="glossary.html#emissive">emissive</a> screens and signs. Godot's version is called SSIL, screen-space indirect lighting, and works the same way.</p>
+              <p><dfn class="term" data-term="ssgi">SSGI</dfn>, screen-space global illumination, uses the march for <a class="term" data-term="diffuse-gi" href="glossary.html#diffuse-gi">diffuse GI</a>. Each pixel sends rays over the half-sphere above its surface, takes the lit colour wherever they hit, and averages it, weighting rays near the <a class="term" data-term="normal" href="glossary.html#normal">normal</a> more, as in <a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3</a>. The average is one <a class="term" data-term="bounce" href="glossary.html#bounce">bounce</a> of light from what is on screen, including <a class="term" data-term="colour-bleeding" href="glossary.html#colour-bleeding">colour bleeding</a> from a red wall onto a white floor and light from <a class="term" data-term="emissive" href="glossary.html#emissive">emissive</a> screens and signs. Godot's version is called SSIL, screen-space indirect lighting, and works the same way.</p>
               <p>A full hemisphere needs many directions, and a frame can afford very few per pixel. HDRP's SSGI with <strong>Full Resolution</strong> on traces one ray per pixel per frame, and one ray per four pixels with it off. Unreal's standalone SSGI quality levels 1 to 4 use 8 to 12 ray steps and 4 to 32 rays. The result is noisy, so SSGI always comes with a denoiser and with reuse of earlier frames, the subject of step 8.</p>
               <p>The colour it picks up is the lit image itself, so a second bounce appears only if last frame's image already contained the first. And it inherits all four blind spots, which matter more for diffuse light than for reflections: a bounce needs rays in every direction, and most of those leave the screen or go behind something. Epic recommends its SSGI as a way to improve indirect lighting but not as a sole indirect lighting method; Godot says SSIL is meant to be used with a proper GI method such as <a class="term" data-term="sdfgi" data-forward href="glossary.html#sdfgi">SDFGI</a> or VoxelGI.</p>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="screen-shadows"><span class="step-num">7</span> Screen-space shadows</h3>
-              <p>The same march aimed at a light gives <a class="term" data-term="contact-shadows" href="glossary.html#contact-shadows">contact shadows</a>, introduced in <a class="xref" data-ch="7.5">7.5 Shadows at scale</a>. The ray is short, a few centimetres to a few tens of centimetres, and the question is only whether anything is in the way. Short rays rarely leave the screen and rarely pass far behind anything, so contact shadows suffer least from the blind spots. Their typical failure is the thin-object one: a pole or a finger can cast a shadow that is too long behind it, because the tracer cannot tell how thick it is.</p>
+              <p>The same march aimed at a light gives <a class="term" data-term="contact-shadows" href="glossary.html#contact-shadows">contact shadows</a>, introduced in <a class="xref" data-ch="7.5" href="07-5-shadows-at-scale.html">7.5 Shadows at scale</a>. The ray is short, a few centimetres to a few tens of centimetres, and the question is only whether anything is in the way. Short rays rarely leave the screen and rarely pass far behind anything, so contact shadows suffer least from the blind spots. Their typical failure is the thin-object one: a pole or a finger can cast a shadow that is too long behind it, because the tracer cannot tell how thick it is.</p>
               <p>Unreal sets them per light with <strong>Contact Shadow Length</strong>; HDRP has a <strong>Contact Shadows</strong> override; <a class="term" data-term="urp" href="glossary.html#urp">URP</a> in Unity 6.6 and Godot 4.7 have none.</p>
             </div>
 
@@ -759,7 +773,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Each of these is one of the four blind spots, or the shortcuts taken to make the march affordable.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-reflections-fade-or-vanish-as-the-camera-tilts">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wet floor reflecting a row of columns; near the top of the screen the reflections stop abruptly and the floor shows only a flat sky colour.">
                     <defs><linearGradient id="sy-off-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stop-white"/><stop offset="0.6" class="stop-black"/></linearGradient><mask id="sy-off-m" maskContentUnits="userSpaceOnUse"><rect x="0" y="64" width="240" height="66" fill="url(#sy-off-g)"/></mask></defs>
@@ -770,13 +784,13 @@
                     <line class="s-ink" x1="0" y1="64" x2="240" y2="64"/>
                   </svg>
                 </div>
-                <h4>Reflections fade or vanish as the camera tilts</h4>
+                <h3>Reflections fade or vanish as the camera tilts</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Off-screen misses. Tilting down pushes what the floor should reflect out of the frame; the edge fade then hides the hits that are left.</dd></div>
                   <div><dt>Ask for</dt><dd>A fallback that matches: box-projected reflection probes captured in each area, or ray-traced or Lumen reflections where it matters.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-smears-and-streaks-behind-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character standing on a shiny floor; its reflection is stretched into a long dark smear that continues well past where the reflection should end.">
                     <rect class="f-surface" x="0" y="0" width="240" height="78"/>
@@ -786,13 +800,13 @@
                     <text class="t-small t-pix" x="152" y="120">smear</text>
                   </svg>
                 </div>
-                <h4>Smears and streaks behind objects</h4>
+                <h3>Smears and streaks behind objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A thickness setting too large for thin objects: rays passing behind a character or pole are reported as hitting it, so its colour streaks along the reflection.</dd></div>
                   <div><dt>Ask for</dt><dd>A smaller thickness or depth tolerance, tested against the thinnest common objects, and a fallback for the rays that then pass behind.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-holes-in-reflections-or-bounced-light">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A reflection in a floor with a hole: where an object hides the space behind it from the camera, the reflection shows a gap filled with a flat probe colour.">
                     <rect class="f-surface" x="0" y="0" width="240" height="70"/>
@@ -805,13 +819,13 @@
                     <text class="t-small t-lit" x="116" y="124">gap</text>
                   </svg>
                 </div>
-                <h4>Holes in reflections or bounced light</h4>
+                <h3>Holes in reflections or bounced light</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Rays passing behind an object, into space the camera never saw, find nothing and fall back. The gap moves as the camera moves.</dd></div>
                   <div><dt>Ask for</dt><dd>A fallback that covers the gap plausibly, and an accepted list of views where it shows. Only world-space tracing removes it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-bounced-light-changes-as-the-camera-turns">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two views of the same room corner: in the first a red wall is on screen and the floor glows red; in the second the camera has turned away from the wall and the red glow on the floor is gone.">
                     <rect class="f-surface" x="0" y="0" width="116" height="130"/>
@@ -824,13 +838,13 @@
                     <text class="t-small" x="130" y="20">turned away</text>
                   </svg>
                 </div>
-                <h4>Bounced light changes as the camera turns</h4>
+                <h3>Bounced light changes as the camera turns</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>SSGI only bounces light from what is on screen. Epic warns that Lumen's screen traces also cause view-dependent lighting when indirect lighting is scaled up.</dd></div>
                   <div><dt>Ask for</dt><dd>A world-space GI method or bake underneath that already holds most of the bounce, so the screen-space layer only adds detail.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-noise-boiling-and-shimmer">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A floor where the bounced light is a crawling grainy speckle instead of a smooth gradient.">
                     <defs>
@@ -840,13 +854,13 @@
                     <rect x="0" y="0" width="240" height="130" filter="url(#sy-gi-noise)"/>
                   </svg>
                 </div>
-                <h4>Noise, boiling and shimmer</h4>
+                <h3>Noise, boiling and shimmer</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too few rays for the denoiser to clean, often after dropping to half resolution or a lower <a class="term" data-term="quality-preset" data-forward href="glossary.html#quality-preset">quality preset</a>, or a temporal filter that cannot accumulate because the camera never stops.</dd></div>
                   <div><dt>Ask for</dt><dd>The <a class="term" data-term="ray-budget" data-forward href="glossary.html#ray-budget">ray budget</a> per pixel, denoiser settings and a capture of the raw and denoised passes side by side.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-grainy-patches-behind-moving-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A ball moving right across a floor, leaving a grainy patch behind it where the floor has just been uncovered.">
                     <defs>
@@ -861,7 +875,7 @@
                     <text class="t-small t-muted" x="40" y="16">moving</text>
                   </svg>
                 </div>
-                <h4>Grainy patches behind moving objects</h4>
+                <h3>Grainy patches behind moving objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Disocclusion: the newly uncovered pixels have no history, so they show one frame's worth of rays until accumulation catches up.</dd></div>
                   <div><dt>Ask for</dt><dd>A stronger spatial filter on pixels with little history, and checks that moving objects write motion vectors.</dd></div>
@@ -877,7 +891,7 @@
             <p>Each engine offers a different mix of screen-space effects, and pairs them with different fallbacks.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Reflections</th>
@@ -932,7 +946,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Screen-space briefs work when they name the effect, the engine and its settings, the exact view where the problem appears, and what sits underneath as a fallback.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when reflections disappear or smear</span></div>
               <pre class="prompt-body">Unity 6.6, HDRP 17.6. Screen Space Reflection override, Tracing: Ray Marching, Algorithm: PBR Accumulation. Wet street at night.
 1. When the camera tilts down past about 20 degrees, reflections of the shop signs fade out and the street turns grey.
@@ -946,7 +960,7 @@ For each problem, say which screen-space blind spot causes it, using our setting
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when adding screen-space GI on top of an existing method</span></div>
               <pre class="prompt-body">Godot 4.7, Forward+ renderer, PC only. Interiors use LightmapGI. We want small-scale bounce from moving lights and emissive props with SSIL.
 Budget: 1.0 ms for SSIL at 1440p on our minimum GPU.
@@ -1000,7 +1014,7 @@ Budget: 1.0 ms for SSIL at 1440p on our minimum GPU.
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="8.5"></a> leaves the screen behind: the families of real-time GI that store light for the whole scene, in grids, voxels, probes and surface caches, and where each one leaks.</p>
+              <p><a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI families</a> leaves the screen behind: the families of real-time GI that store light for the whole scene, in grids, voxels, probes and surface caches, and where each one leaks.</p>
             </div>
           </section>
 
@@ -1017,7 +1031,7 @@ Budget: 1.0 ms for SSIL at 1440p on our minimum GPU.
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="08-3-ambient-occlusion.html" rel="prev"><span class="dir">Previous</span><span class="title">8.3 Ambient occlusion: SSAO to GTAO</span></a><a href="08-5-realtime-gi.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">8.5 Real-time GI families</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -1027,7 +1041,6 @@ Budget: 1.0 ms for SSIL at 1440p on our minimum GPU.
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/courtyard-gl.js"></script>

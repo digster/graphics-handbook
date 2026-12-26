@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>0.2 What a frame is · Graphics Handbook</title>
   <meta name="description" content="What a frame is, why teams count milliseconds instead of frames per second, the game loop, the frame budget, missed frames, hitches and frame pacing.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/00-2-what-a-frame-is.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="0.2 What a frame is">
+  <meta property="og:description" content="What a frame is, why teams count milliseconds instead of frames per second, the game loop, the frame budget, missed frames, hitches and frame pacing.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/00-2-what-a-frame-is.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">0.2</span> What a frame is</h1>
             <p class="lead">A game is a flip-book drawn on the fly: it shows a new still image dozens of times a second, and each one must be finished within a fixed slice of time. This chapter is about that slice: how long it is, what fills it, and what players notice when it overflows.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.1">0.1 The whole journey on one page</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="2.2">2.2 The game loop and threads</a>, <a class="xref" data-ch="3.1">3.1 Pixels and displays</a>, <a class="xref" data-ch="11.1">11.1 Frame budgets</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.1" href="00-1-whole-journey.html">0.1 The whole journey on one page</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="2.2" href="02-2-game-loop-threads.html">2.2 The game loop and threads</a>, <a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a>, <a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Frame-time ruler</dd></div>
             </dl>
           </header>
@@ -112,7 +126,7 @@
             <div class="step">
               <h3 class="step-title" id="game-loop"><span class="step-num">3</span> The game loop</h3>
               <p>Every game, in every engine, runs the same loop. The <dfn class="term" data-term="game-loop">game loop</dfn> reads input, updates the world by the time that has passed, renders the frame and presents it to the display, then goes round again. One trip round the loop is one frame.</p>
-              <p>The update step uses the frame time. If a car drives at 20 metres per second and the last frame took 16.7 ms, the game moves it 0.33 metres. Scaling every movement by the frame time keeps the game running at the same speed whatever the frame rate. Engines hand this number to game code as the <a class="term" data-term="delta-time" data-forward href="glossary.html#delta-time">delta time</a>. Physics usually runs on a fixed step of its own, for example 60 times a second, catching up or waiting as frames come and go; <a class="xref" data-ch="2.2">2.2 The game loop and threads</a> covers fixed steps and how engines split the loop across threads.</p>
+              <p>The update step uses the frame time. If a car drives at 20 metres per second and the last frame took 16.7 ms, the game moves it 0.33 metres. Scaling every movement by the frame time keeps the game running at the same speed whatever the frame rate. Engines hand this number to game code as the <a class="term" data-term="delta-time" data-forward href="glossary.html#delta-time">delta time</a>. Physics usually runs on a fixed step of its own, for example 60 times a second, catching up or waiting as frames come and go; <a class="xref" data-ch="2.2" href="02-2-game-loop-threads.html">2.2 The game loop and threads</a> covers fixed steps and how engines split the loop across threads.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 270" role="img" aria-label="A loop of four stations: 1 input, read the controller, mouse or touch; 2 update, rules, physics and animation; 3 render, culling, draw calls and passes; 4 present, hand the image over and wait for the refresh. In the middle: one frame, 16.7 milliseconds at 60 frames per second. Beside it, the same loop written as four lines of code inside a while loop."><defs><marker id="gl-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-acc" d="M0,0 L8,4 L0,8 Z"/></marker></defs><ellipse class="s-acc w2 dash" cx="250" cy="140" rx="130" ry="74"/><rect class="f-surface s-strong" x="172" y="22" width="156" height="48" rx="8"/><circle class="f-acc" cx="190" cy="40" r="9"/><text class="t-on-acc t-strong mid" x="190" y="44" font-size="11">1</text><text class="t-head" x="206" y="44">Input</text><text class="t-small t-muted" x="184" y="61">controller, mouse, touch</text><rect class="f-surface s-strong" x="342" y="116" width="156" height="48" rx="8"/><circle class="f-acc" cx="360" cy="134" r="9"/><text class="t-on-acc t-strong mid" x="360" y="138" font-size="11">2</text><text class="t-head" x="376" y="138">Update</text><text class="t-small t-muted" x="354" y="155">rules, physics, animation</text><rect class="f-surface s-strong" x="172" y="210" width="156" height="48" rx="8"/><circle class="f-acc" cx="190" cy="228" r="9"/><text class="t-on-acc t-strong mid" x="190" y="232" font-size="11">3</text><text class="t-head" x="206" y="232">Render</text><text class="t-small t-muted" x="184" y="249">cull, draw calls, passes</text><rect class="f-surface s-strong" x="2" y="116" width="156" height="48" rx="8"/><circle class="f-acc" cx="20" cy="134" r="9"/><text class="t-on-acc t-strong mid" x="20" y="138" font-size="11">4</text><text class="t-head" x="36" y="138">Present</text><text class="t-small t-muted" x="14" y="155">hand over, wait for refresh</text><line class="s-acc w2" x1="336.7" y1="84.7" x2="343.7" y2="88.7" marker-end="url(#gl-arr)"/><line class="s-acc w2" x1="347.1" y1="189.4" x2="340.2" y2="193.3" marker-end="url(#gl-arr)"/><line class="s-acc w2" x1="163.3" y1="195.3" x2="156.3" y2="191.3" marker-end="url(#gl-arr)"/><line class="s-acc w2" x1="152.9" y1="90.6" x2="159.8" y2="86.7" marker-end="url(#gl-arr)"/><text class="t-head mid" x="250" y="138">one frame</text><text class="t-small t-muted mid" x="250" y="155">16.7 ms at 60 fps</text><rect class="f-sunken s-strong" x="520" y="30" width="360" height="190" rx="6"/><text class="t-caps" x="536" y="54">THE SAME LOOP, AS CODE</text><text class="t-mono" x="536" y="84">while game is running:</text><text class="t-mono" x="556" y="110">read input</text><text class="t-mono t-acc t-strong end" x="864" y="110">1</text><text class="t-mono" x="556" y="136">update world by frame time</text><text class="t-mono t-acc t-strong end" x="864" y="136">2</text><text class="t-mono" x="556" y="162">render the frame</text><text class="t-mono t-acc t-strong end" x="864" y="162">3</text><text class="t-mono" x="556" y="188">present it to the display</text><text class="t-mono t-acc t-strong end" x="864" y="188">4</text></svg>
@@ -133,14 +147,14 @@
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
-                <p>The ruler assumes v-sync on a display that refreshes at the target rate, and a CPU and GPU that overlap perfectly on different frames. Real engines also queue frames ahead, and displays with a <a class="term" data-term="vrr" data-forward href="glossary.html#vrr">variable refresh rate</a> show each frame as soon as it is ready. <a class="xref" data-ch="3.1">3.1 Pixels and displays</a> covers displays, and <a class="xref" data-ch="11.1">11.1 Frame budgets</a> covers real budgets.</p>
+                <p>The ruler assumes v-sync on a display that refreshes at the target rate, and a CPU and GPU that overlap perfectly on different frames. Real engines also queue frames ahead, and displays with a <a class="term" data-term="vrr" data-forward href="glossary.html#vrr">variable refresh rate</a> show each frame as soon as it is ready. <a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a> covers displays, and <a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a> covers real budgets.</p>
               </aside>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="cpu-and-gpu"><span class="step-num">5</span> CPU and GPU, side by side</h3>
-              <p>As <a class="xref" data-ch="0.1">0.1 The whole journey</a> showed, the <a class="term" data-term="cpu" data-forward href="glossary.html#cpu">CPU</a> and the <a class="term" data-term="gpu" data-forward href="glossary.html#gpu">GPU</a> work on different frames at the same time. So their times do not add up. Each processor gets the whole budget, and the slower of the two sets the pace. Godot's documentation puts it plainly: your total frame time is determined by the slower of the two.</p>
-              <p>A game whose GPU is the slower one is called GPU-bound: lowering the resolution speeds it up, and trimming game logic does nothing. A CPU-bound game is the reverse. Finding out which one you have is the first step of any performance work, and <a class="xref" data-ch="11.1">11.1 Frame budgets</a> shows how.</p>
+              <p>As <a class="xref" data-ch="0.1" href="00-1-whole-journey.html">0.1 The whole journey</a> showed, the <a class="term" data-term="cpu" data-forward href="glossary.html#cpu">CPU</a> and the <a class="term" data-term="gpu" data-forward href="glossary.html#gpu">GPU</a> work on different frames at the same time. So their times do not add up. Each processor gets the whole budget, and the slower of the two sets the pace. Godot's documentation puts it plainly: your total frame time is determined by the slower of the two.</p>
+              <p>A game whose GPU is the slower one is called GPU-bound: lowering the resolution speeds it up, and trimming game logic does nothing. A CPU-bound game is the reverse. Finding out which one you have is the first step of any performance work, and <a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a> shows how.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 272" role="img" aria-label="Two timelines of four frames each. Left: the CPU takes 8 milliseconds and the GPU 14, so the CPU waits after each frame and a new frame arrives every 14 milliseconds, 71 frames per second. Right: the CPU takes 15 milliseconds and the GPU 9, so the GPU waits and a frame arrives every 15 milliseconds, 67 frames per second."><text class="t-caps" x="20" y="22">CPU 8 MS, GPU 14 MS</text><text class="t-strong" x="20" y="62">CPU</text><text class="t-strong" x="20" y="112">GPU</text><defs><clipPath id="bd-clip-20"><rect x="80" y="36" width="360" height="100"/></clipPath></defs><g clip-path="url(#bd-clip-20)"><rect class="f-acc-soft s-acc" x="81" y="44" width="60.6" height="28" rx="3"/><text class="t-small mid t-acc" x="111.3" y="62">frame 1</text><rect class="f-sunken s-line dash" x="143.6" y="44" width="45" height="28" rx="3"/><rect class="f-solid s-strong" x="143.6" y="94" width="107.6" height="28" rx="3"/><text class="t-small mid" x="197.4" y="112">frame 1</text><rect class="f-acc-soft s-acc" x="190.6" y="44" width="60.6" height="28" rx="3"/><text class="t-small mid t-acc" x="220.9" y="62">frame 2</text><rect class="f-sunken s-line dash" x="253.2" y="44" width="45" height="28" rx="3"/><rect class="f-solid s-strong" x="253.2" y="94" width="107.6" height="28" rx="3"/><text class="t-small mid" x="307" y="112">frame 2</text><rect class="f-acc-soft s-acc" x="300.1" y="44" width="60.6" height="28" rx="3"/><text class="t-small mid t-acc" x="330.4" y="62">frame 3</text><rect class="f-sunken s-line dash" x="362.7" y="44" width="45" height="28" rx="3"/><rect class="f-solid s-strong" x="362.7" y="94" width="107.6" height="28" rx="3"/><rect class="f-acc-soft s-acc" x="409.7" y="44" width="60.6" height="28" rx="3"/><rect class="f-sunken s-line dash" x="472.3" y="44" width="45" height="28" rx="3"/><rect class="f-solid s-strong" x="472.3" y="94" width="107.6" height="28" rx="3"/></g><line class="s-strong" x1="80" y1="140" x2="440" y2="140"/><text class="t-mono t-small t-muted mid" x="80" y="156">0</text><text class="t-mono t-small t-muted mid" x="158.3" y="156">10</text><text class="t-mono t-small t-muted mid" x="236.5" y="156">20</text><text class="t-mono t-small t-muted mid" x="314.8" y="156">30</text><text class="t-mono t-small t-muted mid" x="393" y="156">40</text><text class="t-mono t-small t-muted end" x="72" y="156">ms</text><path class="s-acc" d="M189.6,172 V178 H299.1 V172"/><text class="t-small t-acc t-strong mid" x="244.3" y="194">a frame every 14 ms</text><text class="t-small t-muted" x="20" y="222">The CPU finishes early and waits: GPU-bound.</text><text class="t-small t-muted" x="20" y="238">71 fps, set by the GPU's 14 ms.</text><text class="t-caps" x="470" y="22">CPU 15 MS, GPU 9 MS</text><text class="t-strong" x="470" y="62">CPU</text><text class="t-strong" x="470" y="112">GPU</text><defs><clipPath id="bd-clip-470"><rect x="530" y="36" width="360" height="100"/></clipPath></defs><g clip-path="url(#bd-clip-470)"><rect class="f-acc-soft s-acc" x="531" y="44" width="115.4" height="28" rx="3"/><text class="t-small mid t-acc" x="588.7" y="62">frame 1</text><rect class="f-solid s-strong" x="648.4" y="94" width="68.4" height="28" rx="3"/><text class="t-small mid" x="682.6" y="112">frame 1</text><rect class="f-acc-soft s-acc" x="648.4" y="44" width="115.4" height="28" rx="3"/><text class="t-small mid t-acc" x="706.1" y="62">frame 2</text><rect class="f-solid s-strong" x="765.8" y="94" width="68.4" height="28" rx="3"/><text class="t-small mid" x="800" y="112">frame 2</text><rect class="f-sunken s-line dash" x="718.8" y="94" width="45" height="28" rx="3"/><rect class="f-acc-soft s-acc" x="765.8" y="44" width="115.4" height="28" rx="3"/><text class="t-small mid t-acc" x="823.5" y="62">frame 3</text><rect class="f-solid s-strong" x="883.2" y="94" width="68.4" height="28" rx="3"/><rect class="f-sunken s-line dash" x="836.2" y="94" width="45" height="28" rx="3"/><rect class="f-acc-soft s-acc" x="883.2" y="44" width="115.4" height="28" rx="3"/><rect class="f-solid s-strong" x="1000.6" y="94" width="68.4" height="28" rx="3"/><rect class="f-sunken s-line dash" x="953.6" y="94" width="45" height="28" rx="3"/></g><line class="s-strong" x1="530" y1="140" x2="890" y2="140"/><text class="t-mono t-small t-muted mid" x="530" y="156">0</text><text class="t-mono t-small t-muted mid" x="608.3" y="156">10</text><text class="t-mono t-small t-muted mid" x="686.5" y="156">20</text><text class="t-mono t-small t-muted mid" x="764.8" y="156">30</text><text class="t-mono t-small t-muted mid" x="843" y="156">40</text><text class="t-mono t-small t-muted end" x="522" y="156">ms</text><path class="s-acc" d="M647.4,172 V178 H764.8 V172"/><text class="t-small t-acc t-strong mid" x="706.1" y="194">a frame every 15 ms</text><text class="t-small t-muted" x="470" y="222">The GPU finishes early and waits: CPU-bound.</text><text class="t-small t-muted" x="470" y="238">67 fps, set by the CPU's 15 ms.</text><rect class="f-sunken s-line dash" x="20" y="252" width="18" height="10" rx="2"/><text class="t-small t-muted" x="44" y="261">waiting for the other processor</text></svg>
@@ -151,7 +165,7 @@
 
             <div class="step">
               <h3 class="step-title" id="missed-frames"><span class="step-num">6</span> The display's clock and missed frames</h3>
-              <p>The display keeps its own time. A 60 Hz screen shows a new image every 16.7 ms whether or not the game has one ready. With v-sync on, the game swaps in its finished image only at that moment, so the picture never changes halfway through a refresh; <a class="xref" data-ch="3.1">3.1 Pixels and displays</a> covers v-sync and what happens without it.</p>
+              <p>The display keeps its own time. A 60 Hz screen shows a new image every 16.7 ms whether or not the game has one ready. With v-sync on, the game swaps in its finished image only at that moment, so the picture never changes halfway through a refresh; <a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a> covers v-sync and what happens without it.</p>
               <p>If a frame is not ready in time, the screen shows the previous image again. A frame that needs 25 ms instead of 16.7 misses its refresh by about 8 ms and appears at the next one, a whole refresh later, while the image before it stays up for 33.3 ms. Players see a stall followed by a jump. A frame, or a short run of frames, that takes far longer than its neighbours is a <dfn class="term" data-term="hitch">hitch</dfn>.</p>
               <figure>
                 <div class="fig-frame">
@@ -220,51 +234,51 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Frame-time problems are easiest to diagnose from a frame-time graph. These five shapes cover most of what you will see.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-regular-spikes-every-few-seconds">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-time graph of even bars with a tall spike at regular intervals."><line class="s-strong" x1="12" y1="114" x2="228" y2="114"/><rect class="f-acc-soft s-acc" x="14" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="22" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="30" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="38" y="94" width="6" height="20"/><rect class="f-pix" x="46" y="56" width="6" height="58"/><rect class="f-acc-soft s-acc" x="54" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="62" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="70" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="78" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="86" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="94" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="102" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="110" y="94" width="6" height="20"/><rect class="f-pix" x="118" y="56" width="6" height="58"/><rect class="f-acc-soft s-acc" x="126" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="134" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="142" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="150" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="158" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="166" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="174" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="182" y="94" width="6" height="20"/><rect class="f-pix" x="190" y="56" width="6" height="58"/><rect class="f-acc-soft s-acc" x="198" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="206" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="214" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="222" y="93" width="6" height="21"/><text class="t-small t-pix" x="14" y="18">every few seconds</text></svg>
                 </div>
-                <h4>Regular spikes every few seconds</h4>
+                <h3>Regular spikes every few seconds</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Work that runs now and then lands in a single frame: memory clean-up by a scripting language's garbage collector, an autosave, or streaming in the next part of the level.</dd></div>
                   <div><dt>Ask for</dt><dd>A profiler capture across several spikes, a list of what ran in each spike frame, and a plan to spread that work over many frames.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-long-freeze-when-entering-a-new-area">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-time graph of even bars with one very tall spike labelled door opens."><line class="s-strong" x1="12" y1="114" x2="228" y2="114"/><rect class="f-acc-soft s-acc" x="14" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="22" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="30" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="38" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="46" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="54" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="62" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="70" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="78" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="86" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="94" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="102" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="110" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="118" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="126" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="134" y="94" width="6" height="20"/><rect class="f-pix" x="142" y="18" width="6" height="96"/><rect class="f-acc-soft s-acc" x="150" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="158" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="166" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="174" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="182" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="190" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="198" y="93" width="6" height="21"/><rect class="f-acc-soft s-acc" x="206" y="94" width="6" height="20"/><rect class="f-acc-soft s-acc" x="214" y="92" width="6" height="22"/><rect class="f-acc-soft s-acc" x="222" y="93" width="6" height="21"/><text class="t-small t-pix" x="148" y="22">door opens</text></svg>
                 </div>
-                <h4>A long freeze when entering a new area</h4>
+                <h3>A long freeze when entering a new area</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The next area is loaded on the game's main thread instead of in the background, so one frame waits for the disk.</dd></div>
                   <div><dt>Ask for</dt><dd>Background loading for that area, and a check that nothing on the main thread waits for it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-steady-counter-but-jerky-motion">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-time graph whose bars alternate long, short and medium in a repeating pattern."><line class="s-strong" x1="12" y1="114" x2="228" y2="114"/><rect class="f-pix" x="14" y="78" width="6" height="36"/><rect class="f-pix" x="22" y="102" width="6" height="12"/><rect class="f-acc-soft s-acc" x="30" y="90" width="6" height="24"/><rect class="f-pix" x="38" y="78" width="6" height="36"/><rect class="f-pix" x="46" y="102" width="6" height="12"/><rect class="f-acc-soft s-acc" x="54" y="90" width="6" height="24"/><rect class="f-pix" x="62" y="78" width="6" height="36"/><rect class="f-pix" x="70" y="102" width="6" height="12"/><rect class="f-acc-soft s-acc" x="78" y="90" width="6" height="24"/><rect class="f-pix" x="86" y="78" width="6" height="36"/><rect class="f-pix" x="94" y="102" width="6" height="12"/><rect class="f-acc-soft s-acc" x="102" y="90" width="6" height="24"/><rect class="f-pix" x="110" y="78" width="6" height="36"/><rect class="f-pix" x="118" y="102" width="6" height="12"/><rect class="f-acc-soft s-acc" x="126" y="90" width="6" height="24"/><rect class="f-pix" x="134" y="78" width="6" height="36"/><rect class="f-pix" x="142" y="102" width="6" height="12"/><rect class="f-acc-soft s-acc" x="150" y="90" width="6" height="24"/><rect class="f-pix" x="158" y="78" width="6" height="36"/><rect class="f-pix" x="166" y="102" width="6" height="12"/><rect class="f-acc-soft s-acc" x="174" y="90" width="6" height="24"/><rect class="f-pix" x="182" y="78" width="6" height="36"/><rect class="f-pix" x="190" y="102" width="6" height="12"/><rect class="f-acc-soft s-acc" x="198" y="90" width="6" height="24"/><rect class="f-pix" x="206" y="78" width="6" height="36"/><rect class="f-pix" x="214" y="102" width="6" height="12"/><rect class="f-acc-soft s-acc" x="222" y="90" width="6" height="24"/></svg>
                 </div>
-                <h4>A steady counter, but jerky motion</h4>
+                <h3>A steady counter, but jerky motion</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Frames are released at uneven intervals. Common causes are a frame-rate cap without v-sync, or a 30 fps game on a 60 Hz screen that shows some images for one refresh and others for three.</dd></div>
                   <div><dt>Ask for</dt><dd>A frame-time graph instead of an fps counter, and the game's v-sync and frame-cap settings.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-horizontal-tear-across-the-image">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A screen whose upper and lower halves are shifted sideways against each other along a horizontal line."><rect class="f-sunken s-strong" x="20" y="10" width="200" height="110"/><rect class="f-solid s-strong" x="70" y="22" width="60" height="50"/><rect class="f-solid s-strong" x="94" y="72" width="60" height="38"/><line class="s-pix w2" x1="20" y1="72" x2="220" y2="72"/><text class="t-small t-pix" x="160" y="66">tear</text></svg>
                 </div>
-                <h4>A horizontal tear across the image</h4>
+                <h3>A horizontal tear across the image</h3>
                 <dl>
-                  <div><dt>Cause</dt><dd>With v-sync off, the display switches to a new image partway down the screen, so the top and bottom show different frames. <a class="xref" data-ch="3.1">3.1 Pixels and displays</a> explains why.</dd></div>
+                  <div><dt>Cause</dt><dd>With v-sync off, the display switches to a new image partway down the screen, so the top and bottom show different frames. <a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a> explains why.</dd></div>
                   <div><dt>Ask for</dt><dd>V-sync, or variable <a class="term" data-term="refresh-rate" data-forward href="glossary.html#refresh-rate">refresh rate</a> where the display supports it, and a check of which one the platform requires.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-the-game-runs-faster-at-higher-frame-rates">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two lanes: in one second a ball moves a short way at 30 frames per second and much further at 144."><line class="s-strong" x1="20" y1="54" x2="220" y2="54"/><line class="s-strong" x1="20" y1="108" x2="220" y2="108"/><circle class="f-acc" cx="90" cy="42" r="10"/><text class="t-small t-muted" x="20" y="22">30 fps: 1 second</text><circle class="f-pix" cx="190" cy="96" r="10"/><text class="t-small t-muted" x="20" y="76">144 fps: 1 second</text><path class="s-muted dash" d="M20,42 H78 M20,96 H178"/></svg>
                 </div>
-                <h4>The game runs faster at higher frame rates</h4>
+                <h3>The game runs faster at higher frame rates</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Movement or timers are counted per frame instead of being scaled by frame time, so a 144 fps machine runs the game almost five times as fast as a 30 fps one.</dd></div>
                   <div><dt>Ask for</dt><dd>Every movement and timer scaled by the engine's delta time, and a test of the game at both a low and a high frame rate.</dd></div>
@@ -280,7 +294,7 @@
             <p>All three engines measure frames in milliseconds, give game code the frame time, and let you cap the frame rate. The names differ.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">See fps and frame time</th>
@@ -321,7 +335,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about frame rate speak in milliseconds, separate average speed from hitches, and ask for a way to measure. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when the game stutters but the counter looks fine</span></div>
               <pre class="prompt-body">Unity 6.6, URP, Windows build. Target 60 fps with v-sync.
 The fps counter shows 58 to 60, but every 6 to 8 seconds the game freezes for roughly 100 to 150 ms. It is worst in the market level.
@@ -334,7 +348,7 @@ I have attached a Profiler capture that covers three freezes. For each freeze, l
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when setting frame budgets for a project</span></div>
               <pre class="prompt-body">Third-person action game, Unreal Engine 5.7, for PC and PlayStation 5. Targets: 60 fps on PlayStation 5; 60 or 120 fps on PC, chosen in settings.
 
@@ -383,7 +397,7 @@ Draft a frame budget in milliseconds for each target: game thread, render thread
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="1.1"></a> steps back from the frame to the studio: how a game moves from an idea to a shipped build.</p>
+              <p><a class="xref" data-ch="1.1" href="01-1-idea-to-gold.html">1.1 From idea to gold master</a> steps back from the frame to the studio: how a game moves from an idea to a shipped build.</p>
             </div>
           </section>
 
@@ -400,7 +414,7 @@ Draft a frame budget in milliseconds for each target: game thread, render thread
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="00-1-whole-journey.html" rel="prev"><span class="dir">Previous</span><span class="title">0.1 The whole journey on one page</span></a><a href="01-1-idea-to-gold.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">1.1 From idea to gold master</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -410,7 +424,6 @@ Draft a frame budget in milliseconds for each target: game thread, render thread
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/frame-time-ruler.js"></script>

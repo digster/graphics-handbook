@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>5.6 Shaders in practice · Graphics Handbook</title>
   <meta name="description" content="Shaders as a team meets them: HLSL and GLSL, cross-compilation, constant buffers, shader graphs, variants and permutations, pipeline state objects, compile stutter and PSO caching, render targets, frame graphs and compute shaders.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/05-6-shaders-in-practice.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="5.6 Shaders in practice">
+  <meta property="og:description" content="Shaders as a team meets them: HLSL and GLSL, cross-compilation, constant buffers, shader graphs, variants and permutations, pipeline state objects, compile stutter and PSO caching, render targets, frame graphs and compute shaders.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/05-6-shaders-in-practice.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">5.6</span> Shaders in practice</h1>
             <p class="lead">Real shaders are short programs in a C-like language, multiplied into many compiled variants and bundled with fixed GPU settings into pipeline objects, then run pass by pass through the frame. How a team writes, multiplies and compiles them decides build times, memory and whether the game hitches the first time an effect appears.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="5.5">5.5 Depth, stencil and blending</a>, <a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.5">6.5 PBR materials</a>, <a class="xref" data-ch="7.3">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="11.4">11.4 Memory, streaming and hitches</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth, stencil and blending</a>, <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5 PBR materials</a>, <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="11.4" href="11-4-memory-hitches.html">11.4 Memory, streaming and hitches</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
 
@@ -138,7 +152,7 @@
           <section class="beat" id="plain" data-beat="plain">
             <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
             <p>A <a class="term" data-term="shader" href="glossary.html#shader">shader</a> is a small function the <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a> runs thousands of times at once, once per vertex, pixel or work item. Programmers write it as text in a shader language, or artists build it in a node editor that writes the text for them. Before the game can use it, it is compiled, usually many times over, into versions for each feature combination, each pass and each <a class="term" data-term="graphics-api" href="glossary.html#graphics-api">graphics API</a>.</p>
-            <p>A compiled shader is never used alone. The GPU needs it bundled with the fixed settings from <a class="xref" data-ch="5.5">5.5</a>, such as <a class="term" data-term="depth-test" href="glossary.html#depth-test">depth test</a> and <a class="term" data-term="blend-mode" href="glossary.html#blend-mode">blend mode</a>, into a pipeline object, and creating that bundle is slow. And each shader runs inside a <dfn class="term" data-term="render-pass">render pass</dfn>, one step of the frame that reads some images and writes others. A frame is a chain of a few dozen of those.</p>
+            <p>A compiled shader is never used alone. The GPU needs it bundled with the fixed settings from <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5</a>, such as <a class="term" data-term="depth-test" href="glossary.html#depth-test">depth test</a> and <a class="term" data-term="blend-mode" href="glossary.html#blend-mode">blend mode</a>, into a pipeline object, and creating that bundle is slow. And each shader runs inside a <dfn class="term" data-term="render-pass">render pass</dfn>, one step of the frame that reads some images and writes others. A frame is a chain of a few dozen of those.</p>
             <div class="analogy">
               <div>
                 <span class="label">Everyday comparison</span>
@@ -164,7 +178,7 @@
             <div class="step">
               <h3 class="step-title" id="languages"><span class="step-num">1</span> Shader languages and cross-compilation</h3>
               <p>Two languages dominate. <dfn class="term" data-term="hlsl">HLSL</dfn>, Microsoft's High-Level Shader Language, is the language of Direct3D, and Unreal and Unity use it for every platform. <dfn class="term" data-term="glsl">GLSL</dfn>, the OpenGL Shading Language from the Khronos Group, serves OpenGL, phones and WebGL, and can also target Vulkan. Both look like C with built-in vector types such as <code>float3</code> or <code>vec3</code>. Apple's Metal has its own language, and Godot has its own shading language, close to GLSL.</p>
-              <p>A game ships on several graphics APIs, and each wants its own format. <dfn class="term" data-term="cross-compilation">Shader cross-compilation</dfn> turns one source into all of them. Microsoft's DXC compiler turns HLSL into DXIL for Direct3D 12 and into <dfn class="term" data-term="spir-v">SPIR-V</dfn>, the Khronos format that Vulkan drivers read. SPIRV-Cross turns SPIR-V back into Metal's language or GLSL, and Apple's Metal shader converter turns DXIL into a Metal library. On the player's machine, the driver then compiles the result once more into that GPU's own instructions, as <a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a> described.</p>
+              <p>A game ships on several graphics APIs, and each wants its own format. <dfn class="term" data-term="cross-compilation">Shader cross-compilation</dfn> turns one source into all of them. Microsoft's DXC compiler turns HLSL into DXIL for Direct3D 12 and into <dfn class="term" data-term="spir-v">SPIR-V</dfn>, the Khronos format that Vulkan drivers read. SPIRV-Cross turns SPIR-V back into Metal's language or GLSL, and Apple's Metal shader converter turns DXIL into a Metal library. On the player's machine, the driver then compiles the result once more into that GPU's own instructions, as <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a> described.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 300" role="img" aria-label="Sources on the left: HLSL, GLSL and Godot's shading language. Compilers: DXC turns HLSL into DXIL and SPIR-V; glslang turns GLSL into SPIR-V; Godot's own compiler produces SPIR-V, DXIL or Metal output. Intermediate formats: DXIL for Direct3D 12, SPIR-V for Vulkan, and a Metal library. Translators: SPIRV-Cross turns SPIR-V into Metal's language or GLSL ES for OpenGL ES and WebGL; Apple's Metal shader converter turns DXIL into a Metal library. On the right, on the player's machine, the driver compiles each into the GPU's machine code.">
@@ -435,7 +449,7 @@
                     <text class="t-small t-muted" x="20" y="274">The split shown is Direct3D 12's; Vulkan and Metal draw the line in similar places.</text>
                   </svg>
                 </div>
-                <figcaption><b>A PSO freezes everything the driver needs to compile the final machine code.</b> That is what makes switching between PSOs at draw time fast, and what makes creating them slow. The settings from <a class="xref" data-ch="5.5">5.5 Depth, stencil and blending</a> live here, so changing a material's blend mode means a different pipeline.</figcaption>
+                <figcaption><b>A PSO freezes everything the driver needs to compile the final machine code.</b> That is what makes switching between PSOs at draw time fast, and what makes creating them slow. The settings from <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth, stencil and blending</a> live here, so changing a material's blend mode means a different pipeline.</figcaption>
               </figure>
               <p>Each variant from the previous step can need several PSOs, one per combination of settings it is drawn with. Godot's documentation puts it plainly: each shader can have dozens of pipelines. A large game has tens of thousands.</p>
             </div>
@@ -560,7 +574,7 @@
                     <text class="t-small t-muted" x="300" y="352">Render targets total 81 MB at 1080p, about 274 MB at 4K.</text>
                   </svg>
                 </div>
-                <figcaption><b>A frame is a graph: passes in between, images handed on.</b> Read it as a production line. Lighting needs four images made earlier, and depth feeds four passes. Blue passes are compute shaders (step 9). Real frames have many more passes and targets, but the same shape; <a class="xref" data-ch="10.1">10.1 A deferred frame, pass by pass</a> walks through one.</figcaption>
+                <figcaption><b>A frame is a graph: passes in between, images handed on.</b> Read it as a production line. Lighting needs four images made earlier, and depth feeds four passes. Blue passes are compute shaders (step 9). Real frames have many more passes and targets, but the same shape; <a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a> walks through one.</figcaption>
               </figure>
             </div>
 
@@ -673,7 +687,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Shader problems split into build-time pain, first-use hitches and wrong pictures. These six cover most reports.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-hitch-the-first-time-something-appears">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-time graph that runs flat, then has one tall spike, then runs flat again.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -682,13 +696,13 @@
                     <text class="t-small t-pix t-strong" x="124" y="30">first explosion</text>
                   </svg>
                 </div>
-                <h4>A hitch the first time something appears</h4>
+                <h3>A hitch the first time something appears</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Shader compilation stutter: a PSO created at first use. Typical after a driver update, on a fresh install, or for content the PSO cache never saw.</dd></div>
                   <div><dt>Ask for</dt><dd>A log or trace of PSOs created during play, then wider precaching or warm-up during loading for those; and a test pass on a machine with an empty driver cache.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-objects-pop-in-late-or-flash-a-default-material">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two frames: in the first a crate is missing from its spot, in the second it is drawn.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -699,13 +713,13 @@
                     <text class="t-small mid" x="180" y="120">frame 5</text>
                   </svg>
                 </div>
-                <h4>Objects pop in late or flash a default material</h4>
+                <h3>Objects pop in late or flash a default material</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The engine's own protection against stutter: it skips a draw, or uses a default material, until the PSO finishes compiling in the background.</dd></div>
                   <div><dt>Ask for</dt><dd>Which PSOs were late and why precaching missed them, and earlier precaching for content that streams in during play.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-build-times-and-shader-caches-balloon">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A bar chart of build time per week, each bar taller than the last, the final one doubling.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -713,13 +727,13 @@
                     <line class="s-strong" x1="20" y1="116" x2="224" y2="116"/>
                   </svg>
                 </div>
-                <h4>Build times and shader caches balloon</h4>
+                <h3>Build times and shader caches balloon</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Variant explosion: new switches on widely used master materials, keywords compiled for every combination, or usage flags set on materials that do not need them.</dd></div>
                   <div><dt>Ask for</dt><dd>A variant count per shader, before and after the change; which switches could be dynamic branches, <a class="term" data-term="material-instance" data-forward href="glossary.html#material-instance">material instances</a> or stripped; and a budget enforced in the build.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-right-in-the-editor-wrong-in-the-build">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Left, in the editor, a stone wall with moss on top. Right, in the build, the same wall with no moss.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -730,13 +744,13 @@
                     <text class="t-small t-pix t-strong mid" x="180" y="120">build</text>
                   </svg>
                 </div>
-                <h4>Right in the editor, wrong in the build</h4>
+                <h3>Right in the editor, wrong in the build</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The variant the game needs was stripped from the build, often a keyword switched on by script that no material uses, so the engine falls back to the closest variant it has.</dd></div>
                   <div><dt>Ask for</dt><dd>How each keyword is declared and who switches it; keep script-driven keywords in every build or list the variant explicitly; then check in a packaged build.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-black-stale-or-garbage-areas-after-a-rendering-change">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A game frame with a large black rectangle where an effect should be.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -745,13 +759,13 @@
                     <rect class="f-buf-lo" x="70" y="20" width="100" height="70"/>
                   </svg>
                 </div>
-                <h4>Black, stale or garbage areas after a rendering change</h4>
+                <h3>Black, stale or garbage areas after a rendering change</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A pass reads a render target nobody wrote this frame, in the wrong format, or before the writer finished; or the frame graph removed a pass whose reads were not declared.</dd></div>
                   <div><dt>Ask for</dt><dd>The pass's declared reads and writes checked against what its shaders use, and a look in the render graph viewer or a <a class="term" data-term="frame-capture" data-forward href="glossary.html#frame-capture">frame capture</a> at the target before and after the pass.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-an-untouched-strip-along-a-screen-edge">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A blurred image with an unblurred, sharp strip along its bottom edge.">
                     <defs><filter id="sy-cs-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter></defs>
@@ -762,7 +776,7 @@
                     <line class="s-pix dash" x1="0" y1="112" x2="240" y2="112"/>
                   </svg>
                 </div>
-                <h4>An untouched strip along a screen edge</h4>
+                <h3>An untouched strip along a screen edge</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A compute dispatch rounded the group count down, so the last partial row or column of groups never ran; often appears only at some resolutions.</dd></div>
                   <div><dt>Ask for</dt><dd>Group counts rounded up, a bounds check in the shader, and a test at resolutions that do not divide evenly, such as 1080 lines with 16 × 16 groups.</dd></div>
@@ -778,7 +792,7 @@
             <p>The three engines make different trade-offs: Unreal compiles many variants and precaches pipelines, Unity hands variant control to the shader author, and Godot leans on ubershaders to avoid waiting.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Shader language</th>
@@ -831,7 +845,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Shader briefs go well when they state counts and budgets: variants, passes, platforms, resolution, milliseconds. Ask for the variant and pipeline impact of any change along with the shader code.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when shader builds are too slow or too large</span></div>
               <pre class="prompt-body">Engine: Unity 6, URP. Targets: PC (Direct3D 12) and PS5. A clean player build spends about 3 hours compiling shaders, and the build report shows over a million variants, mostly from our 14 custom shaders.
 
@@ -846,7 +860,7 @@
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when adding a full-screen compute effect</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8, desktop and Steam Deck. Add a screen-space edge-detection effect for a scanner mode, as a compute pass in the Render Dependency Graph after tone mapping.
 
@@ -913,7 +927,7 @@ Show the pass declaration with every read and write, the shader, the dispatch si
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="6.1"></a> starts Part 6 with the images shaders read most: textures, and the UV coordinates that place them on a surface.</p>
+              <p><a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a> starts Part 6 with the images shaders read most: textures, and the UV coordinates that place them on a surface.</p>
             </div>
           </section>
 
@@ -933,7 +947,7 @@ Show the pass declaration with every read and write, the shader, the dispatch si
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="05-5-depth-blending.html" rel="prev"><span class="dir">Previous</span><span class="title">5.5 Depth, stencil and blending</span></a><a href="06-1-textures-uvs.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">6.1 Textures and UVs</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -943,7 +957,6 @@ Show the pass declaration with every read and write, the shader, the dispatch si
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>3.3 Vectors you can see · Graphics Handbook</title>
   <meta name="description" content="Vectors as arrows: length, normalising, points against directions, and what the dot and cross products do for lighting, vision cones, facing tests, normals and cameras.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/03-3-vectors.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="3.3 Vectors you can see">
+  <meta property="og:description" content="Vectors as arrows: length, normalising, points against directions, and what the dot and cross products do for lighting, vision cones, facing tests, normals and cameras.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/03-3-vectors.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">3.3</span> Vectors you can see</h1>
             <p class="lead">A vector is an arrow written as a few numbers. Games use arrows for almost everything that moves, faces or shines somewhere, and two operations on them, the dot product and the cross product, answer most of the questions a renderer asks about angles.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.1">0.1 The whole journey on one page</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="3.4">3.4 Spaces and transforms</a>, <a class="xref" data-ch="4.1">4.1 Meshes</a>, <a class="xref" data-ch="7.2">7.2 Shading models</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.1" href="00-1-whole-journey.html">0.1 The whole journey on one page</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a>, <a class="xref" data-ch="4.1" href="04-1-meshes.html">4.1 Meshes</a>, <a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2 Shading models</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Vector playground</dd></div>
             </dl>
           </header>
@@ -163,7 +177,7 @@
                     <text class="t-small t-strong" x="760" y="128">12 bytes</text>
                   </svg>
                 </div>
-                <figcaption><b>A vector is its numbers, nothing more.</b> Move the arrow anywhere and it is still (3, 2). In 3D the third number adds depth. What the numbers are measured against, which way x points and which axis is up, is the subject of <a class="xref" data-ch="3.4">3.4 Spaces and transforms</a>.</figcaption>
+                <figcaption><b>A vector is its numbers, nothing more.</b> Move the arrow anywhere and it is still (3, 2). In 3D the third number adds depth. What the numbers are measured against, which way x points and which axis is up, is the subject of <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a>.</figcaption>
               </figure>
             </div>
 
@@ -223,7 +237,7 @@
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
-                <p>Engines usually store points and vectors in the same type: Unity's documentation describes <code>Vector3</code> as a "representation of 3D vectors and points". The code has to know which one it holds. Matrices treat them differently, moving points but only turning directions, which <a class="xref" data-ch="3.4">3.4</a> explains.</p>
+                <p>Engines usually store points and vectors in the same type: Unity's documentation describes <code>Vector3</code> as a "representation of 3D vectors and points". The code has to know which one it holds. Matrices treat them differently, moving points but only turning directions, which <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4</a> explains.</p>
               </aside>
             </div>
 
@@ -365,7 +379,7 @@
 
             <div class="step">
               <h3 class="step-title" id="dot-at-work"><span class="step-num">5</span> The dot product at work: light, sight and facing</h3>
-              <p><strong>Lighting.</strong> A surface lit straight on is brightest. Tilt it away and the same beam of light spreads over more surface, so each part receives less. The amount it receives is the dot product of the surface normal N and the direction towards the light L, both unit vectors. Negative values mean the light is behind the surface, so shaders clamp them to zero: brightness = max(0, N · L). This is the heart of diffuse lighting, covered in <a class="xref" data-ch="7.2">7.2 Shading models</a>, and a <a class="term" data-term="pixel-shader" data-forward href="glossary.html#pixel-shader">pixel shader</a> computes it for every <a class="term" data-term="pixel" href="glossary.html#pixel">pixel</a> of every lit surface.</p>
+              <p><strong>Lighting.</strong> A surface lit straight on is brightest. Tilt it away and the same beam of light spreads over more surface, so each part receives less. The amount it receives is the dot product of the surface normal N and the direction towards the light L, both unit vectors. Negative values mean the light is behind the surface, so shaders clamp them to zero: brightness = max(0, N · L). This is the heart of diffuse lighting, covered in <a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2 Shading models</a>, and a <a class="term" data-term="pixel-shader" data-forward href="glossary.html#pixel-shader">pixel shader</a> computes it for every <a class="term" data-term="pixel" href="glossary.html#pixel">pixel</a> of every lit surface.</p>
               <p>Try it below. Drag L around N and watch the readout and the patch. Then drag either arrow longer: the raw dot product grows past 1, while the brightness, computed from normalised copies, stays between 0 and 1. Tick "Normalise both" to see the two agree.</p>
               <figure>
                 <div class="demo" data-demo="vector-playground">
@@ -580,7 +594,7 @@
             <ul class="grows">
               <li><strong>Per pixel, not per vertex</strong><span>A 1080p frame has about 2 million pixels; a character has tens of thousands of vertices.</span></li>
               <li><strong>Per light</strong><span>Every light that reaches a pixel adds its own N · L and normalising.</span></li>
-              <li><strong>Memory, not maths</strong><span>Fetching a vector costs more than the arithmetic on it, so meshes pack normals small (<a class="xref" data-ch="4.2">4.2</a>).</span></li>
+              <li><strong>Memory, not maths</strong><span>Fetching a vector costs more than the arithmetic on it, so meshes pack normals small (<a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2</a>).</span></li>
               <li><strong>Bugs</strong><span>A missing normalise or a flipped sign can take days to trace. People-time is the real cost.</span></li>
             </ul>
             <aside class="note" data-kind="simplified">
@@ -594,7 +608,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Vector bugs tend to look like design problems or lighting problems. These six cover most of them.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-faster-on-the-diagonal">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A right arrow of length 1 and a diagonal arrow that reaches past a quarter circle of radius 1, labelled 1.41 times.">
                     <defs><marker id="sy1-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-pix" d="M0,0 L8,4 L0,8 Z"/></marker></defs>
@@ -604,13 +618,13 @@
                     <text class="t-pix t-strong" x="156" y="34">1.41×</text>
                   </svg>
                 </div>
-                <h4>Faster on the diagonal</h4>
+                <h3>Faster on the diagonal</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Movement input was not normalised, so right plus forward has length 1.41. The same bug makes strafing and aiming feel uneven.</dd></div>
                   <div><dt>Ask for</dt><dd>Normalising the input direction, or clamping its length to 1 so analogue sticks keep partial speeds.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-lighting-blown-out-or-too-dark">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A shaded sphere with a large flat white area where the lighting has saturated.">
                     <defs><clipPath id="sy2-clip"><circle cx="120" cy="65" r="50"/></clipPath></defs>
@@ -622,13 +636,13 @@
                     <circle class="s-strong" cx="120" cy="65" r="50"/>
                   </svg>
                 </div>
-                <h4>Lighting blown out or too dark</h4>
+                <h3>Lighting blown out or too dark</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A normal or light direction was not unit length when it reached N · L, often after scaling an object or blending normals. The dot product then exceeds 1 or falls short.</dd></div>
                   <div><dt>Ask for</dt><dd>Normalising both vectors in the shader just before the dot product, and a test scene with scaled objects.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-lit-from-the-wrong-side">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A sun on the left and a sphere lit on its right side, away from the sun.">
                     <defs><clipPath id="sy3-clip"><circle cx="150" cy="68" r="46"/></clipPath></defs>
@@ -640,13 +654,13 @@
                     <text class="t-small t-pix t-strong" x="12" y="120">lit side faces away</text>
                   </svg>
                 </div>
-                <h4>Lit from the wrong side</h4>
+                <h3>Lit from the wrong side</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The light vector points from the light to the surface where the formula expects surface to light, so N · L has the wrong sign. A mirrored normal does the same.</dd></div>
                   <div><dt>Ask for</dt><dd>A statement of which way each vector points, named in the code (<code>toLight</code>, not <code>lightDir</code>), and a check against a single known light.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-black-pixels-or-vanishing-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A grey surface scattered with black square pixels and the label NaN.">
                     <rect class="f-solid s-strong" x="24" y="18" width="192" height="94"/>
@@ -660,13 +674,13 @@
                     <text class="t-mono t-pix t-strong" x="34" y="104">NaN</text>
                   </svg>
                 </div>
-                <h4>Black pixels or vanishing objects</h4>
+                <h3>Black pixels or vanishing objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A zero-length vector was normalised, dividing by zero and producing NaN ("not a number"), which spreads through every calculation it touches. Common when two points coincide or a velocity is zero.</dd></div>
                   <div><dt>Ask for</dt><dd>The engine's safe normalise, or an explicit length check first, and a search for raw divisions by a length.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-camera-flips-looking-straight-up">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A camera looking straight up, its forward arrow on top of the world up arrow, with a circular arrow showing it spinning.">
                     <defs><marker id="sy5-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-pix" d="M0,0 L8,4 L0,8 Z"/></marker></defs>
@@ -677,13 +691,13 @@
                     <text class="t-small t-pix t-strong" x="160" y="40">forward = up</text>
                   </svg>
                 </div>
-                <h4>Camera flips looking straight up</h4>
+                <h3>Camera flips looking straight up</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The camera's right axis is forward × world up, which is zero when the two are parallel. The camera spins or snaps as it passes the vertical.</dd></div>
                   <div><dt>Ask for</dt><dd>Limiting pitch to just short of ±90°, or keeping the previous right axis when the cross product is near zero.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-normals-pointing-inwards">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A six-sided outline whose normal arrows all point inwards.">
                     <defs><marker id="sy6-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path class="f-pix" d="M0,0 L8,4 L0,8 Z"/></marker></defs>
@@ -696,7 +710,7 @@
                     <line class="s-pix w2" x1="96" y1="27" x2="106" y2="45" marker-end="url(#sy6-arr)"/>
                   </svg>
                 </div>
-                <h4>Normals pointing inwards</h4>
+                <h3>Normals pointing inwards</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Generated normals used the edges in the wrong order, or a conversion between left- and right-handed coordinates flipped them. Lighting looks inverted.</dd></div>
                   <div><dt>Ask for</dt><dd>A debug view that draws normals as lines, and a check of the cross product order against the engine's handedness.</dd></div>
@@ -712,7 +726,7 @@
             <p>Every engine has a 3D vector type with the same handful of operations. The names differ, and so does what "forward" means.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Vector type</th>
@@ -762,7 +776,7 @@
             <p class="stamp" id="engine-stamp">Names checked against the documentation for Unreal Engine 5.9 preview and the Python API for 5.8, the current release, Unity 6.6 (6000.6) with Shader Graph 17.0, and Godot 4.7 in November 2026. Engines rename functions between versions; if one is missing, search for it in your version's documentation.</p>
             <aside class="note" data-kind="warning">
               <p class="note-label">Porting caveat</p>
-              <p>Code moved between engines keeps compiling and quietly breaks: "forward" changes axis and sign, and the same cross product points the other way under a different handedness. When an AI ports gameplay maths from one engine to another, ask it to list every axis, sign and cross product order it changed. <a class="xref" data-ch="3.4">3.4</a> has the full comparison of axes.</p>
+              <p>Code moved between engines keeps compiling and quietly breaks: "forward" changes axis and sign, and the same cross product points the other way under a different handedness. When an AI ports gameplay maths from one engine to another, ask it to list every axis, sign and cross product order it changed. <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4</a> has the full comparison of axes.</p>
             </aside>
           </section>
 
@@ -771,7 +785,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good vector briefs say which vectors are points and which are directions, insist on unit length where it matters, and ask for the edge cases: zero length, parallel inputs, the vertical. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when adding a vision cone or aim check</span></div>
               <pre class="prompt-body">Engine: Godot 4.7, GDScript. Enemies need a vision cone: 100° wide, 15 m range, blocked by walls.
 
@@ -786,7 +800,7 @@
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when lighting changes with an object's scale</span></div>
               <pre class="prompt-body">Unity 6, URP, custom HLSL shader. Objects we stretch unevenly, such as a crate scaled 3 × 1 × 1, look too bright on some faces and too dark on others. With even scaling they look correct.
 
@@ -803,7 +817,7 @@ Find where the shader transforms and normalises the normal and the light directi
               <li>Are both vectors in this dot product unit length, and where were they normalised?<span class="why">Otherwise the result is not a cosine, and thresholds and lighting drift.</span></li>
               <li>Does this light vector point towards the light or away from it?<span class="why">The wrong one flips the sign of N · L and lights the back of everything.</span></li>
               <li>What happens when this vector is zero?<span class="why">Normalising it divides by zero, and NaN spreads.</span></li>
-              <li>Is this variable a point or a direction, and which space is it in?<span class="why">Mixing them compiles and runs, and is wrong. Spaces are the subject of <a class="xref" data-ch="3.4">3.4</a>.</span></li>
+              <li>Is this variable a point or a direction, and which space is it in?<span class="why">Mixing them compiles and runs, and is wrong. Spaces are the subject of <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4</a>.</span></li>
               <li>Which order is this cross product in, and does it match the engine's handedness?<span class="why">Swapping the inputs reverses the result.</span></li>
               <li>Is it comparing cosines or angles?<span class="why">Comparing dot products with a precomputed cosine avoids an arccosine per check.</span></li>
             </ol>
@@ -837,7 +851,7 @@ Find where the shader transforms and normalises the normal and the light directi
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="3.4"></a> asks what the numbers in a vector are measured against, and follows one model through the chain of spaces from its own origin to a pixel on screen.</p>
+              <p><a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a> asks what the numbers in a vector are measured against, and follows one model through the chain of spaces from its own origin to a pixel on screen.</p>
             </div>
           </section>
 
@@ -854,7 +868,7 @@ Find where the shader transforms and normalises the normal and the light directi
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="03-2-colour.html" rel="prev"><span class="dir">Previous</span><span class="title">3.2 Colour done right</span></a><a href="03-4-spaces-transforms.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">3.4 Spaces and transforms</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -864,7 +878,6 @@ Find where the shader transforms and normalises the normal and the light directi
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/vector-playground.js"></script>

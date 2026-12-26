@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>2.3 Scenes, objects and components · Graphics Handbook</title>
   <meta name="description" content="How engines organise a game world: scenes, transforms and parent-child hierarchies, Actors, GameObjects and nodes, components, prefabs, and entity component systems, with what each costs and how it breaks.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/02-3-scenes-objects.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="2.3 Scenes, objects and components">
+  <meta property="og:description" content="How engines organise a game world: scenes, transforms and parent-child hierarchies, Actors, GameObjects and nodes, components, prefabs, and entity component systems, with what each costs and how it breaks.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/02-3-scenes-objects.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">2.3</span> Scenes, objects and components</h1>
             <p class="lead">Every engine has to record where each thing in a game world is, what it is made of and what it does. They do it in one of two shapes: a tree of objects that carry components, or tables of components that code sweeps through in bulk.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="2.1">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="2.2">2.2 The game loop and threads</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="2.4">2.4 The engine landscape</a>, <a class="xref" data-ch="3.4">3.4 Spaces and transforms</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="2.1" href="02-1-engine-anatomy.html">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="2.2" href="02-2-game-loop-threads.html">2.2 The game loop and threads</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="2.4" href="02-4-engine-landscape.html">2.4 The engine landscape</a>, <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
             </dl>
           </header>
 
@@ -345,7 +359,7 @@
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
-                <p>The figure only adds positions. Real engines combine position, rotation and scale as a matrix, so turning the post would also swing the lantern around it, and scaling the post would push the lantern further out. <a class="xref" data-ch="3.4">3.4 Spaces and transforms</a> shows how.</p>
+                <p>The figure only adds positions. Real engines combine position, rotation and scale as a matrix, so turning the post would also swing the lantern around it, and scaling the post would push the lantern further out. <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a> shows how.</p>
               </aside>
               <p>Every engine gives code both views, and mixing them up is one of the commonest bugs in AI-written gameplay code. In Unity, <code>transform.position</code> is the world position and <code>transform.localPosition</code> the local one. In Godot, <code>position</code> is local and <code>global_position</code> is world. Unreal splits it by call: <code>SetActorLocation</code> places an Actor in the world, while <code>SetRelativeLocation</code> moves a component relative to its parent.</p>
             </div>
@@ -663,7 +677,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Most scene bugs are one of a few shapes. The first four you can usually see in the editor; the last two show up in a profiler.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-part-stays-behind">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A post has moved to the right, but its lantern floats in mid-air above the post's old position.">
                     <line class="s-strong" x1="10" y1="112" x2="230" y2="112"/>
@@ -675,13 +689,13 @@
                     <text class="t-small t-pix" x="96" y="84">left behind</text>
                   </svg>
                 </div>
-                <h4>A part stays behind</h4>
+                <h3>A part stays behind</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The lantern sits at the root of the scene, or code detached it, so it is not a child of the post and does not follow it.</dd></div>
                   <div><dt>Ask for</dt><dd>The parent of every moving part in the hierarchy, and a check that the code spawning it also attaches it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-jumps-when-attached">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A hand socket on the left and, far to the right, the lantern that should be in it, with a dashed arrow showing the gap.">
                     <circle class="f-surface s-strong" cx="50" cy="66" r="18"/>
@@ -691,13 +705,13 @@
                     <text class="t-small t-pix" x="104" y="92">lands in the wrong place</text>
                   </svg>
                 </div>
-                <h4>Jumps when attached</h4>
+                <h3>Jumps when attached</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Code set a world position where it meant a local one, or attached with a rule that kept the old world position. Unreal's attachment rules and Unity's <code>worldPositionStays</code> flag decide this.</dd></div>
                   <div><dt>Ask for</dt><dd>Which space each transform write uses and which attachment rule is used, plus a test that attaches at a known offset.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-child-looks-sheared">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wide, flattened parent box with a child that should be a turned square but appears as a sheared diamond.">
                     <rect class="f-surface s-strong" x="20" y="70" width="200" height="40"/>
@@ -707,13 +721,13 @@
                     <text class="t-small t-pix" x="160" y="44">sheared</text>
                   </svg>
                 </div>
-                <h4>A child looks sheared</h4>
+                <h3>A child looks sheared</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A parent with different scale on each axis and a rotated child. Combined, they shear the child into a shape no position, rotation and scale can describe, and colliders stop matching.</dd></div>
                   <div><dt>Ask for</dt><dd>Uniform scale on parents. Scale the mesh itself or a child at the end of the chain instead.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-prefab-change-does-not-arrive">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three crates; two show the new dark material, the third still has the old light one and is outlined.">
                     <rect class="f-solid s-strong" x="24" y="44" width="52" height="52"/>
@@ -724,13 +738,13 @@
                     <text class="t-small t-pix mid" x="190" y="114">old material</text>
                   </svg>
                 </div>
-                <h4>A prefab change does not arrive</h4>
+                <h3>A prefab change does not arrive</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>That instance has an override on the property, and an override always wins over the prefab.</dd></div>
                   <div><dt>Ask for</dt><dd>The instance's list of overrides (Unity's Overrides dropdown, Godot's revert icons) and a team rule on which properties level designers may override.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-frame-time-climbs-with-object-count">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A bar chart where frame time rises steeply as the number of objects grows, with the tallest bars highlighted.">
                     <line class="s-strong" x1="20" y1="110" x2="226" y2="110"/>
@@ -743,13 +757,13 @@
                     <text class="t-small t-muted end" x="226" y="124">objects →</text>
                   </svg>
                 </div>
-                <h4>Frame time climbs with object count</h4>
+                <h3>Frame time climbs with object count</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Every object runs its own update each frame and reads scattered memory. Hundreds are fine; tens of thousands are not.</dd></div>
                   <div><dt>Ask for</dt><dd>A profile of per-object update cost, then fewer updates (only nearby or visible things), pooling, or moving the hot set to Entities or Mass.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-ecs-memory-balloons">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A grid of memory chunks, each with only a thin sliver used and the rest empty.">
                     <rect class="f-sunken s-strong" x="20" y="20" width="44" height="40"/><rect class="f-pix-soft" x="20.5" y="20.5" width="7" height="39"/>
@@ -763,7 +777,7 @@
                     <text class="t-small t-pix" x="20" y="124">chunks almost empty</text>
                   </svg>
                 </div>
-                <h4>ECS memory balloons</h4>
+                <h3>ECS memory balloons</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too many archetypes, often from giving entities many different shared component values, so each chunk holds only a few entities. Unity's documentation shows 100,000 one-entity archetypes taking more than 1.5 GB.</dd></div>
                   <div><dt>Ask for</dt><dd>The archetype count and how full the chunks are, and a review of how shared components are used.</dd></div>
@@ -776,10 +790,10 @@
           <!-- ============ 6. In the engines ============ -->
           <section class="beat" id="engines" data-beat="engines">
             <h2 class="beat-title"><span class="beat-num">6</span> In the engines</h2>
-            <p>The same ideas under each engine's own names. <a class="xref" data-ch="2.4">2.4 The engine landscape</a> extends this to materials, lighting and tools.</p>
+            <p>The same ideas under each engine's own names. <a class="xref" data-ch="2.4" href="02-4-engine-landscape.html">2.4 The engine landscape</a> extends this to materials, lighting and tools.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Scene</th>
@@ -834,7 +848,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about scene structure say how many of each thing exist, what runs on them every frame, and who edits them. Without that, an AI will pick a structure that suits a tutorial rather than your game. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when deciding how to build large numbers of things</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, URP. Targets: PC and PlayStation 5 at 60 fps.
 Our market square needs 3,000 walking townsfolk. Today each one is a GameObject with an Animator, a NavMeshAgent and our Townsperson script. Level designers place market stalls by hand; townsfolk are spawned at runtime.
@@ -850,7 +864,7 @@ Our market square needs 3,000 walking townsfolk. Today each one is a GameObject 
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when objects jump or drift when parented</span></div>
               <pre class="prompt-body">Unreal Engine 5.8. When the player picks up a lantern we attach it to the hand socket. Since yesterday's merge the lantern appears about 3 m in front of the hand instead of in it. Lanterns placed in the level and then picked up are wrong; lanterns spawned straight into the hand are fine.
 
@@ -917,7 +931,7 @@ Find the cause. Check every place the lantern's transform is written: whether it
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="2.4"></a> compares Unreal Engine, Unity and Godot side by side: their names for everything, their renderers, and what they cost.</p>
+              <p><a class="xref" data-ch="2.4" href="02-4-engine-landscape.html">2.4 The engine landscape</a> compares Unreal Engine, Unity and Godot side by side: their names for everything, their renderers, and what they cost.</p>
             </div>
           </section>
 
@@ -941,7 +955,7 @@ Find the cause. Check every place the lantern's transform is written: whether it
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="02-2-game-loop-threads.html" rel="prev"><span class="dir">Previous</span><span class="title">2.2 The game loop and threads</span></a><a href="02-4-engine-landscape.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">2.4 The engine landscape</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -951,7 +965,6 @@ Find the cause. Check every place the lantern's transform is written: whether it
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

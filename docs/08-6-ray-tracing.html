@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>8.6 Ray tracing · Graphics Handbook</title>
   <meta name="description" content="How GPUs trace rays against the real scene: rays, triangle tests, bounding volume hierarchies, BLAS and TLAS, DXR and Vulkan ray tracing, RT cores, hybrid rendering and ray budgets, with what they cost and how they break.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/08-6-ray-tracing.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="8.6 Ray tracing">
+  <meta property="og:description" content="How GPUs trace rays against the real scene: rays, triangle tests, bounding volume hierarchies, BLAS and TLAS, DXR and Vulkan ray tracing, RT cores, hybrid rendering and ray budgets, with what they cost and how they break.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/08-6-ray-tracing.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">8.6</span> Ray tracing</h1>
             <p class="lead">Ray tracing asks the scene itself, not the screen, what lies in a given direction. GPUs now answer that question in hardware by walking a tree of boxes wrapped around the triangles. This chapter shows how the tree works, what it costs to keep it up to date as things move, and why games still draw the picture with rasterization and spend about one ray per pixel on each effect.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.4">4.4 Culling</a>, <a class="xref" data-ch="8.4">8.4 Screen-space tricks</a>, <a class="xref" data-ch="8.5">8.5 Real-time GI families</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.7">8.7 Path tracing and denoising</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 40 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.4" href="04-4-culling.html">4.4 Culling</a>, <a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks</a>, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI families</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.7" href="08-7-path-tracing.html">8.7 Path tracing and denoising</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>BVH traversal</dd></div>
             </dl>
           </header>
@@ -711,7 +725,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Ray tracing fixes the blind spots of screen-space effects and brings new failures: too few rays, geometry that differs between what is drawn and what is traced, and update costs that spike when content moves.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-grainy-or-boiling-shadows-and-reflections">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A post's soft shadow on the floor made of grainy, crawling speckle instead of a smooth gradient.">
                     <defs>
@@ -729,13 +743,13 @@
                     <rect class="f-solid s-ink" x="112" y="14" width="16" height="64"/>
                   </svg>
                 </div>
-                <h4>Grainy or boiling shadows and reflections</h4>
+                <h3>Grainy or boiling shadows and reflections</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too few rays for the area light or roughness, or a denoiser that is off, too weak, or losing its history when the camera moves.</dd></div>
                   <div><dt>Ask for</dt><dd>The rays per pixel per effect, the denoiser settings, and a capture in motion; then more rays only where the noise is worst, such as large area lights.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-objects-missing-from-reflections-or-casting-no-shadow">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character standing on a mirror-like floor. The floor reflects the wall behind but there is no reflection of the character.">
                     <rect class="f-surface" x="0" y="0" width="240" height="70"/>
@@ -747,13 +761,13 @@
                     <text class="t-small t-pix t-strong" x="176" y="112">missing</text>
                   </svg>
                 </div>
-                <h4>Objects missing from reflections or casting no shadow</h4>
+                <h3>Objects missing from reflections or casting no shadow</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The object is not in the acceleration structure: its ray tracing setting is off, it was culled from the ray tracing scene, or, in HDRP, a skinned mesh off camera stopped updating.</dd></div>
                   <div><dt>Ask for</dt><dd>The object's ray tracing mode, the ray tracing culling settings, and the engine's view of the ray tracing scene.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-shadows-that-do-not-match-the-drawn-mesh">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A detailed rounded rock casting a shadow; the shadow is a blocky, faceted outline that does not match the rock, with dark speckles on the rock itself.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -767,13 +781,13 @@
                     <text class="t-small t-pix t-strong" x="160" y="54">≠ drawn mesh</text>
                   </svg>
                 </div>
-                <h4>Shadows that do not match the drawn mesh</h4>
+                <h3>Shadows that do not match the drawn mesh</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Rays hit a simpler version of the mesh than the one drawn, such as Unreal's Nanite <a class="term" data-term="nanite-fallback-mesh" data-forward href="glossary.html#nanite-fallback-mesh">fallback mesh</a>, or <a class="term" data-term="vertex-animation" href="glossary.html#vertex-animation">vertex animation</a> that is not applied in the ray tracing scene. Epic notes that fallback meshes can cause shadow artifacts.</dd></div>
                   <div><dt>Ask for</dt><dd>The fallback or proxy detail for the worst meshes, World Position Offset evaluation where animation matters, and a bias check on self-shadowing.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-frame-time-spikes-when-lots-of-things-move">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-time graph, mostly flat around 15 milliseconds, with tall spikes where many objects start moving at once.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -783,13 +797,13 @@
                     <text class="t-small t-muted end" x="232" y="118">explosion: 200 pieces move</text>
                   </svg>
                 </div>
-                <h4>Frame-time spikes when lots of things move</h4>
+                <h3>Frame-time spikes when lots of things move</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Many dynamic instances or deforming meshes at once: TLAS size, BLAS refits or rebuilds, or new objects whose BLAS is built on first use.</dd></div>
                   <div><dt>Ask for</dt><dd>A GPU capture of the spike frame showing acceleration structure build time, the count of dynamic instances, and limits or simpler proxies for debris and crowds.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-foliage-and-fences-make-ray-tracing-slow">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A tree canopy made of many overlapping leaf cards, with a heat map showing the densest part in bright rose.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -804,7 +818,7 @@
                     <text class="t-small t-pix t-strong" x="160" y="118">on every leaf</text>
                   </svg>
                 </div>
-                <h4>Foliage and fences make ray tracing slow</h4>
+                <h3>Foliage and fences make ray tracing slow</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Alpha-tested cards are traced as non-opaque, so each candidate hit runs an any-hit shader to read the texture, and dense, overlapping cards multiply those calls.</dd></div>
                   <div><dt>Ask for</dt><dd>Foliage marked opaque or excluded from ray-traced effects where acceptable, simpler ray tracing proxies, and opacity micromaps where the engine supports them.</dd></div>
@@ -820,7 +834,7 @@
             <p>Unreal builds most of its ray tracing into Lumen and a few standalone features. Unity offers ray-traced effects only in HDRP. Godot has no built-in ray-traced lighting, and its newest version exposes the low-level API for those who want to write their own.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, HDRP</th><th scope="col">Unity 6, URP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, HDRP</th><th scope="col">Unity 6, URP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Turn it on</th>
@@ -875,7 +889,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Ray tracing briefs need the engine and version, the target hardware, which effects are traced and at what budget, what the fallback is, and what in the content moves. Ask for update costs as well as ray costs.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when adding a ray-traced effect as a quality tier</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Lumen in software mode today. Targets: PC (RTX 3060 and up for the new tier), PlayStation 5.
 We want ray-traced shadows for the sun and the four main interior lights on an "Ultra" tier, with shadow maps kept for everyone else.
@@ -892,7 +906,7 @@ Budget for the new shadow work: 2.0 ms at 1440p internal on an RTX 3060.
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when ray-traced reflections are wrong or slow</span></div>
               <pre class="prompt-body">Unity 6.6, HDRP 17.6, DirectX 12. Ray-traced reflections on the Screen Space Reflection override, Performance mode.
 1. Characters do not appear in floor reflections once they walk out of the camera's view.
@@ -958,7 +972,7 @@ For each problem, explain the likely cause in terms of the acceleration structur
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="8.7"></a> follows rays all the way: every bounce traced, at a sample or two per pixel, and the denoisers and sampling tricks that make the result clean.</p>
+              <p><a class="xref" data-ch="8.7" href="08-7-path-tracing.html">8.7 Path tracing and denoising</a> follows rays all the way: every bounce traced, at a sample or two per pixel, and the denoisers and sampling tricks that make the result clean.</p>
             </div>
           </section>
 
@@ -978,7 +992,7 @@ For each problem, explain the likely cause in terms of the acceleration structur
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="08-5-realtime-gi.html" rel="prev"><span class="dir">Previous</span><span class="title">8.5 Real-time GI families</span></a><a href="08-7-path-tracing.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">8.7 Path tracing and denoising</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -988,7 +1002,6 @@ For each problem, explain the likely cause in terms of the acceleration structur
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/bvh-traversal.js"></script>

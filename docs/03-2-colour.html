@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>3.2 Colour done right · Graphics Handbook</title>
   <meta name="description" content="What the numbers in a pixel mean: RGB, bit depth, the sRGB curve, linear colour, why lighting maths must be linear, banding and dithering, and HDR rendering against HDR output.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/03-2-colour.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="3.2 Colour done right">
+  <meta property="og:description" content="What the numbers in a pixel mean: RGB, bit depth, the sRGB curve, linear colour, why lighting maths must be linear, banding and dithering, and HDR rendering against HDR output.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/03-2-colour.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">3.2</span> Colour done right</h1>
             <p class="lead">The numbers stored in an image are not amounts of light: they sit on a curve chosen to suit the eye. Renderers must decode them to real light before adding, mixing or blurring, and encode again for the screen. Get that wrong and every blend, light and shadow in the game is subtly off.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.1">3.1 Pixels and displays</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.5">6.5 PBR materials</a>, <a class="xref" data-ch="9.1">9.1 HDR, exposure and tone mapping</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5 PBR materials</a>, <a class="xref" data-ch="9.1" href="09-1-tone-mapping.html">9.1 HDR, exposure and tone mapping</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Linear blend</dd></div>
             </dl>
           </header>
@@ -433,7 +447,7 @@
                 </div>
                 <figcaption><b>The linear pipeline.</b> Colour textures are decoded on read, data textures are not, and all the work happens on linear light. The output step depends on the screen: the sRGB curve for a standard screen, the PQ curve for HDR10. Inside the renderer, values are free to exceed 1.0.</figcaption>
               </figure>
-              <p>Because values in the middle are real amounts of light, they are not limited to the 0 to 1 a screen can show. A sunlit wall can be many times brighter than a lamp-lit one. Rendering with this open-ended range in floating-point buffers is <dfn class="term" data-term="hdr-rendering">HDR rendering</dfn>, also called scene-referred rendering, because the values describe the scene rather than the screen. Squeezing that range into what a screen can show is <a class="term" data-term="tone-mapping" data-forward href="glossary.html#tone-mapping">tone mapping</a>, the subject of <a class="xref" data-ch="9.1">9.1 HDR, exposure and tone mapping</a>.</p>
+              <p>Because values in the middle are real amounts of light, they are not limited to the 0 to 1 a screen can show. A sunlit wall can be many times brighter than a lamp-lit one. Rendering with this open-ended range in floating-point buffers is <dfn class="term" data-term="hdr-rendering">HDR rendering</dfn>, also called scene-referred rendering, because the values describe the scene rather than the screen. Squeezing that range into what a screen can show is <a class="term" data-term="tone-mapping" data-forward href="glossary.html#tone-mapping">tone mapping</a>, the subject of <a class="xref" data-ch="9.1" href="09-1-tone-mapping.html">9.1 HDR, exposure and tone mapping</a>.</p>
             </div>
 
             <div class="step">
@@ -955,7 +969,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Colour bugs rarely crash anything. They make the game look slightly wrong, and artists compensate by hand until the compensations themselves become the problem. Learn these five.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-dirty-blends-and-dark-fringes">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A strip that goes from light on the left to light on the right but dips into a dark band in the middle.">
                     <defs>
@@ -968,13 +982,13 @@
                     <text class="t-small t-pix t-strong mid" x="120" y="104">dark, muddy middle</text>
                   </svg>
                 </div>
-                <h4>Dirty blends and dark fringes</h4>
+                <h3>Dirty blends and dark fringes</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Blending, mixing or blurring on stored values: gamma colour space, an 8-bit non-sRGB <a class="term" data-term="render-target" data-forward href="glossary.html#render-target">render target</a>, or a shader that mixes colours read without decoding. Shows on gradients, particle edges, UI fades and soft shadows.</dd></div>
                   <div><dt>Ask for</dt><dd>The project's colour space setting, the format of the render targets involved, and a test scene with red-to-green and black-to-white gradients.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-washed-out-or-too-dark-textures">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two spheres. The left one has full contrast from bright to dark. The right one is pale and flat, its shadows lifted to light grey.">
                     <defs>
@@ -991,13 +1005,13 @@
                     <text class="t-small t-pix t-strong mid" x="172" y="120">washed out</text>
                   </svg>
                 </div>
-                <h4>Washed-out or too-dark textures</h4>
+                <h3>Washed-out or too-dark textures</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The sRGB flag is wrong for the texture. A colour texture read as linear looks pale and washed out; a normal or roughness map read as sRGB has its values bent, giving wrong shine and lumpy lighting.</dd></div>
                   <div><dt>Ask for</dt><dd>A list of textures whose sRGB setting does not match their type, and an import rule that sets it from the texture's role or file name.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-stripes-in-skies-and-fog">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark sky drawn as six horizontal bands of slightly different grey with visible edges between them.">
                     <rect class="f-buf-lo" x="20" y="10" width="200" height="110"/>
@@ -1010,13 +1024,13 @@
                     <circle class="f-buf-hi" cx="170" cy="34" r="8" fill-opacity="0.9"/>
                   </svg>
                 </div>
-                <h4>Stripes in skies and fog</h4>
+                <h3>Stripes in skies and fog</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too few levels somewhere in the chain: an 8-bit intermediate image, low HDR precision, compression, or 8-bit output without dither.</dd></div>
                   <div><dt>Ask for</dt><dd>Which buffer the steps first appear in (a <a class="term" data-term="frame-capture" data-forward href="glossary.html#frame-capture">frame capture</a> shows it), the scene colour precision, and dithering on the final output.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-hdr-looks-grey-or-the-hud-is-blinding">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A screen whose game picture is a flat, greyish wash while a white HUD box in the corner glares with a bright halo.">
                     <defs><filter id="sy-glare" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
@@ -1028,13 +1042,13 @@
                     <rect class="s-strong" x="20" y="10" width="200" height="110"/>
                   </svg>
                 </div>
-                <h4>HDR looks grey, or the HUD is blinding</h4>
+                <h3>HDR looks grey, or the HUD is blinding</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The output does not match the screen: SDR content sent in an HDR signal without conversion, wrong peak or paper white values, or the interface drawn at full peak brightness instead of reference white.</dd></div>
                   <div><dt>Ask for</dt><dd>The HDR output path and its brightness settings, a calibration screen, and checks on at least one bright and one modest HDR screen.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-harsh-light-falloff-that-needs-constant-tweaking">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two pools of light on a floor. The left one fades gradually; the right one is small with a hard edge and a quick drop to dark.">
                     <defs>
@@ -1048,7 +1062,7 @@
                     <text class="t-small t-pix t-strong mid" x="175" y="124">gamma maths</text>
                   </svg>
                 </div>
-                <h4>Harsh light falloff that needs constant tweaking</h4>
+                <h3>Harsh light falloff that needs constant tweaking</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Lighting computed on stored values, usually a project left in gamma colour space or a custom shader that skips decoding. Lights look too small with hard edges, and brightening them blows out the centre.</dd></div>
                   <div><dt>Ask for</dt><dd>Confirmation that lighting runs in linear, a list of custom shaders that read colours without decoding, and a before-and-after comparison scene.</dd></div>
@@ -1064,7 +1078,7 @@
             <p>All three engines light in linear by default and decode colour textures automatically. The settings you meet are the per-texture sRGB flag, precision options, and HDR output.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Lighting colour space</th>
@@ -1117,7 +1131,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Colour briefs go wrong when they say "make it look better". Name the colour space, the formats and the symptom, and ask for checks an artist can see.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use before switching a project to linear colour</span></div>
               <pre class="prompt-body">Engine: Unity 6, URP. The project is in Gamma colour space and we want to move to Linear before content lock.
 
@@ -1132,7 +1146,7 @@
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when gradients show stripes</span></div>
               <pre class="prompt-body">Godot 4.7, Forward+. In our night levels, the sky gradient and the fog show visible stripes on PC monitors. They get worse after the post-process chain and in video captures. Debanding is off.
 
@@ -1189,7 +1203,7 @@ Find which step introduces the steps: check the precision of each buffer from sk
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="3.3"></a> introduces vectors, the arrows that describe positions, directions and surfaces, and the two operations that lighting is built from.</p>
+              <p><a class="xref" data-ch="3.3" href="03-3-vectors.html">3.3 Vectors you can see</a> introduces vectors, the arrows that describe positions, directions and surfaces, and the two operations that lighting is built from.</p>
             </div>
           </section>
 
@@ -1209,7 +1223,7 @@ Find which step introduces the steps: check the precision of each buffer from sk
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="03-1-pixels-displays.html" rel="prev"><span class="dir">Previous</span><span class="title">3.1 Pixels and displays</span></a><a href="03-3-vectors.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">3.3 Vectors you can see</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -1219,7 +1233,6 @@ Find which step introduces the steps: check the precision of each buffer from sk
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/linear-blend.js"></script>

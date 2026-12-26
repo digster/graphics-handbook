@@ -375,6 +375,16 @@ body::before {
   font-variant-numeric: tabular-nums;
 }
 
+a.progress {
+  text-decoration: none;
+  padding: 0.3rem;
+  border-radius: var(--radius-m);
+}
+
+a.progress:hover {
+  color: var(--ink);
+}
+
 .progress svg {
   width: 22px;
   height: 22px;
@@ -614,6 +624,18 @@ body::before {
   line-height: 1.35;
 }
 
+/* The numbered steps inside "How it works", one level in. */
+.rail-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--sp-1);
+}
+
+.rail-steps a {
+  padding-left: 1.6rem;
+  font-size: var(--fs-xs);
+}
+
 .rail-toc a:hover {
   color: var(--ink);
 }
@@ -755,6 +777,11 @@ dialog.sheet.is-nav {
   fill: none;
   stroke-width: 1.8;
   stroke-linecap: round;
+}
+
+.sheet-head > .icon-btn:last-child {
+  margin-left: auto;
+  flex: none;
 }
 
 .sheet-body {
@@ -948,6 +975,70 @@ figcaption b {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: var(--sp-4);
+}
+
+/* A frame whose content continues past its edge fades out there. Set by
+   shell.js, which also makes the frame reachable by keyboard. */
+.has-more-right {
+  mask-image: linear-gradient(to right, var(--shade) calc(100% - 2.2rem), transparent);
+}
+
+.has-more-left {
+  mask-image: linear-gradient(to left, var(--shade) calc(100% - 2.2rem), transparent);
+}
+
+.has-more-left.has-more-right {
+  mask-image: linear-gradient(to right, transparent, var(--shade) 2.2rem, var(--shade) calc(100% - 2.2rem), transparent);
+}
+
+.enlarge-btn {
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0.35rem 0.4rem;
+  margin: -0.35rem 0 -0.35rem 0.3rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.enlarge-btn svg {
+  width: 13px;
+  height: 13px;
+  margin-right: 0.3rem;
+  vertical-align: -1px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.enlarge-btn:hover {
+  text-decoration: underline;
+}
+
+dialog.zoom-sheet {
+  width: calc(100vw - 24px);
+  max-width: 1600px;
+  max-height: calc(100vh - 24px);
+}
+
+.zoom-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.zoom-stage {
+  overflow: auto;
+  max-height: calc(100vh - 24px - 62px);
+  padding: var(--sp-4);
+}
+
+/* Big enough to read every label, even on a phone, where it pans. */
+.zoom-stage > svg.dg.is-wide {
+  min-width: 1150px;
 }
 
 /* Callout notes. data-kind sets the label colour. */
@@ -1146,6 +1237,11 @@ thead th {
   white-space: nowrap;
 }
 
+/* The empty corner above a column of row headings. */
+thead td {
+  border-bottom-color: var(--line-strong);
+}
+
 tbody th {
   font-weight: 600;
 }
@@ -1162,7 +1258,7 @@ table.is-wide {
 }
 
 table.engines td,
-table.engines th {
+table.engines thead th {
   min-width: 190px;
 }
 
@@ -1210,7 +1306,9 @@ table.engines tbody th {
   height: auto;
 }
 
-.symptom h4 {
+.symptom h3 {
+  margin-top: 0;
+  font-size: 1rem;
   padding: var(--sp-2) var(--sp-4) 0;
 }
 
@@ -1325,6 +1423,7 @@ table.engines tbody th {
 .prompt-body {
   padding: var(--sp-4);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.86rem;
   line-height: 1.65;
@@ -1417,6 +1516,15 @@ table.engines tbody th {
   font-size: var(--fs-md);
 }
 
+.read-row {
+  margin: 0;
+}
+
+.read-toggle[aria-pressed="true"] {
+  border-color: var(--geo);
+  color: var(--geo);
+}
+
 .next-card {
   display: grid;
   gap: var(--sp-2);
@@ -1476,6 +1584,34 @@ a.xref.is-planned {
   pointer-events: none;
   display: grid;
   gap: 0.3rem;
+}
+
+/* Opened by a tap: a panel at the bottom of the screen, with links. */
+.term-card.is-sheet {
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  max-width: 480px;
+  margin-inline: auto;
+  pointer-events: auto;
+}
+
+.term-card .tc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.term-card .tc-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.term-card .tc-actions button {
+  margin-left: auto;
 }
 
 .term-card .tc-term {
@@ -1565,8 +1701,8 @@ a.xref.is-planned {
   margin-left: 0.4rem;
 }
 
-.search-empty {
-  padding: var(--sp-4) 0.6rem;
+.search-status {
+  padding: var(--sp-2) 0.6rem var(--sp-3);
   color: var(--muted);
   font-size: var(--fs-md);
 }
@@ -1592,6 +1728,67 @@ a.xref.is-planned {
 
 .hero .lead {
   max-width: 58ch;
+}
+
+/* Controls that do nothing without scripts stay hidden until the shell runs. */
+html:not(.hb-ready) .needs-js {
+  display: none;
+}
+
+/* Home page: words beside the picture where there is room. */
+.home-hero {
+  align-items: center;
+  gap: var(--sp-6);
+}
+
+.hero-text {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.hero-picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-l);
+}
+
+@media (min-width: 1024px) {
+  body[data-page="home"] .content {
+    max-width: 1120px;
+  }
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+}
+
+.task-row {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--sp-4) var(--sp-6);
+}
+
+.task-row li {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  margin: 0;
+  padding-top: var(--sp-3);
+  border-top: 2px solid var(--accent);
+}
+
+.task-row a {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-h3);
+}
+
+.task-row span {
+  font-size: var(--fs-md);
+  color: var(--muted);
 }
 
 .hero-actions {
@@ -1690,10 +1887,30 @@ a.xref.is-planned {
   grid-column: 2 / 3;
 }
 
+.contents-ch .minutes {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  min-width: 3.6rem;
+  text-align: right;
+}
+
+.filter-note {
+  font-size: var(--fs-md);
+}
+
+/* The static list shown until home.js replaces it, and without scripts. */
+.contents > ul {
+  list-style: none;
+  padding: 0;
+  columns: 20rem;
+  margin-top: calc(-1 * var(--sp-4));
+}
+
 .contents-ch .flags {
   display: flex;
   gap: 0.3rem;
-  align-items: start;
+  align-items: baseline;
   grid-row: span 2;
 }
 
@@ -1710,10 +1927,9 @@ a.xref.is-planned {
   white-space: nowrap;
 }
 
-.tag.is-ready {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+.tag.is-read {
+  border-color: var(--geo);
+  color: var(--geo);
 }
 
 .tag.is-core {
@@ -1844,6 +2060,121 @@ a.xref.is-planned {
   border-radius: var(--radius-m);
   padding: 0.45rem 0.75rem;
   width: min(360px, 100%);
+}
+
+/* Tag filters on the symptom index and the brief library. */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.chip-row button {
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.chip-row button:hover {
+  border-color: var(--accent);
+}
+
+.chip-row button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+body[data-page="symptoms"] .symptoms {
+  /* auto-fill, so a lone match keeps the size of a card */
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+}
+
+/* Hundreds of cards: let the browser skip the ones off screen. */
+body[data-page="symptoms"] .symptom,
+.brief-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+.symptom:target,
+.brief-item:target .prompt,
+.prompt:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.brief-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-6);
+}
+
+.brief-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+/* Review sessions. */
+.review-card {
+  display: grid;
+  gap: var(--sp-4);
+  justify-items: start;
+  align-content: start;
+  max-width: calc(var(--prose) + 4rem);
+  min-height: 17rem;
+  padding: var(--sp-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.review-card .q {
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+.review-card .q:focus {
+  outline: none;
+}
+
+.review-answer {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.review-actions {
+  display: flex;
+  gap: var(--sp-3);
+  align-self: end;
+}
+
+.review-score {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+#quiz-all {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.fold > #quiz-all {
+  padding: var(--sp-4);
+}
+
+#quiz-all .quiz {
+  margin-top: var(--sp-3);
 }
 
 .glossary-list {
@@ -2077,31 +2408,92 @@ noscript p {
   }
 }
 
+/* The palette for paper is in tokens.css. shell.js opens closed answers and
+   fold-outs before printing and closes them again afterwards. */
 @media print {
   .site-header,
   .sidebar,
   .rail,
   .pager,
   .copy-btn,
-  .skip-link {
+  .skip-link,
+  .enlarge-btn,
+  .read-row,
+  .term-card,
+  .quiz summary {
     display: none !important;
   }
   .layout {
     display: block;
   }
-  /* Print in the light palette whatever the screen theme is. The tripled
-     :root outranks both dark-theme blocks in tokens.css. */
-  :root:root:root {
-    color-scheme: light;
-    --bg: var(--buffer-hi);
-    --surface: var(--buffer-hi);
-    --sunken: var(--buffer-hi);
-    --ink: var(--buffer-lo);
-    --muted: var(--buffer-lo);
+  .main {
+    padding: 0;
   }
+  body {
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+  /* Browsers break nested grids across pages badly (lines overlap), so the
+     running text prints as plain blocks. */
+  .chapter,
+  .beat,
+  .step {
+    display: block;
+  }
+  .chapter > * + * {
+    margin-top: var(--sp-6);
+  }
+  .beat > * + *,
+  .step > * + * {
+    margin-top: var(--sp-4);
+  }
+  /* Paper does not scroll: figures shrink and tables wrap to the page. */
+  .fig-frame,
+  .table-wrap,
+  .formula,
+  .code {
+    overflow: visible;
+    mask-image: none;
+  }
+  .formula,
+  .code {
+    white-space: pre-wrap;
+  }
+  svg.dg.is-wide,
+  svg.dg.is-mid,
+  table.is-wide {
+    min-width: 0;
+  }
+  table.engines td,
+  table.engines thead th,
+  table.engines tbody th {
+    min-width: 0;
+  }
+  .table-wrap table {
+    font-size: 8.5pt;
+  }
+  .table-wrap th,
+  .table-wrap td {
+    padding: 0.35rem 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  thead th {
+    white-space: normal;
+  }
+  figure,
+  tr,
+  .symptom,
+  .prompt,
+  .note,
+  .stat-row,
+  .next-card,
   details.fold,
-  .quiz details {
+  .quiz > li {
     break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
   }
   /* Cheat sheets: the page's intro is screen-only, each sheet starts a new
      page, and "Print this sheet" (cheat-sheets.js) hides the other three. */
@@ -2149,11 +2541,11 @@ noscript p {
     padding: 0;
     border: 0;
   }
-  .cs-table {
+  .cs-table.cs-table {
     font-size: 7.5pt;
   }
-  .cs-table th,
-  .cs-table td {
+  .cs-table.cs-table th,
+  .cs-table.cs-table td {
     padding: 0.18rem 0.4rem;
   }
   .cs-cards {
@@ -2174,18 +2566,6 @@ noscript p {
   }
   body[data-print-one] .cs-sheet:not(.is-print-target) {
     display: none;
-  }
-  .cs-sheet .fig-frame {
-    overflow: visible;
-  }
-  .cs-sheet svg.dg.is-wide {
-    min-width: 0;
-  }
-  .cs-sheet .table-wrap {
-    overflow: visible;
-  }
-  .cs-sheet table.is-wide {
-    min-width: 0;
   }
   .dot.is-on {
     print-color-adjust: exact;

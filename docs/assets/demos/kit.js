@@ -106,6 +106,13 @@
     ]);
   };
 
+  /* Greys out a control that has no effect in the current state, and tells
+     assistive technology so. */
+  HB.setDisabled = function (control, off) {
+    control.setAttribute("aria-disabled", off ? "true" : "false");
+    control.querySelectorAll("input, button, select").forEach(function (el) { el.disabled = off; });
+  };
+
   /* ---------- Dragging ---------- */
 
   /*
@@ -115,6 +122,15 @@
    *   opts.onDrag(localPoint)        pointer moves, in viewBox units
    *   opts.onKey(direction, big)     arrow keys: -1 or +1, Shift = big step
    */
+  /* Tells assistive technology where a handle is. A handle that moves in two
+     directions reports one of them as its value and both in the text. */
+  HB.sliderValue = function (handle, now, min, max, text) {
+    handle.setAttribute("aria-valuemin", String(Math.round(min)));
+    handle.setAttribute("aria-valuemax", String(Math.round(max)));
+    handle.setAttribute("aria-valuenow", String(Math.round(now)));
+    if (text) handle.setAttribute("aria-valuetext", text);
+  };
+
   HB.draggable = function (svg, handle, opts) {
     handle.classList.add("handle");
     handle.setAttribute("tabindex", "0");

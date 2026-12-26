@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>10.2 A mobile frame · Graphics Handbook</title>
   <meta name="description" content="A frame on a phone's tile-based GPU: binning, on-chip tile memory, load and store actions, bandwidth and power, subpasses, framebuffer fetch and memoryless images, MSAA resolved on the tile, why G-buffers cost more, forward and Forward+ on mobile, and heat over a long session.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/10-2-mobile-frame.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="10.2 A mobile frame">
+  <meta property="og:description" content="A frame on a phone's tile-based GPU: binning, on-chip tile memory, load and store actions, bandwidth and power, subpasses, framebuffer fetch and memoryless images, MSAA resolved on the tile, why G-buffers cost more, forward and Forward+ on mobile, and heat over a long session.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/10-2-mobile-frame.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">10.2</span> A mobile frame</h1>
             <p class="lead">A phone's <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a> draws the same passes as a console's, but it pays for every byte that leaves the chip in battery and heat. This chapter follows a frame through a tile-based GPU: what stays on the chip, what has to go out to memory, what each choice costs, and how engines arrange their passes so the frame stays small for a whole session.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a>, <a class="xref" data-ch="7.3">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="10.1">10.1 A deferred frame, pass by pass</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="10.3">10.3 A modern feature stack</a>, <a class="xref" data-ch="11.1">11.1 Frame budgets</a>, <a class="xref" data-ch="11.2">11.2 Where GPU time goes</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a>, <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="10.3" href="10-3-modern-feature-stack.html">10.3 A modern feature stack</a>, <a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a>, <a class="xref" data-ch="11.2" href="11-2-gpu-time.html">11.2 Where GPU time goes</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
 
@@ -51,7 +65,7 @@
           <!-- ============ 2. In plain words ============ -->
           <section class="beat" id="plain" data-beat="plain">
             <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
-            <p>Phone GPUs, most standalone headsets and Apple's own GPUs draw the screen in small squares. They first work out which triangles touch which square, then finish each square completely inside a little memory on the chip and write the result out once. <a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a> introduced the idea; this chapter is about what it does to a whole frame.</p>
+            <p>Phone GPUs, most standalone headsets and Apple's own GPUs draw the screen in small squares. They first work out which triangles touch which square, then finish each square completely inside a little memory on the chip and write the result out once. <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a> introduced the idea; this chapter is about what it does to a whole frame.</p>
             <p>The rule that follows is simple. Anything a frame can do inside one square is cheap. Anything that forces a finished image out to main memory and back again costs <a class="term" data-term="memory-bandwidth" href="glossary.html#memory-bandwidth">memory bandwidth</a>, and on a phone bandwidth turns into battery drain and heat. Heat matters because a phone can shed very little of it, and after some minutes of running hot it slows itself down.</p>
             <figure>
               <div class="fig-frame">
@@ -170,7 +184,7 @@
 
             <div class="step">
               <h3 class="step-title" id="paths"><span class="step-num">8</span> Forward, Forward+ and deferred on a phone</h3>
-              <p>All three <a class="term" data-term="rendering-path" href="glossary.html#rendering-path">rendering paths</a> from <a class="xref" data-ch="7.3">7.3 Forward, deferred and clustered</a> exist on mobile, with different trade-offs. <a class="term" data-term="forward-rendering" href="glossary.html#forward-rendering">Forward rendering</a> keeps MSAA and transparency simple and has one pass per object, so it is the default in most mobile renderers. <a class="term" data-term="forward-plus" href="glossary.html#forward-plus">Forward+</a> adds light lists for scenes with many lights. Deferred works on mobile only when the G-buffer stays on the tile, which is how Unreal's Mobile Deferred path is built.</p>
+              <p>All three <a class="term" data-term="rendering-path" href="glossary.html#rendering-path">rendering paths</a> from <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a> exist on mobile, with different trade-offs. <a class="term" data-term="forward-rendering" href="glossary.html#forward-rendering">Forward rendering</a> keeps MSAA and transparency simple and has one pass per object, so it is the default in most mobile renderers. <a class="term" data-term="forward-plus" href="glossary.html#forward-plus">Forward+</a> adds light lists for scenes with many lights. Deferred works on mobile only when the G-buffer stays on the tile, which is how Unreal's Mobile Deferred path is built.</p>
               <figure>
                 <div class="fig-frame">
 <svg class="dg is-wide" viewBox="0 0 900 240" role="img" aria-label="Three ways to light a mobile frame. Forward: each object is lit as it is drawn; MSAA and transparency are easy and Unreal prefers it with baked lighting, but every material carries the lighting code and lights per object are limited, nine in URP and eight omni plus eight spot lights per mesh in Godot's Mobile renderer. Forward+: lights are sorted into screen tiles or clusters; URP rates its mobile impact as low with unlimited lights per object and keeps MSAA, while Godot's Forward+ is poorly optimised for mobile. Deferred on the tile: the G-buffer stays in tile memory and is lit in a subpass; Unreal gains many dynamic lights, lit decals and light functions and simpler materials, 34 instructions instead of 147 in Epic's example, but loses MSAA and keeps a 128-bit G-buffer on Mali; URP rates its Deferred path's mobile impact as high."><text class="t-caps" x="0" y="14">THREE WAYS TO LIGHT A MOBILE FRAME</text><rect class="f-surface s-strong" x="0" y="26" width="292" height="208" rx="8"/><text class="t-head" x="14" y="50">Forward</text><text class="t-small t-muted" x="14" y="66">each object lit as it is drawn</text><text class="t-small t-acc t-strong" x="14" y="90">+</text><text class="t-small" x="28" y="90">MSAA and transparency come easily</text><text class="t-small t-acc t-strong" x="14" y="108">+</text><text class="t-small" x="28" y="108">Unreal prefers it with baked lighting</text><text class="t-small t-pix t-strong" x="14" y="126">–</text><text class="t-small" x="28" y="126">every material carries the light code</text><text class="t-small t-pix t-strong" x="14" y="144">–</text><text class="t-small" x="28" y="144">lights per object are limited: 9 in URP,</text><text class="t-small" x="28" y="160">8 omni + 8 spot per mesh in Godot Mobile</text><text class="t-small t-muted" x="14" y="196">Default in URP and Godot's Mobile renderer;</text><text class="t-small t-muted" x="14" y="212">Unreal's default: see section 6.</text><rect class="f-surface s-strong" x="304" y="26" width="292" height="208" rx="8"/><text class="t-head" x="318" y="50">Forward+</text><text class="t-small t-muted" x="318" y="66">lights sorted into tiles or clusters</text><text class="t-small t-acc t-strong" x="318" y="90">+</text><text class="t-small" x="332" y="90">URP: unlimited lights per object,</text><text class="t-small" x="332" y="106">low performance impact on mobile</text><text class="t-small t-acc t-strong" x="318" y="124">+</text><text class="t-small" x="332" y="124">keeps MSAA</text><text class="t-small t-pix t-strong" x="318" y="142">–</text><text class="t-small" x="332" y="142">Godot's Forward+ is poorly optimised</text><text class="t-small" x="332" y="158">for mobile: Godot points to Mobile</text><text class="t-small t-muted" x="318" y="196">Needed by Unity's GPU Resident Drawer,</text><text class="t-small t-muted" x="318" y="212">along with Deferred+.</text><rect class="f-acc-soft s-acc" x="608" y="26" width="292" height="208" rx="8"/><text class="t-head" x="622" y="50">Deferred on the tile</text><text class="t-small t-muted" x="622" y="66">G-buffer in tile memory, lit in a subpass</text><text class="t-small t-acc t-strong" x="622" y="90">+</text><text class="t-small" x="636" y="90">Unreal: many dynamic lights, lit decals,</text><text class="t-small" x="636" y="106">light functions and IES profiles</text><text class="t-small t-acc t-strong" x="622" y="124">+</text><text class="t-small" x="636" y="124">simpler materials: 34 instructions</text><text class="t-small" x="636" y="140">instead of 147 in Epic's example</text><text class="t-small t-pix t-strong" x="622" y="158">–</text><text class="t-small" x="636" y="158">no MSAA; 128-bit G-buffer on Mali</text><text class="t-small t-pix t-strong" x="622" y="176">–</text><text class="t-small" x="636" y="176">URP Deferred: high impact on mobile,</text><text class="t-small" x="636" y="192">extra passes for the G-buffer</text></svg>
@@ -187,7 +201,7 @@
                 <div class="fig-frame">
 <svg class="dg is-wide" viewBox="0 0 900 318" role="img" aria-label="Illustrative curves of Android thermal headroom over a 30-minute session, on Android's scale where 1.0 means severe throttling. With fixed settings the headroom rises to 1.0 after about nine minutes and stays there while the device throttles and the frame rate falls. With adaptive settings the game lowers its render scale when headroom reaches 0.85 at seven minutes and drops shadows one step at 0.95 at about seventeen minutes, and headroom levels off near 0.9."><text class="t-caps" x="0" y="14">THERMAL HEADROOM OVER A 30-MINUTE SESSION · ANDROID'S SCALE · ILLUSTRATIVE CURVES</text><line class="s-pix dash" x1="70" y1="64" x2="760" y2="64"/><text class="t-small t-pix t-strong" x="768" y="68">1.0 severe</text><line class="s-lit dash" x1="70" y1="78" x2="760" y2="78"/><text class="t-small t-lit t-strong" x="768" y="82">0.95 moderate</text><line class="s-muted dash" x1="70" y1="106" x2="760" y2="106"/><text class="t-small t-muted t-strong" x="768" y="110">0.85 light</text><line class="s-line" x1="70" y1="148" x2="760" y2="148"/><line class="s-line" x1="70" y1="204" x2="760" y2="204"/><line class="s-strong" x1="70" y1="40" x2="70" y2="260"/><line class="s-strong" x1="70" y1="260" x2="760" y2="260"/><text class="t-small t-mono t-muted end" x="62" y="68">1.0</text><text class="t-small t-mono t-muted end" x="62" y="124">0.8</text><text class="t-small t-mono t-muted end" x="62" y="152">0.7</text><text class="t-small t-mono t-muted end" x="62" y="208">0.5</text><text class="t-small t-mono t-muted end" x="62" y="264">0.3</text><text class="t-small t-mono t-muted mid" x="70" y="276">0</text><text class="t-small t-mono t-muted mid" x="185" y="276">5</text><text class="t-small t-mono t-muted mid" x="300" y="276">10</text><text class="t-small t-mono t-muted mid" x="415" y="276">15</text><text class="t-small t-mono t-muted mid" x="530" y="276">20</text><text class="t-small t-mono t-muted mid" x="645" y="276">25</text><text class="t-small t-mono t-muted mid" x="760" y="276">30</text><text class="t-caps end" x="760" y="292">MINUTES OF PLAY</text><polyline class="s-pix w2 round" points="70,246 116,218 139,190 185,134 208,106 254,78 288,64 323,61 369,64 415,60 461,64 507,61 553,64 599,60 645,63 691,61 760,63"/><polyline class="s-acc w2 round" points="70,246 116,218 139,190 185,134 231,106 300,98 369,87 461,78 507,85 553,92 645,95 760,95"/><circle class="f-surface s-acc w2" cx="231" cy="106" r="5"/><line class="s-acc" x1="231" y1="112" x2="231" y2="168"/><text class="t-small t-acc t-strong" x="237" y="164">0.85: render scale 100% → 85%</text><circle class="f-surface s-acc w2" cx="461" cy="78" r="5"/><line class="s-acc" x1="461" y1="84" x2="461" y2="128"/><text class="t-small t-acc t-strong" x="467" y="124">0.95: shadows one step down</text><text class="t-small t-pix t-strong" x="300" y="48">fixed settings: at 1.0 the device throttles and the frame rate falls</text><text class="t-small t-acc t-strong" x="560" y="186">adaptive settings: levels off near 0.9</text><text class="t-small t-muted" x="0" y="306">getThermalHeadroom(n) forecasts n seconds ahead; call it at most once every 10 seconds. iOS reports nominal, fair, serious or critical instead.</text></svg>
                 </div>
-                <figcaption><b>Spend headroom before the device takes it away.</b> The curves are illustrative; the thresholds are Android's. A game on fixed settings reaches severe throttling and then runs at whatever clocks the phone allows, usually with an uneven frame rate. A game that lowers render scale and effects as headroom shrinks levels off at a load the phone can sustain. <a class="xref" data-ch="1.4">1.4 Platforms and what they change</a> shows the same session as <a class="term" data-term="fps" href="glossary.html#fps">frames per second</a>. Bandwidth saved by good load and store actions is headroom gained.</figcaption>
+                <figcaption><b>Spend headroom before the device takes it away.</b> The curves are illustrative; the thresholds are Android's. A game on fixed settings reaches severe throttling and then runs at whatever clocks the phone allows, usually with an uneven frame rate. A game that lowers render scale and effects as headroom shrinks levels off at a load the phone can sustain. <a class="xref" data-ch="1.4" href="01-4-platforms.html">1.4 Platforms and what they change</a> shows the same session as <a class="term" data-term="fps" href="glossary.html#fps">frames per second</a>. Bandwidth saved by good load and store actions is headroom gained.</figcaption>
               </figure>
             </div>
 
@@ -241,61 +255,61 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Mobile frames fail in ways a desktop test never shows: they slow down with time, cost more on one GPU vendor than another, or show garbage where an image was discarded too early.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-smooth-for-five-minutes-then-slow">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-rate line that is flat for the first part of a session, then falls and wobbles."><rect class="f-surface" x="0" y="0" width="240" height="130"/><line class="s-strong" x1="16" y1="108" x2="226" y2="108"/><line class="s-acc dash" x1="16" y1="40" x2="226" y2="40"/><text class="t-small t-acc" x="18" y="34">60 fps</text><polyline class="s-pix w2 round" points="16,40 96,40 110,52 124,70 140,78 156,72 172,80 188,74 204,82 224,76"/><text class="t-small t-muted mid" x="56" y="124">0 to 8 min</text><text class="t-small t-pix t-strong mid" x="176" y="124">throttled</text></svg>
                 </div>
-                <h4>Smooth for five minutes, then slow</h4>
+                <h3>Smooth for five minutes, then slow</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The frame uses more power than the phone can shed, usually from bandwidth: high resolution, HDR formats, full-screen effects. The device throttles once it heats up.</dd></div>
                   <div><dt>Ask for</dt><dd>A 30-minute run on the slowest target with frame times and thermal headroom logged, and quality steps tied to the headroom readings.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-cheap-looking-effect-costs-milliseconds">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A grid of tiles with arrows going out to memory and back for every tile, because a blur pass broke the render pass."><defs><marker id="s102-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="f-pix" d="M0,0 L8,4 L0,8 Z"/></marker></defs><rect class="f-surface" x="0" y="0" width="240" height="130"/><rect class="f-acc-soft s-acc" x="20" y="14" width="40" height="30"/><rect class="f-acc-soft s-acc" x="60" y="14" width="40" height="30"/><rect class="f-acc-soft s-acc" x="100" y="14" width="40" height="30"/><rect class="f-acc-soft s-acc" x="140" y="14" width="40" height="30"/><rect class="f-acc-soft s-acc" x="180" y="14" width="40" height="30"/><line class="s-pix w15" x1="40" y1="48" x2="40" y2="86" marker-start="url(#s102-a)" marker-end="url(#s102-a)"/><line class="s-pix w15" x1="80" y1="48" x2="80" y2="86" marker-start="url(#s102-a)" marker-end="url(#s102-a)"/><line class="s-pix w15" x1="120" y1="48" x2="120" y2="86" marker-start="url(#s102-a)" marker-end="url(#s102-a)"/><line class="s-pix w15" x1="160" y1="48" x2="160" y2="86" marker-start="url(#s102-a)" marker-end="url(#s102-a)"/><line class="s-pix w15" x1="200" y1="48" x2="200" y2="86" marker-start="url(#s102-a)" marker-end="url(#s102-a)"/><rect class="f-sunken s-strong" x="20" y="90" width="200" height="20"/><text class="t-small t-muted mid" x="120" y="104">main memory</text><text class="t-small t-pix t-strong mid" x="120" y="124">one blur: every tile out and back</text></svg>
                 </div>
-                <h4>A cheap-looking effect costs milliseconds</h4>
+                <h3>A cheap-looking effect costs milliseconds</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>An effect that reads neighbouring pixels, or samples the depth or colour image as a texture, splits the render pass, so the whole image is stored and reloaded.</dd></div>
                   <div><dt>Ask for</dt><dd>A capture showing the physical passes before and after, the load and store action of every image, and a same-pixel or lower-resolution version of the effect.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-garbage-tiles-on-some-phones">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="An image where some tiles show the correct scene and others show leftover garbage blocks."><rect class="f-buf-lo" x="0" y="0" width="240" height="130"/><rect class="f-paint-sky" x="0" y="0" width="240" height="70" fill-opacity="0.8"/><rect class="f-paint-green" x="0" y="70" width="240" height="60" fill-opacity="0.7"/><rect class="f-paint-candle" x="40" y="20" width="40" height="40" fill-opacity="0.9"/><rect class="f-buf-lo" x="120" y="60" width="40" height="40"/><rect class="f-paint-red" x="160" y="20" width="40" height="40" fill-opacity="0.8"/><rect class="f-buf-hi" x="200" y="80" width="40" height="40" fill-opacity="0.5"/><rect class="f-buf-lo" x="0" y="90" width="40" height="40"/><text class="t-small t-on-buf-dark mid" x="120" y="124">garbage tiles</text></svg>
                 </div>
-                <h4>Garbage tiles on some phones</h4>
+                <h3>Garbage tiles on some phones</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>An image marked Don't care on store, or memoryless, that a later pass reads after all; or a pass that loads with Don't care and does not cover every pixel. The contents are undefined, so it works on one GPU and fails on another.</dd></div>
                   <div><dt>Ask for</dt><dd>A list of every image's load and store action and its readers, Vulkan validation layers on, and tests on Mali, Adreno and Apple GPUs.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-msaa-is-slow-and-memory-hungry">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A pixel split into four samples, with a thick arrow sending all four samples out to memory before they are averaged."><defs><marker id="s102-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path class="f-pix" d="M0,0 L8,4 L0,8 Z"/></marker></defs><rect class="f-surface" x="0" y="0" width="240" height="130"/><rect class="f-pix-soft s-pix" x="30" y="24" width="30" height="30"/><rect class="f-pix-soft s-pix" x="60" y="24" width="30" height="30"/><rect class="f-pix-soft s-pix" x="30" y="54" width="30" height="30"/><rect class="f-pix-soft s-pix" x="60" y="54" width="30" height="30"/><line class="s-pix w3" x1="100" y1="54" x2="150" y2="54" marker-end="url(#s102-m)"/><rect class="f-sunken s-strong" x="160" y="24" width="60" height="60"/><text class="t-small t-muted mid" x="190" y="58">memory</text><text class="t-small t-pix t-strong mid" x="120" y="112">4 samples stored, then resolved</text></svg>
                 </div>
-                <h4>MSAA is slow and memory-hungry</h4>
+                <h3>MSAA is slow and memory-hungry</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The multisampled image is stored and resolved by a separate command, a blit or a later pass, so four samples per pixel go out to memory and back.</dd></div>
                   <div><dt>Ask for</dt><dd>A resolve attachment or <code>multisampleResolve</code> in the same pass, the multisampled image memoryless or transient, and a capture that shows no resolve pass.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-slow-with-dense-meshes">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="One tile crowded with dozens of tiny triangles and a long triangle list beside it."><rect class="f-surface" x="0" y="0" width="240" height="130"/><rect class="s-strong" x="20" y="20" width="80" height="80"/><polygon class="f-geo-soft s-geo" points="24,24 36,30 28,40"/><polygon class="f-geo-soft s-geo" points="40,26 52,24 46,36"/><polygon class="f-geo-soft s-geo" points="58,28 70,26 64,40"/><polygon class="f-geo-soft s-geo" points="76,24 92,30 82,40"/><polygon class="f-geo-soft s-geo" points="26,46 38,44 32,58"/><polygon class="f-geo-soft s-geo" points="44,48 58,46 50,60"/><polygon class="f-geo-soft s-geo" points="62,46 76,50 66,62"/><polygon class="f-geo-soft s-geo" points="80,48 94,46 88,60"/><polygon class="f-geo-soft s-geo" points="24,68 38,66 30,80"/><polygon class="f-geo-soft s-geo" points="42,70 56,68 48,84"/><polygon class="f-geo-soft s-geo" points="60,68 74,72 64,86"/><polygon class="f-geo-soft s-geo" points="78,70 94,68 86,84"/><rect class="f-geo s-geo" x="120" y="24" width="96" height="8"/><rect class="f-geo s-geo" x="120" y="38" width="96" height="8"/><rect class="f-geo s-geo" x="120" y="52" width="96" height="8"/><rect class="f-geo s-geo" x="120" y="66" width="96" height="8"/><rect class="f-geo s-geo" x="120" y="80" width="96" height="8"/><text class="t-small t-geo t-strong mid" x="120" y="120">a long list for every tile</text></svg>
                 </div>
-                <h4>Slow with dense meshes</h4>
+                <h3>Slow with dense meshes</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Binning writes every triangle into tile lists and every vertex output to memory. Very dense meshes, many <a class="term" data-term="vertex-attribute" href="glossary.html#vertex-attribute">vertex attributes</a>, tessellation or geometry shaders make that phase the bottleneck.</dd></div>
                   <div><dt>Ask for</dt><dd>Triangle counts per frame against the mobile budget, LODs, positions in their own <a class="term" data-term="vertex-stream" href="glossary.html#vertex-stream">vertex stream</a>, and no tessellation or geometry shaders on mobile.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-banding-and-flat-highlights">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A sky gradient broken into visible bands, and a sun that clips to a flat disc."><rect class="f-paint-sky" x="0" y="0" width="240" height="130" fill-opacity="0.35"/><rect class="f-paint-sky" x="0" y="0" width="240" height="26" fill-opacity="1"/><rect class="f-paint-sky" x="0" y="26" width="240" height="26" fill-opacity="0.8"/><rect class="f-paint-sky" x="0" y="52" width="240" height="26" fill-opacity="0.6"/><rect class="f-paint-sky" x="0" y="78" width="240" height="26" fill-opacity="0.4"/><circle class="f-buf-hi" cx="180" cy="40" r="16"/><text class="t-small t-on-buf mid" x="120" y="122">bands and a clipped sun</text></svg>
                 </div>
-                <h4>Banding and flat highlights</h4>
+                <h3>Banding and flat highlights</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Fewer <a class="term" data-term="bits-per-pixel" href="glossary.html#bits-per-pixel">bits per pixel</a> for HDR: Godot's Mobile renderer uses RGB10A2 by default, and B10G11R11 has no alpha and less precision than RGBA16F, so skies band and very bright values clip.</dd></div>
                   <div><dt>Ask for</dt><dd>Dithering before output, exposure that keeps the brightest values in range, and RGBA16F only where the capture shows the bandwidth can be afforded.</dd></div>
@@ -310,7 +324,7 @@
             <p>All three engines have a renderer built for tile-based GPUs. They differ in which path they default to, how they keep passes on the tile and what they give up there.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Mobile renderer and default path</th>
@@ -359,7 +373,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Mobile briefs go well when they name the GPUs, the API and the session length, and ask about bytes and passes as well as milliseconds.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Review</span><span class="use-when">Use when a mobile build gets slow or hot after a few minutes</span></div>
               <pre class="prompt-body">Unity 6.6, URP Forward+, Vulkan on Android. Targets: a Mali-G715 phone and an Adreno 740 phone, 60 fps, render scale 0.8, 4× MSAA.
 After 12 minutes the game drops to 42 fps and the phone is hot. Attached: Render Graph Viewer export and a Snapdragon Profiler capture.
@@ -376,7 +390,7 @@ After 12 minutes the game drops to 42 fps and the phone is hot. Attached: Render
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when adding a post effect to a mobile game</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, mobile renderer, Android Vulkan and iOS Metal. We want a stylised colour wash and a soft edge vignette on the final image.
 
@@ -433,7 +447,7 @@ After 12 minutes the game drops to 42 fps and the phone is hot. Attached: Render
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="10.3"></a> goes the other way, to the heaviest frames: Nanite, Lumen, virtual shadow maps and TSR, what they replace and what they cost.</p>
+              <p><a class="xref" data-ch="10.3" href="10-3-modern-feature-stack.html">10.3 A modern feature stack</a> goes the other way, to the heaviest frames: Nanite, Lumen, virtual shadow maps and TSR, what they replace and what they cost.</p>
             </div>
           </section>
 
@@ -454,7 +468,7 @@ After 12 minutes the game drops to 42 fps and the phone is hot. Attached: Render
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="10-1-deferred-frame.html" rel="prev"><span class="dir">Previous</span><span class="title">10.1 A deferred frame, pass by pass</span></a><a href="10-3-modern-feature-stack.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">10.3 A modern feature stack</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -464,7 +478,6 @@ After 12 minutes the game drops to 42 fps and the phone is hot. Attached: Render
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

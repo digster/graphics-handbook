@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>7.1 Lights · Graphics Handbook</title>
   <meta name="description" content="The light types game engines offer, from the sun to glowing surfaces; how light falls off with distance; physical light units, colour temperature and IES profiles; and what each light costs, baked or dynamic.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/07-1-lights.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="7.1 Lights">
+  <meta property="og:description" content="The light types game engines offer, from the sun to glowing surfaces; how light falls off with distance; physical light units, colour temperature and IES profiles; and what each light costs, baked or dynamic.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/07-1-lights.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">7.1</span> Lights</h1>
             <p class="lead">Every pixel starts with light. Engines offer a small kit of light types, from the sun to a glowing sign, and measure them in real units, so a lamp can be as bright as the real one. Each type looks different, and each costs something different, every frame.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="6.5">6.5 PBR materials</a>, <a class="xref" data-ch="3.2">3.2 Colour done right</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.2">7.2 Shading models</a>, <a class="xref" data-ch="7.3">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="7.4">7.4 Shadow maps</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5 PBR materials</a>, <a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2 Shading models</a>, <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="7.4" href="07-4-shadow-maps.html">7.4 Shadow maps</a></dd></div>
               <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
             </dl>
           </header>
@@ -51,7 +65,7 @@
           <!-- ============ 2. In plain words ============ -->
           <section class="beat" id="plain" data-beat="plain">
             <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
-            <p>A light in a <a class="term" data-term="game-engine" href="glossary.html#game-engine">game engine</a> is an instruction to the renderer: light arrives at surfaces from here, this bright, this colour. The lamp model you see in a scene is a separate object. The light itself is invisible, and the <a class="term" data-term="material" href="glossary.html#material">material</a> of each surface decides what happens when its light lands (<a class="xref" data-ch="6.5">6.5 PBR materials</a>).</p>
+            <p>A light in a <a class="term" data-term="game-engine" href="glossary.html#game-engine">game engine</a> is an instruction to the renderer: light arrives at surfaces from here, this bright, this colour. The lamp model you see in a scene is a separate object. The light itself is invisible, and the <a class="term" data-term="material" href="glossary.html#material">material</a> of each surface decides what happens when its light lands (<a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5 PBR materials</a>).</p>
             <p>Real light comes from everywhere and bounces endlessly. Renderers cannot afford that for every pixel, so they offer a few simple kinds of light whose effect on a surface has a quick formula: the sun, a bulb, a spotlight, a glowing panel, the sky. Each kind has a position or a direction, a brightness, a colour and a reach.</p>
             <div class="analogy">
               <div>
@@ -150,7 +164,7 @@
             <div class="step">
               <h3 class="step-title" id="sky-emissive"><span class="step-num">5</span> Sky light and glowing surfaces</h3>
               <p>Without a sky light, everything the sun does not reach directly is black, as in the courtyard's direct-light view. A sky light fills those areas with soft light from the environment around the scene. Unreal's Sky Light "captures the distant parts of your level and applies that to the scene as a light", either once or every frame with Real Time Capture. Unity takes it from the sky or a colour in the Lighting window (<a class="term" data-term="urp" href="glossary.html#urp">URP</a>) or the sky in a Volume (HDRP), and Godot from the environment's sky or a colour.</p>
-              <p>A sky light adds the same light from the sky to every point that faces it, with nothing in the way. Where something does block it, such as under a table or in a crack, <a class="term" data-term="ambient-occlusion" data-forward href="glossary.html#ambient-occlusion">ambient occlusion</a> darkens it (<a class="xref" data-ch="8.3">8.3 Ambient occlusion</a>).</p>
+              <p>A sky light adds the same light from the sky to every point that faces it, with nothing in the way. Where something does block it, such as under a table or in a crack, <a class="term" data-term="ambient-occlusion" data-forward href="glossary.html#ambient-occlusion">ambient occlusion</a> darkens it (<a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3 Ambient occlusion</a>).</p>
               <p>Emissive surfaces are set in the material: Unreal's Emissive Color, Unity's Emission, Godot's Emission. Values above 1 glow brighter than white and feed bloom. Whether they light anything else depends on global illumination. In Unreal, emissive materials light the scene through Lumen at no extra cost, though Epic warns that very small, very bright ones cause noise. In Unity they light other objects through baked or Enlighten real-time lightmaps, chosen per material. In Godot they need baked or screen-space indirect lighting.</p>
             </div>
 
@@ -161,7 +175,7 @@
                 <li>The <dfn class="term" data-term="lumen-unit">lumen</dfn> measures all the light a source gives out, in every direction. It is the number on a bulb's packaging.</li>
                 <li>The <dfn class="term" data-term="candela">candela</dfn> measures how strong a source is in one direction. A candle is about 1 candela. A point light of 1 candela gives 4π, about 12.6, lumens in total.</li>
                 <li>The <dfn class="term" data-term="lux">lux</dfn> measures light arriving on a surface: one lumen per square metre. It is what a light meter reads, and how engines set the sun.</li>
-                <li>The <a class="term" data-term="nit" href="glossary.html#nit">nit</a>, a candela per square metre, measures how bright a surface looks: a screen, the sky, a glowing sign (<a class="xref" data-ch="3.2">3.2 Colour done right</a>).</li>
+                <li>The <a class="term" data-term="nit" href="glossary.html#nit">nit</a>, a candela per square metre, measures how bright a surface looks: a screen, the sky, a glowing sign (<a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a>).</li>
               </ul>
 <figure>
 <div class="fig-frame">
@@ -178,7 +192,7 @@
 </figure>
               <aside class="note" data-kind="warning">
                 <p class="note-label">Units need scale and exposure</p>
-                <p>Physical units only work if the world is built to scale; HDRP's documentation asks for 1 Unity unit to equal 1 metre. And real light covers a huge range, so a scene lit with a 100,000 lux sun turns white until the camera's exposure is set for it, exactly as a real camera's would (<a class="xref" data-ch="9.1">9.1 HDR, exposure and tone mapping</a>).</p>
+                <p>Physical units only work if the world is built to scale; HDRP's documentation asks for 1 Unity unit to equal 1 metre. And real light covers a huge range, so a scene lit with a 100,000 lux sun turns white until the camera's exposure is set for it, exactly as a real camera's would (<a class="xref" data-ch="9.1" href="09-1-tone-mapping.html">9.1 HDR, exposure and tone mapping</a>).</p>
               </aside>
             </div>
 
@@ -215,14 +229,14 @@
 </div>
 <figcaption><b>The same light, paid for at different times.</b> Baking moves the work from every frame to the build, and trades flexibility for speed. Godot's Bake Mode works differently: it sets how a light takes part in baked and real-time global illumination, while its direct light is computed every frame. Chapter 8.2 covers baking.</figcaption>
 </figure>
-              <p>Which lights are baked shapes both the look and the budget of a game. Chapter <a class="xref" data-ch="8.2">8.2 Baked lighting</a> covers how baking works; the rest of this chapter is about the cost of the dynamic ones.</p>
+              <p>Which lights are baked shapes both the look and the budget of a game. Chapter <a class="xref" data-ch="8.2" href="08-2-baked-lighting.html">8.2 Baked lighting</a> covers how baking works; the rest of this chapter is about the cost of the dynamic ones.</p>
             </div>
           </section>
 
           <!-- ============ 4. What it costs ============ -->
           <section class="beat" id="cost" data-beat="cost">
             <h2 class="beat-title"><span class="beat-num">4</span> What it costs</h2>
-            <p>The <dfn class="term" data-term="per-light-cost">per-light cost</dfn> of a dynamic light is roughly the number of pixels it reaches times the shading work for each, plus any <a class="term" data-term="shadow-map" data-forward href="glossary.html#shadow-map">shadow maps</a> it has to render. Pixels inside a light's radius on screen run the <a class="term" data-term="brdf" href="glossary.html#brdf">BRDF</a> from chapter 6.5 once more for that light; pixels outside it skip the light entirely, if the renderer can tell. How renderers find which lights touch which pixels is the subject of <a class="xref" data-ch="7.3">7.3 Forward, deferred and clustered</a>.</p>
+            <p>The <dfn class="term" data-term="per-light-cost">per-light cost</dfn> of a dynamic light is roughly the number of pixels it reaches times the shading work for each, plus any <a class="term" data-term="shadow-map" data-forward href="glossary.html#shadow-map">shadow maps</a> it has to render. Pixels inside a light's radius on screen run the <a class="term" data-term="brdf" href="glossary.html#brdf">BRDF</a> from chapter 6.5 once more for that light; pixels outside it skip the light entirely, if the renderer can tell. How renderers find which lights touch which pixels is the subject of <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>.</p>
 <figure>
 <div class="fig-frame">
 <svg class="dg is-wide" viewBox="0 0 900 316" role="img" aria-label="Left, a 1080p frame with eight translucent circles, each the area one light reaches on screen. Where circles overlap the colour is darker, up to three lights on the same pixels; some areas are reached by none. Right, worked numbers: a 1920 by 1080 frame has 2,073,600 pixels; a point light reaching a quarter of the screen is shaded for 518,400 pixels; eight such lights overlapping make over 4 million light evaluations a frame; a shadow-casting point light renders the scene up to six times, and six 1024 by 1024 faces at 4 bytes per texel take 24 MB."><text class="t-caps" x="20" y="24">A 1080P FRAME · EACH CIRCLE IS ONE LIGHT'S REACH ON SCREEN</text><defs><clipPath id="lv-c"><rect x="20" y="40" width="480" height="243"/></clipPath></defs><rect class="f-sunken" x="20" y="40" width="480" height="243"/><g clip-path="url(#lv-c)"><circle class="f-acc" cx="110" cy="120" r="70" fill-opacity="0.2"/><circle class="f-acc" cx="180" cy="130" r="62" fill-opacity="0.2"/><circle class="f-acc" cx="240" cy="116" r="66" fill-opacity="0.2"/><circle class="f-acc" cx="300" cy="128" r="58" fill-opacity="0.2"/><circle class="f-acc" cx="400" cy="90" r="84" fill-opacity="0.2"/><circle class="f-acc" cx="90" cy="230" r="50" fill-opacity="0.2"/><circle class="f-acc" cx="380" cy="220" r="46" fill-opacity="0.2"/><circle class="f-acc" cx="250" cy="210" r="40" fill-opacity="0.2"/><circle class="s-acc" cx="110" cy="120" r="70" stroke-opacity="0.6"/><circle class="s-acc" cx="180" cy="130" r="62" stroke-opacity="0.6"/><circle class="s-acc" cx="240" cy="116" r="66" stroke-opacity="0.6"/><circle class="s-acc" cx="300" cy="128" r="58" stroke-opacity="0.6"/><circle class="s-acc" cx="400" cy="90" r="84" stroke-opacity="0.6"/><circle class="s-acc" cx="90" cy="230" r="50" stroke-opacity="0.6"/><circle class="s-acc" cx="380" cy="220" r="46" stroke-opacity="0.6"/><circle class="s-acc" cx="250" cy="210" r="40" stroke-opacity="0.6"/></g><rect class="s-strong" x="20" y="40" width="480" height="243"/><text class="t-small t-strong mid" x="178" y="108">3 lights</text><text class="t-small t-muted mid" x="218" y="184">none</text><text class="t-small t-muted" x="20" y="303">Darker means more lights overlap there, so more shading work for those pixels.</text><text class="t-caps" x="540" y="24">WORKED NUMBERS</text><text class="t-small t-strong" x="540" y="52">1920 × 1080 = 2,073,600 pixels</text><text class="t-small" x="540" y="73">A point light reaching a quarter of the screen:</text><text class="t-small t-acc t-strong" x="540" y="94">518,400 pixels shaded for that one light.</text><text class="t-small" x="540" y="115">Eight such lights overlapping in a corridor:</text><text class="t-small t-acc t-strong" x="540" y="136">over 4 million light evaluations a frame.</text><text class="t-small" x="540" y="178">A shadow-casting point light also renders the</text><text class="t-small" x="540" y="199">scene up to six times, once per cube-map face.</text><text class="t-small" x="540" y="220">At 1024 × 1024 and 4 bytes a texel, that is</text><text class="t-small t-acc t-strong" x="540" y="241">6 × 4 MB = 24 MB of shadow map.</text></svg>
@@ -233,7 +247,7 @@
               <table class="is-wide">
                 <thead><tr><th scope="col">Light type</th><th scope="col">Pixels it costs</th><th scope="col">Extra if it casts shadows</th><th scope="col">Notes</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">Directional</th><td>Every lit pixel on screen</td><td>Usually several cascades, each a render of the scene (<a class="xref" data-ch="7.5">7.5</a>)</td><td>Most games have one, always on</td></tr>
+                  <tr><th scope="row">Directional</th><td>Every lit pixel on screen</td><td>Usually several cascades, each a render of the scene (<a class="xref" data-ch="7.5" href="07-5-shadows-at-scale.html">7.5</a>)</td><td>Most games have one, always on</td></tr>
                   <tr><th scope="row">Point</th><td>Pixels inside its radius</td><td>Up to six renders, one per cube face</td><td>The most common local light</td></tr>
                   <tr><th scope="row">Spot</th><td>Pixels inside its cone and radius</td><td>One render</td><td>Cheaper than a point light with shadows</td></tr>
                   <tr><th scope="row">Area</th><td>Pixels inside its radius, with costlier maths each</td><td>Soft shadows, which cost more</td><td>Epic documents them as much more expensive than point or spot lights; Godot as its most expensive light</td></tr>
@@ -262,49 +276,49 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Lighting bugs are usually visible from across the room. These six cover most of them.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-hard-ring-at-the-edge-of-the-light">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A floor lit by a lamp whose pool of light ends in a hard circular edge instead of fading out."><defs><radialGradient id="sy71-r" cx="0.5" cy="0.5" r="0.5"><stop offset="0" class="stop-buf-hi" stop-opacity="0.75"/><stop offset="1" class="stop-buf-hi" stop-opacity="0.3"/></radialGradient></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><polygon class="f-buf-hi" points="0,130 240,130 200,30 40,30" fill-opacity="0.1"/><ellipse cx="120" cy="86" rx="86" ry="34" fill="url(#sy71-r)"/><ellipse class="s-pix w15" cx="120" cy="86" rx="86" ry="34" stroke-dasharray="3 3"/><circle class="f-lit" cx="120" cy="22" r="5"/></svg></div>
-                <h4>A hard ring at the edge of the light</h4>
+                <h3>A hard ring at the edge of the light</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The light is cut off at its radius instead of fading smoothly to zero, or a non-physical falloff ends abruptly.</dd></div>
                   <div><dt>Ask for</dt><dd>A falloff that fades smoothly to zero at the radius, such as Epic's window, and a radius matched to the light's brightness.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-white-out-or-black-out-after-a-units-change">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two frames of the same room: one completely blown out to white, the other almost completely black."><rect class="f-buf-hi" x="0" y="0" width="116" height="130" rx="6"/><rect class="f-buf-lo" x="10" y="70" width="40" height="40" fill-opacity="0.1"/><rect class="f-buf-lo" x="124" y="0" width="116" height="130" rx="6"/><circle class="f-lit" cx="182" cy="30" r="3"/></svg></div>
-                <h4>White-out or black-out after a units change</h4>
+                <h3>White-out or black-out after a units change</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Lights were switched to physical units, so the sun is now 100,000 lux, but exposure still expects the old values.</dd></div>
                   <div><dt>Ask for</dt><dd>Exposure settings chosen for the new range, and a check of every light against real references before anyone retunes them by eye.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-light-shining-through-walls">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wall seen from the dark side, with a patch of lamplight showing through it from a light on the other side."><defs><radialGradient id="sy71-l" cx="0.5" cy="0.5" r="0.5"><stop offset="0" class="stop-lit" stop-opacity="0.8"/><stop offset="1" class="stop-lit" stop-opacity="0"/></radialGradient></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><rect class="f-buf-hi" x="30" y="10" width="120" height="110" fill-opacity="0.1"/><ellipse cx="120" cy="70" rx="70" ry="48" fill="url(#sy71-l)"/><rect class="f-buf-hi" x="150" y="10" width="12" height="110" fill-opacity="0.3"/><circle class="f-lit" cx="196" cy="50" r="5"/><line class="s-strong" x1="162" y1="10" x2="162" y2="120"/></svg></div>
-                <h4>Light shining through walls</h4>
+                <h3>Light shining through walls</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A light without shadows lights everything within its radius, including rooms on the other side of a wall.</dd></div>
                   <div><dt>Ask for</dt><dd>Shadows on lights near thin walls, or radii that stay inside their room, and a list of which lights do neither.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-lights-flickering-on-and-off-as-you-move">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A corridor of torches where some lights near the camera are lit and others have switched off, leaving dark gaps."><defs><radialGradient id="sy71-t" cx="0.5" cy="0.5" r="0.5"><stop offset="0" class="stop-lit" stop-opacity="0.7"/><stop offset="1" class="stop-lit" stop-opacity="0"/></radialGradient></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><polygon class="f-buf-hi" points="0,130 240,130 160,60 80,60" fill-opacity="0.1"/><ellipse cx="30" cy="90" rx="28" ry="22" fill="url(#sy71-t)"/><circle class="f-lit" cx="30" cy="70" r="4"/><circle class="s-muted" cx="70" cy="66" r="4"/><ellipse cx="110" cy="82" rx="28" ry="22" fill="url(#sy71-t)"/><circle class="f-lit" cx="110" cy="62" r="4"/><circle class="s-muted" cx="150" cy="62" r="4"/><ellipse cx="190" cy="86" rx="28" ry="22" fill="url(#sy71-t)"/><circle class="f-lit" cx="190" cy="66" r="4"/><circle class="s-muted" cx="214" cy="70" r="4"/></svg></div>
-                <h4>Lights flickering on and off as you move</h4>
+                <h3>Lights flickering on and off as you move</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A forward renderer's per-object or per-view light limit is exceeded, so the engine drops different lights each frame. URP's Forward path allows eight additional lights per object; Godot's Mobile renderer eight omni and eight spot lights per mesh.</dd></div>
                   <div><dt>Ask for</dt><dd>A light complexity view of the spot, then the cheapest fix: smaller radii, split meshes, fewer lights, or a clustered path such as Forward+.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-pin-prick-highlights-and-razor-shadows">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A shiny ball with a tiny, harsh white dot of a highlight and a razor-sharp shadow, under a large lamp that should give a broad highlight."><defs><radialGradient id="sy71-b" cx="0.4" cy="0.3" r="0.85" fx="0.4" fy="0.3"><stop offset="0" class="stop-buf-hi" stop-opacity="0.5"/><stop offset="1" class="stop-buf-hi" stop-opacity="0.05"/></radialGradient></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><rect class="f-lit" x="70" y="10" width="100" height="8" rx="2"/><ellipse class="f-shade" cx="124" cy="114" rx="34" ry="7" fill-opacity="0.9"/><circle class="f-buf-lo" cx="120" cy="74" r="36"/><circle class="" cx="120" cy="74" r="36" fill="url(#sy71-b)"/><circle class="f-buf-hi" cx="110" cy="54" r="1.6"/></svg></div>
-                <h4>Pin-prick highlights and razor shadows</h4>
+                <h3>Pin-prick highlights and razor shadows</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Point and spot lights with zero size. Artists then roughen materials to hide the tiny highlights, which breaks the materials everywhere else, as Epic's 2013 notes describe.</dd></div>
                   <div><dt>Ask for</dt><dd>Source sizes that match the real fixtures, and materials left at their plausible roughness.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-frame-time-jumps-in-one-room">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A small room with eight overlapping pools of light, each from its own lamp, beside a frame-time graph that jumps when the room comes into view."><rect class="f-buf-lo" x="0" y="0" width="130" height="130" rx="6"/><circle class="f-buf-hi" cx="30" cy="40" r="26" fill-opacity="0.1"/><circle class="f-lit" cx="30" cy="40" r="2.5"/><circle class="f-buf-hi" cx="64" cy="32" r="26" fill-opacity="0.1"/><circle class="f-lit" cx="64" cy="32" r="2.5"/><circle class="f-buf-hi" cx="98" cy="44" r="26" fill-opacity="0.1"/><circle class="f-lit" cx="98" cy="44" r="2.5"/><circle class="f-buf-hi" cx="40" cy="80" r="26" fill-opacity="0.1"/><circle class="f-lit" cx="40" cy="80" r="2.5"/><circle class="f-buf-hi" cx="80" cy="76" r="26" fill-opacity="0.1"/><circle class="f-lit" cx="80" cy="76" r="2.5"/><circle class="f-buf-hi" cx="104" cy="96" r="26" fill-opacity="0.1"/><circle class="f-lit" cx="104" cy="96" r="2.5"/><circle class="f-buf-hi" cx="24" cy="104" r="26" fill-opacity="0.1"/><circle class="f-lit" cx="24" cy="104" r="2.5"/><circle class="f-buf-hi" cx="66" cy="110" r="26" fill-opacity="0.1"/><circle class="f-lit" cx="66" cy="110" r="2.5"/><rect class="f-surface s-line" x="140" y="0" width="100" height="130" rx="6"/><polyline class="s-pix w2" points="148,100 168,98 184,100 196,54 212,48 232,50"/><line class="s-muted dash" x1="148" y1="80" x2="232" y2="80"/><text class="t-small t-muted" x="150" y="76">budget</text></svg></div>
-                <h4>Frame time jumps in one room</h4>
+                <h3>Frame time jumps in one room</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Many overlapping dynamic lights, several of them casting shadows, all in view at once.</dd></div>
                   <div><dt>Ask for</dt><dd>A capture of that view with the time per light and per shadow map, and a plan within the level's light budget: bake, merge, shrink or drop shadows.</dd></div>
@@ -320,7 +334,7 @@
             <p>The light types are the same everywhere. Units, limits and the newest features differ, and Unity's two render pipelines differ from each other.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Light types</th>
@@ -387,7 +401,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Lighting briefs need the engine, render path and platform, the lights as numbers with their units, and the budget. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when moving a project to physical light units</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8. Our levels were lit with Unitless intensities. We are moving point, spot and rect lights to candelas and the sun to lux, so lighting matches between levels and artists.
 
@@ -402,7 +416,7 @@
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when lights flicker or vanish as the camera moves</span></div>
               <pre class="prompt-body">Unity 6.6, URP, Forward rendering path, PC. Torches along a castle corridor switch on and off as the player walks. Each torch is a Realtime point light with a 6 m Range; there are 14 in the corridor, and the floor is one large mesh.
 
@@ -465,7 +479,7 @@ Find the cause. Compare how many lights reach the floor mesh with the per-object
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="7.2"></a> looks at what happens where light meets a surface: diffuse and specular reflection, and the shading models engines offer for skin, cloth and more.</p>
+              <p><a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2 Shading models</a> looks at what happens where light meets a surface: diffuse and specular reflection, and the shading models engines offer for skin, cloth and more.</p>
             </div>
           </section>
 
@@ -484,7 +498,7 @@ Find the cause. Compare how many lights reach the floor mesh with the per-object
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="06-5-pbr-materials.html" rel="prev"><span class="dir">Previous</span><span class="title">6.5 PBR materials</span></a><a href="07-2-shading-models.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">7.2 Shading models</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -494,7 +508,6 @@ Find the cause. Compare how many lights reach the floor mesh with the per-object
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/courtyard-gl.js"></script>

@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>9.6 Special surfaces and effects · Graphics Handbook</title>
   <meta name="description" content="Particles, flipbooks, soft particles, decals, water, foliage, subsurface scattering, hair and terrain: why each breaks the ordinary rendering rules, how renderers handle it, what it costs, how it breaks, and how to brief and review the work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/09-6-special-surfaces.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="9.6 Special surfaces and effects">
+  <meta property="og:description" content="Particles, flipbooks, soft particles, decals, water, foliage, subsurface scattering, hair and terrain: why each breaks the ordinary rendering rules, how renderers handle it, what it costs, how it breaks, and how to brief and review the work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/09-6-special-surfaces.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">9.6</span> Special surfaces and effects</h1>
             <p class="lead">A few things in every game refuse to behave like ordinary opaque surfaces: smoke and sparks, painted-on damage, water, leaves, skin, hair and the ground itself. Each breaks a rule the rest of the renderer relies on, so each needs its own trick, and each has its own way of eating the <a class="term" data-term="frame-budget" data-forward href="glossary.html#frame-budget">frame budget</a>. This chapter is a field guide to them.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="5.5">5.5 Depth, stencil and blending</a>, <a class="xref" data-ch="7.2">7.2 Shading models</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="10.1">10.1 A deferred frame, pass by pass</a>, <a class="xref" data-ch="11.2">11.2 Where GPU time goes</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth, stencil and blending</a>, <a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2 Shading models</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a>, <a class="xref" data-ch="11.2" href="11-2-gpu-time.html">11.2 Where GPU time goes</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
 
@@ -227,61 +241,61 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Most of these bugs come from layers drawn in the wrong order, flat geometry that does not match what it shows, and effects that cost far more up close.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-hard-lines-where-smoke-meets-walls-and-floors">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A soft cloud of smoke cut off by a perfectly straight line where it meets the floor."><defs><filter id="s96-a" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter><clipPath id="s96-a-clip"><rect x="0" y="0" width="240" height="92"/></clipPath></defs><rect class="f-sunken" x="0" y="0" width="240" height="130"/><rect class="f-solid" x="0" y="92" width="240" height="38"/><circle class="f-muted" cx="120" cy="80" r="52" fill-opacity="0.4" filter="url(#s96-a)" clip-path="url(#s96-a-clip)"/><line class="s-pix w2" x1="66" y1="92" x2="174" y2="92"/></svg>
                 </div>
-                <h4>Hard lines where smoke meets walls and floors</h4>
+                <h3>Hard lines where smoke meets walls and floors</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Particles without depth fading, or a depth buffer the particle shader cannot read on this platform or path.</dd></div>
                   <div><dt>Ask for</dt><dd>Soft particles with a fade distance suited to the effect's size, and a check that the depth texture is available where they render.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-particles-that-pop-in-front-of-each-other">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two smoke puffs that swap which one is drawn in front between one frame and the next."><rect class="f-sunken" x="0" y="0" width="240" height="130"/><circle class="f-muted" cx="80" cy="64" r="36" fill-opacity="0.5"/><circle class="f-strong" cx="110" cy="70" r="36" fill-opacity="0.8"/><text class="t-small t-muted mid" x="60" y="122">frame 1</text><circle class="f-strong" cx="170" cy="70" r="36" fill-opacity="0.8"/><circle class="f-muted" cx="200" cy="64" r="36" fill-opacity="0.5"/><text class="t-small t-muted mid" x="180" y="122">frame 2</text><line class="s-line dash" x1="120" y1="10" x2="120" y2="110"/></svg>
                 </div>
-                <h4>Particles that pop in front of each other</h4>
+                <h3>Particles that pop in front of each other</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Blended layers sorted by emitter or object centre, which swap order as the camera moves, or not sorted at all.</dd></div>
                   <div><dt>Ask for</dt><dd>Per-particle sorting by view depth where it matters, sort priorities between overlapping emitters, or additive and alpha-tested looks that do not care about order.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-decals-that-smear-down-the-sides-of-objects">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A decal that looks right on the top face of a box but streaks into long vertical stripes down its front face."><rect class="f-sunken" x="0" y="0" width="240" height="130"/><polygon class="f-surface s-strong" points="40,40 170,40 200,20 70,20"/><polygon class="f-solid s-strong" points="40,40 170,40 170,120 40,120"/><ellipse class="f-pix" cx="120" cy="30" rx="30" ry="7"/><line class="s-pix w3" x1="96" y1="42" x2="96" y2="118" stroke-opacity="0.8"/><line class="s-pix w3" x1="104" y1="42" x2="104" y2="118" stroke-opacity="0.8"/><line class="s-pix w3" x1="112" y1="42" x2="112" y2="118" stroke-opacity="0.8"/><line class="s-pix w3" x1="120" y1="42" x2="120" y2="118" stroke-opacity="0.8"/><line class="s-pix w3" x1="128" y1="42" x2="128" y2="118" stroke-opacity="0.8"/><line class="s-pix w3" x1="136" y1="42" x2="136" y2="118" stroke-opacity="0.8"/><line class="s-pix w3" x1="144" y1="42" x2="144" y2="118" stroke-opacity="0.8"/></svg>
                 </div>
-                <h4>Decals that smear down the sides of objects</h4>
+                <h3>Decals that smear down the sides of objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A projection box deeper than needed, and no fade by angle, so faces parallel to the projection receive stretched texels.</dd></div>
                   <div><dt>Ask for</dt><dd>Shallow projection boxes, angle fading, and receiving surfaces limited by layer or mask.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-frame-time-spikes-when-the-camera-enters-an-effect">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A graph of GPU frame time that jumps from about 9 ms to over 20 ms while the camera is inside a smoke effect, crossing the 16.7 ms line."><rect class="f-surface" x="0" y="0" width="240" height="130"/><line class="s-pix dash" x1="10" y1="46.5" x2="230" y2="46.5"/><text class="t-small t-pix end" x="232" y="42.5">16.7 ms</text><polyline class="s-acc w2" points="10,80.4 26.5,78.2 43,80.4 59.5,76 76,78.6 92.5,76.9 109,40.8 125.5,23.2 142,27.6 158.5,36.4 175,76 191.5,78.2 208,79.5 224.5,77.8"/><text class="t-small t-muted mid" x="120" y="20">camera walks into the smoke</text></svg>
                 </div>
-                <h4>Frame time spikes when the camera enters an effect</h4>
+                <h3>Frame time spikes when the camera enters an effect</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Overdraw: large blended particles filling the screen, each layer shaded with a costly lit material.</dd></div>
                   <div><dt>Ask for</dt><dd>A <a class="term" data-term="shader-complexity-view" href="glossary.html#shader-complexity-view">shader complexity or overdraw view</a> of the worst shot, fewer and smaller particles near the camera, cheaper materials, and low-resolution transparents.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-hair-with-gaps-hard-edges-or-a-dark-halo">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A head with hair made of flat strips, with gaps where the scalp shows through and a hard edge at each strip."><rect class="f-sunken" x="0" y="0" width="240" height="130"/><circle class="f-solid s-strong" cx="120" cy="90" r="50"/><polygon class="f-strong" points="68,46 86,46 90,112 72,112" fill-opacity="0.8"/><polygon class="f-strong" points="88,46 106,46 110,112 92,112" fill-opacity="0.8"/><polygon class="f-strong" points="108,46 126,46 130,112 112,112" fill-opacity="0.8"/><polygon class="f-strong" points="128,46 146,46 150,112 132,112" fill-opacity="0.8"/><polygon class="f-strong" points="148,46 166,46 170,112 152,112" fill-opacity="0.8"/><polygon class="f-strong" points="168,46 186,46 190,112 172,112" fill-opacity="0.8"/><rect class="f-sunken" x="106" y="60" width="10" height="30"/><text class="t-small t-muted mid" x="150" y="30">gaps and a hard edge</text></svg>
                 </div>
-                <h4>Hair with gaps, hard edges or a dark halo</h4>
+                <h3>Hair with gaps, hard edges or a dark halo</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Hair cards sorted wrongly or alpha-tested too hard, missing scalp colour under the cards, or temporal anti-aliasing smearing dithered hair.</dd></div>
                   <div><dt>Ask for</dt><dd>A sorting or dithering approach chosen for the engine's anti-aliasing, a scalp texture under the hair, and close-up checks in motion.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-terrain-that-shows-a-repeating-grid">
                 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A grassy terrain where the same pattern of rocks repeats in a regular grid."><rect class="f-paint-green" x="0" y="0" width="240" height="130" fill-opacity="0.8"/><circle class="f-strong" cx="6.6" cy="14.7" r="3.4"/><circle class="f-strong" cx="13.5" cy="6.7" r="3.9"/><circle class="f-strong" cx="20.8" cy="11.7" r="3"/><circle class="f-strong" cx="8.2" cy="3.1" r="2.6"/><circle class="f-strong" cx="15.9" cy="4.2" r="3.9"/><circle class="f-strong" cx="8.1" cy="7" r="1.6"/><circle class="f-strong" cx="6.6" cy="40.7" r="3.4"/><circle class="f-strong" cx="13.5" cy="32.7" r="3.9"/><circle class="f-strong" cx="20.8" cy="37.7" r="3"/><circle class="f-strong" cx="8.2" cy="29.1" r="2.6"/><circle class="f-strong" cx="15.9" cy="30.2" r="3.9"/><circle class="f-strong" cx="8.1" cy="33" r="1.6"/><circle class="f-strong" cx="6.6" cy="66.7" r="3.4"/><circle class="f-strong" cx="13.5" cy="58.7" r="3.9"/><circle class="f-strong" cx="20.8" cy="63.7" r="3"/><circle class="f-strong" cx="8.2" cy="55.1" r="2.6"/><circle class="f-strong" cx="15.9" cy="56.2" r="3.9"/><circle class="f-strong" cx="8.1" cy="59" r="1.6"/><circle class="f-strong" cx="6.6" cy="92.7" r="3.4"/><circle class="f-strong" cx="13.5" cy="84.7" r="3.9"/><circle class="f-strong" cx="20.8" cy="89.7" r="3"/><circle class="f-strong" cx="8.2" cy="81.1" r="2.6"/><circle class="f-strong" cx="15.9" cy="82.2" r="3.9"/><circle class="f-strong" cx="8.1" cy="85" r="1.6"/><circle class="f-strong" cx="6.6" cy="118.7" r="3.4"/><circle class="f-strong" cx="13.5" cy="110.7" r="3.9"/><circle class="f-strong" cx="20.8" cy="115.7" r="3"/><circle class="f-strong" cx="8.2" cy="107.1" r="2.6"/><circle class="f-strong" cx="15.9" cy="108.2" r="3.9"/><circle class="f-strong" cx="8.1" cy="111" r="1.6"/><circle class="f-strong" cx="36.6" cy="14.7" r="3.4"/><circle class="f-strong" cx="43.5" cy="6.7" r="3.9"/><circle class="f-strong" cx="50.8" cy="11.7" r="3"/><circle class="f-strong" cx="38.2" cy="3.1" r="2.6"/><circle class="f-strong" cx="45.9" cy="4.2" r="3.9"/><circle class="f-strong" cx="38.1" cy="7" r="1.6"/><circle class="f-strong" cx="36.6" cy="40.7" r="3.4"/><circle class="f-strong" cx="43.5" cy="32.7" r="3.9"/><circle class="f-strong" cx="50.8" cy="37.7" r="3"/><circle class="f-strong" cx="38.2" cy="29.1" r="2.6"/><circle class="f-strong" cx="45.9" cy="30.2" r="3.9"/><circle class="f-strong" cx="38.1" cy="33" r="1.6"/><circle class="f-strong" cx="36.6" cy="66.7" r="3.4"/><circle class="f-strong" cx="43.5" cy="58.7" r="3.9"/><circle class="f-strong" cx="50.8" cy="63.7" r="3"/><circle class="f-strong" cx="38.2" cy="55.1" r="2.6"/><circle class="f-strong" cx="45.9" cy="56.2" r="3.9"/><circle class="f-strong" cx="38.1" cy="59" r="1.6"/><circle class="f-strong" cx="36.6" cy="92.7" r="3.4"/><circle class="f-strong" cx="43.5" cy="84.7" r="3.9"/><circle class="f-strong" cx="50.8" cy="89.7" r="3"/><circle class="f-strong" cx="38.2" cy="81.1" r="2.6"/><circle class="f-strong" cx="45.9" cy="82.2" r="3.9"/><circle class="f-strong" cx="38.1" cy="85" r="1.6"/><circle class="f-strong" cx="36.6" cy="118.7" r="3.4"/><circle class="f-strong" cx="43.5" cy="110.7" r="3.9"/><circle class="f-strong" cx="50.8" cy="115.7" r="3"/><circle class="f-strong" cx="38.2" cy="107.1" r="2.6"/><circle class="f-strong" cx="45.9" cy="108.2" r="3.9"/><circle class="f-strong" cx="38.1" cy="111" r="1.6"/><circle class="f-strong" cx="66.6" cy="14.7" r="3.4"/><circle class="f-strong" cx="73.5" cy="6.7" r="3.9"/><circle class="f-strong" cx="80.8" cy="11.7" r="3"/><circle class="f-strong" cx="68.2" cy="3.1" r="2.6"/><circle class="f-strong" cx="75.9" cy="4.2" r="3.9"/><circle class="f-strong" cx="68.1" cy="7" r="1.6"/><circle class="f-strong" cx="66.6" cy="40.7" r="3.4"/><circle class="f-strong" cx="73.5" cy="32.7" r="3.9"/><circle class="f-strong" cx="80.8" cy="37.7" r="3"/><circle class="f-strong" cx="68.2" cy="29.1" r="2.6"/><circle class="f-strong" cx="75.9" cy="30.2" r="3.9"/><circle class="f-strong" cx="68.1" cy="33" r="1.6"/><circle class="f-strong" cx="66.6" cy="66.7" r="3.4"/><circle class="f-strong" cx="73.5" cy="58.7" r="3.9"/><circle class="f-strong" cx="80.8" cy="63.7" r="3"/><circle class="f-strong" cx="68.2" cy="55.1" r="2.6"/><circle class="f-strong" cx="75.9" cy="56.2" r="3.9"/><circle class="f-strong" cx="68.1" cy="59" r="1.6"/><circle class="f-strong" cx="66.6" cy="92.7" r="3.4"/><circle class="f-strong" cx="73.5" cy="84.7" r="3.9"/><circle class="f-strong" cx="80.8" cy="89.7" r="3"/><circle class="f-strong" cx="68.2" cy="81.1" r="2.6"/><circle class="f-strong" cx="75.9" cy="82.2" r="3.9"/><circle class="f-strong" cx="68.1" cy="85" r="1.6"/><circle class="f-strong" cx="66.6" cy="118.7" r="3.4"/><circle class="f-strong" cx="73.5" cy="110.7" r="3.9"/><circle class="f-strong" cx="80.8" cy="115.7" r="3"/><circle class="f-strong" cx="68.2" cy="107.1" r="2.6"/><circle class="f-strong" cx="75.9" cy="108.2" r="3.9"/><circle class="f-strong" cx="68.1" cy="111" r="1.6"/><circle class="f-strong" cx="96.6" cy="14.7" r="3.4"/><circle class="f-strong" cx="103.5" cy="6.7" r="3.9"/><circle class="f-strong" cx="110.8" cy="11.7" r="3"/><circle class="f-strong" cx="98.2" cy="3.1" r="2.6"/><circle class="f-strong" cx="105.9" cy="4.2" r="3.9"/><circle class="f-strong" cx="98.1" cy="7" r="1.6"/><circle class="f-strong" cx="96.6" cy="40.7" r="3.4"/><circle class="f-strong" cx="103.5" cy="32.7" r="3.9"/><circle class="f-strong" cx="110.8" cy="37.7" r="3"/><circle class="f-strong" cx="98.2" cy="29.1" r="2.6"/><circle class="f-strong" cx="105.9" cy="30.2" r="3.9"/><circle class="f-strong" cx="98.1" cy="33" r="1.6"/><circle class="f-strong" cx="96.6" cy="66.7" r="3.4"/><circle class="f-strong" cx="103.5" cy="58.7" r="3.9"/><circle class="f-strong" cx="110.8" cy="63.7" r="3"/><circle class="f-strong" cx="98.2" cy="55.1" r="2.6"/><circle class="f-strong" cx="105.9" cy="56.2" r="3.9"/><circle class="f-strong" cx="98.1" cy="59" r="1.6"/><circle class="f-strong" cx="96.6" cy="92.7" r="3.4"/><circle class="f-strong" cx="103.5" cy="84.7" r="3.9"/><circle class="f-strong" cx="110.8" cy="89.7" r="3"/><circle class="f-strong" cx="98.2" cy="81.1" r="2.6"/><circle class="f-strong" cx="105.9" cy="82.2" r="3.9"/><circle class="f-strong" cx="98.1" cy="85" r="1.6"/><circle class="f-strong" cx="96.6" cy="118.7" r="3.4"/><circle class="f-strong" cx="103.5" cy="110.7" r="3.9"/><circle class="f-strong" cx="110.8" cy="115.7" r="3"/><circle class="f-strong" cx="98.2" cy="107.1" r="2.6"/><circle class="f-strong" cx="105.9" cy="108.2" r="3.9"/><circle class="f-strong" cx="98.1" cy="111" r="1.6"/><circle class="f-strong" cx="126.6" cy="14.7" r="3.4"/><circle class="f-strong" cx="133.5" cy="6.7" r="3.9"/><circle class="f-strong" cx="140.8" cy="11.7" r="3"/><circle class="f-strong" cx="128.2" cy="3.1" r="2.6"/><circle class="f-strong" cx="135.9" cy="4.2" r="3.9"/><circle class="f-strong" cx="128.1" cy="7" r="1.6"/><circle class="f-strong" cx="126.6" cy="40.7" r="3.4"/><circle class="f-strong" cx="133.5" cy="32.7" r="3.9"/><circle class="f-strong" cx="140.8" cy="37.7" r="3"/><circle class="f-strong" cx="128.2" cy="29.1" r="2.6"/><circle class="f-strong" cx="135.9" cy="30.2" r="3.9"/><circle class="f-strong" cx="128.1" cy="33" r="1.6"/><circle class="f-strong" cx="126.6" cy="66.7" r="3.4"/><circle class="f-strong" cx="133.5" cy="58.7" r="3.9"/><circle class="f-strong" cx="140.8" cy="63.7" r="3"/><circle class="f-strong" cx="128.2" cy="55.1" r="2.6"/><circle class="f-strong" cx="135.9" cy="56.2" r="3.9"/><circle class="f-strong" cx="128.1" cy="59" r="1.6"/><circle class="f-strong" cx="126.6" cy="92.7" r="3.4"/><circle class="f-strong" cx="133.5" cy="84.7" r="3.9"/><circle class="f-strong" cx="140.8" cy="89.7" r="3"/><circle class="f-strong" cx="128.2" cy="81.1" r="2.6"/><circle class="f-strong" cx="135.9" cy="82.2" r="3.9"/><circle class="f-strong" cx="128.1" cy="85" r="1.6"/><circle class="f-strong" cx="126.6" cy="118.7" r="3.4"/><circle class="f-strong" cx="133.5" cy="110.7" r="3.9"/><circle class="f-strong" cx="140.8" cy="115.7" r="3"/><circle class="f-strong" cx="128.2" cy="107.1" r="2.6"/><circle class="f-strong" cx="135.9" cy="108.2" r="3.9"/><circle class="f-strong" cx="128.1" cy="111" r="1.6"/><circle class="f-strong" cx="156.6" cy="14.7" r="3.4"/><circle class="f-strong" cx="163.5" cy="6.7" r="3.9"/><circle class="f-strong" cx="170.8" cy="11.7" r="3"/><circle class="f-strong" cx="158.2" cy="3.1" r="2.6"/><circle class="f-strong" cx="165.9" cy="4.2" r="3.9"/><circle class="f-strong" cx="158.1" cy="7" r="1.6"/><circle class="f-strong" cx="156.6" cy="40.7" r="3.4"/><circle class="f-strong" cx="163.5" cy="32.7" r="3.9"/><circle class="f-strong" cx="170.8" cy="37.7" r="3"/><circle class="f-strong" cx="158.2" cy="29.1" r="2.6"/><circle class="f-strong" cx="165.9" cy="30.2" r="3.9"/><circle class="f-strong" cx="158.1" cy="33" r="1.6"/><circle class="f-strong" cx="156.6" cy="66.7" r="3.4"/><circle class="f-strong" cx="163.5" cy="58.7" r="3.9"/><circle class="f-strong" cx="170.8" cy="63.7" r="3"/><circle class="f-strong" cx="158.2" cy="55.1" r="2.6"/><circle class="f-strong" cx="165.9" cy="56.2" r="3.9"/><circle class="f-strong" cx="158.1" cy="59" r="1.6"/><circle class="f-strong" cx="156.6" cy="92.7" r="3.4"/><circle class="f-strong" cx="163.5" cy="84.7" r="3.9"/><circle class="f-strong" cx="170.8" cy="89.7" r="3"/><circle class="f-strong" cx="158.2" cy="81.1" r="2.6"/><circle class="f-strong" cx="165.9" cy="82.2" r="3.9"/><circle class="f-strong" cx="158.1" cy="85" r="1.6"/><circle class="f-strong" cx="156.6" cy="118.7" r="3.4"/><circle class="f-strong" cx="163.5" cy="110.7" r="3.9"/><circle class="f-strong" cx="170.8" cy="115.7" r="3"/><circle class="f-strong" cx="158.2" cy="107.1" r="2.6"/><circle class="f-strong" cx="165.9" cy="108.2" r="3.9"/><circle class="f-strong" cx="158.1" cy="111" r="1.6"/><circle class="f-strong" cx="186.6" cy="14.7" r="3.4"/><circle class="f-strong" cx="193.5" cy="6.7" r="3.9"/><circle class="f-strong" cx="200.8" cy="11.7" r="3"/><circle class="f-strong" cx="188.2" cy="3.1" r="2.6"/><circle class="f-strong" cx="195.9" cy="4.2" r="3.9"/><circle class="f-strong" cx="188.1" cy="7" r="1.6"/><circle class="f-strong" cx="186.6" cy="40.7" r="3.4"/><circle class="f-strong" cx="193.5" cy="32.7" r="3.9"/><circle class="f-strong" cx="200.8" cy="37.7" r="3"/><circle class="f-strong" cx="188.2" cy="29.1" r="2.6"/><circle class="f-strong" cx="195.9" cy="30.2" r="3.9"/><circle class="f-strong" cx="188.1" cy="33" r="1.6"/><circle class="f-strong" cx="186.6" cy="66.7" r="3.4"/><circle class="f-strong" cx="193.5" cy="58.7" r="3.9"/><circle class="f-strong" cx="200.8" cy="63.7" r="3"/><circle class="f-strong" cx="188.2" cy="55.1" r="2.6"/><circle class="f-strong" cx="195.9" cy="56.2" r="3.9"/><circle class="f-strong" cx="188.1" cy="59" r="1.6"/><circle class="f-strong" cx="186.6" cy="92.7" r="3.4"/><circle class="f-strong" cx="193.5" cy="84.7" r="3.9"/><circle class="f-strong" cx="200.8" cy="89.7" r="3"/><circle class="f-strong" cx="188.2" cy="81.1" r="2.6"/><circle class="f-strong" cx="195.9" cy="82.2" r="3.9"/><circle class="f-strong" cx="188.1" cy="85" r="1.6"/><circle class="f-strong" cx="186.6" cy="118.7" r="3.4"/><circle class="f-strong" cx="193.5" cy="110.7" r="3.9"/><circle class="f-strong" cx="200.8" cy="115.7" r="3"/><circle class="f-strong" cx="188.2" cy="107.1" r="2.6"/><circle class="f-strong" cx="195.9" cy="108.2" r="3.9"/><circle class="f-strong" cx="188.1" cy="111" r="1.6"/><circle class="f-strong" cx="216.6" cy="14.7" r="3.4"/><circle class="f-strong" cx="223.5" cy="6.7" r="3.9"/><circle class="f-strong" cx="230.8" cy="11.7" r="3"/><circle class="f-strong" cx="218.2" cy="3.1" r="2.6"/><circle class="f-strong" cx="225.9" cy="4.2" r="3.9"/><circle class="f-strong" cx="218.1" cy="7" r="1.6"/><circle class="f-strong" cx="216.6" cy="40.7" r="3.4"/><circle class="f-strong" cx="223.5" cy="32.7" r="3.9"/><circle class="f-strong" cx="230.8" cy="37.7" r="3"/><circle class="f-strong" cx="218.2" cy="29.1" r="2.6"/><circle class="f-strong" cx="225.9" cy="30.2" r="3.9"/><circle class="f-strong" cx="218.1" cy="33" r="1.6"/><circle class="f-strong" cx="216.6" cy="66.7" r="3.4"/><circle class="f-strong" cx="223.5" cy="58.7" r="3.9"/><circle class="f-strong" cx="230.8" cy="63.7" r="3"/><circle class="f-strong" cx="218.2" cy="55.1" r="2.6"/><circle class="f-strong" cx="225.9" cy="56.2" r="3.9"/><circle class="f-strong" cx="218.1" cy="59" r="1.6"/><circle class="f-strong" cx="216.6" cy="92.7" r="3.4"/><circle class="f-strong" cx="223.5" cy="84.7" r="3.9"/><circle class="f-strong" cx="230.8" cy="89.7" r="3"/><circle class="f-strong" cx="218.2" cy="81.1" r="2.6"/><circle class="f-strong" cx="225.9" cy="82.2" r="3.9"/><circle class="f-strong" cx="218.1" cy="85" r="1.6"/><circle class="f-strong" cx="216.6" cy="118.7" r="3.4"/><circle class="f-strong" cx="223.5" cy="110.7" r="3.9"/><circle class="f-strong" cx="230.8" cy="115.7" r="3"/><circle class="f-strong" cx="218.2" cy="107.1" r="2.6"/><circle class="f-strong" cx="225.9" cy="108.2" r="3.9"/><circle class="f-strong" cx="218.1" cy="111" r="1.6"/></svg>
                 </div>
-                <h4>Terrain that shows a repeating grid</h4>
+                <h3>Terrain that shows a repeating grid</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>One texture per layer tiled at one scale across the whole terrain.</dd></div>
                   <div><dt>Ask for</dt><dd>A large-scale variation texture, detail at two scales, randomised tiling, and a review from a high vantage point, not only at ground level.</dd></div>
@@ -296,7 +310,7 @@
             <p>Unreal and HDRP ship a built-in system for nearly every surface here. URP leaves water, skin and hair to Shader Graph or the Asset Store. Godot has particles, decals and subsurface scattering built in, and leaves terrain, water and hair to add-ons and custom shaders.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Particles</th>
@@ -365,7 +379,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Effect briefs go well when they give the worst camera position, the effect's size on screen, the platform and a budget for that one effect, and ask how the cost will be measured.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when an effect tanks the frame rate</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, PlayStation 5, 60 fps target.
 Our building-collapse effect is fine from a distance, but when the camera is inside the dust cloud GPU time goes from 13 ms to 24 ms. The effect has 5 Niagara emitters, about 300 large sprite particles with a lit translucent material, plus a flipbook smoke layer.
@@ -381,7 +395,7 @@ Our building-collapse effect is fine from a distance, but when the camera is ins
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing a hair approach across platforms</span></div>
               <pre class="prompt-body">Unreal Engine 5.8. Third-person action game on PC, PlayStation 5, Xbox Series S and Nintendo Switch 2.
 The hero has long hair seen in close-up cutscenes; 20 other characters are seen at gameplay distance.
@@ -442,7 +456,7 @@ The hero has long hair seen in close-up cutscenes; 20 other characters are seen 
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="10.1"></a> puts every chapter so far in order: one real frame, pass by pass, with what each pass reads, writes and costs.</p>
+              <p><a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a> puts every chapter so far in order: one real frame, pass by pass, with what each pass reads, writes and costs.</p>
             </div>
           </section>
 
@@ -459,7 +473,7 @@ The hero has long hair seen in close-up cutscenes; 20 other characters are seen 
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="09-5-atmosphere.html" rel="prev"><span class="dir">Previous</span><span class="title">9.5 Atmosphere</span></a><a href="10-1-deferred-frame.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">10.1 A deferred frame, pass by pass</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -469,7 +483,6 @@ The hero has long hair seen in close-up cutscenes; 20 other characters are seen 
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>8.1 Direct and indirect light · Graphics Handbook</title>
   <meta name="description" content="Direct and indirect light: bounces, colour bleeding, radiance and irradiance, the rendering equation in pictures, diffuse and specular global illumination, what an ambient term misses, and a map of the GI techniques in Part 8.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/08-1-indirect-light.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="8.1 Direct and indirect light">
+  <meta property="og:description" content="Direct and indirect light: bounces, colour bleeding, radiance and irradiance, the rendering equation in pictures, diffuse and specular global illumination, what an ambient term misses, and a map of the GI techniques in Part 8.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/08-1-indirect-light.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">8.1</span> Direct and indirect light</h1>
             <p class="lead">Light does not stop at the first surface it hits. It bounces, again and again, losing some energy and picking up colour each time, and those bounces light most of what you see indoors. This chapter shows what bounced light is, why it is hard to compute, and how each technique in the rest of Part 8 approximates it.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="7.1">7.1 Lights</a>, <a class="xref" data-ch="7.2">7.2 Shading models</a>, <a class="xref" data-ch="6.5">6.5 PBR materials</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.2">8.2 Baked lighting</a>, <a class="xref" data-ch="8.3">8.3 Ambient occlusion</a>, <a class="xref" data-ch="8.5">8.5 Real-time GI</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="7.1" href="07-1-lights.html">7.1 Lights</a>, <a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2 Shading models</a>, <a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5 PBR materials</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.2" href="08-2-baked-lighting.html">8.2 Baked lighting</a>, <a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3 Ambient occlusion</a>, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Bounce room</dd></div>
             </dl>
           </header>
@@ -292,7 +306,7 @@
                 </div>
                 <figcaption><b>One arrow, or all of them added up.</b> Radiance belongs to a direction; irradiance belongs to a point on a surface. Arrows from overhead are drawn thicker because light striking squarely delivers more per square metre, the same cosine weighting as <a class="term" data-term="n-dot-l" href="glossary.html#n-dot-l">N·L</a> in 7.2.</figcaption>
               </figure>
-              <p>The difference matters when you read about GI techniques. Lightmaps and most <a class="term" data-term="light-probe" data-forward href="glossary.html#light-probe">light probes</a> store irradiance, or something close to it, which is enough for matte surfaces; reflections (<a class="xref" data-ch="7.6">7.6</a>) need radiance from particular directions, which costs far more to store.</p>
+              <p>The difference matters when you read about GI techniques. Lightmaps and most <a class="term" data-term="light-probe" data-forward href="glossary.html#light-probe">light probes</a> store irradiance, or something close to it, which is enough for matte surfaces; reflections (<a class="xref" data-ch="7.6" href="07-6-reflections-ibl.html">7.6</a>) need radiance from particular directions, which costs far more to store.</p>
             </div>
 
             <div class="step">
@@ -357,7 +371,7 @@
 
             <div class="step">
               <h3 class="step-title" id="diffuse-specular"><span class="step-num">7</span> Diffuse GI and specular GI</h3>
-              <p>Bounced light reaches the eye in two ways, matching the two halves of a material (7.2). <dfn class="term" data-term="diffuse-gi">Diffuse GI</dfn> is bounced light that a matte surface scatters evenly: it does not change as the camera moves, and it varies smoothly across a room, which is why it can be baked into textures or stored in a grid of probes (<a class="xref" data-ch="8.2">8.2</a>). <dfn class="term" data-term="specular-gi">Specular GI</dfn> is bounced light seen in reflections: a shiny floor showing the red wall. It changes with every move of the camera and has sharp detail, which is why it needs the reflection techniques of <a class="xref" data-ch="7.6">7.6</a>.</p>
+              <p>Bounced light reaches the eye in two ways, matching the two halves of a material (7.2). <dfn class="term" data-term="diffuse-gi">Diffuse GI</dfn> is bounced light that a matte surface scatters evenly: it does not change as the camera moves, and it varies smoothly across a room, which is why it can be baked into textures or stored in a grid of probes (<a class="xref" data-ch="8.2" href="08-2-baked-lighting.html">8.2</a>). <dfn class="term" data-term="specular-gi">Specular GI</dfn> is bounced light seen in reflections: a shiny floor showing the red wall. It changes with every move of the camera and has sharp detail, which is why it needs the reflection techniques of <a class="xref" data-ch="7.6" href="07-6-reflections-ibl.html">7.6</a>.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 250" role="img" aria-label="Left: a matte floor beside a red wall picks up a soft pink glow that looks the same from two eye positions. Right: a shiny floor beside the same wall shows a sharp reflection of the wall whose position on the floor changes between the two eye positions.">
@@ -427,7 +441,7 @@
               <p>Every GI technique makes the rendering equation affordable by giving something up. Some do the work ahead of time and cannot react to change. Some use only what is on screen. Some trace a simplified copy of the scene, at the risk of <a class="term" data-term="light-leaking" data-forward href="glossary.html#light-leaking">light leaking</a> through walls that the simplified copy gets wrong. The map places the ones the following chapters cover.</p>
               <figure>
                 <div class="fig-frame">
-                  <svg class="dg is-wide" viewBox="0 0 900 340" role="img" aria-label="A map of global illumination techniques. Horizontally: from computed ahead of time on the left to computed every frame on the right. Vertically: from screen space at the bottom, using only what is on screen, to the whole scene at the top. Lightmaps and light probes, chapter 8.2, are top left. Ambient occlusion, 8.3, and screen-space GI, 8.4, are bottom right. Probe, voxel and distance-field GI and Lumen, 8.5, are upper right. Ray tracing, 8.6, and path tracing, 8.7, are top right.">
+                  <svg class="dg is-wide" viewBox="0 0 900 340" role="group" aria-label="A map of global illumination techniques. Horizontally: from computed ahead of time on the left to computed every frame on the right. Vertically: from screen space at the bottom, using only what is on screen, to the whole scene at the top. Lightmaps and light probes, chapter 8.2, are top left. Ambient occlusion, 8.3, and screen-space GI, 8.4, are bottom right. Probe, voxel and distance-field GI and Lumen, 8.5, are upper right. Ray tracing, 8.6, and path tracing, 8.7, are top right.">
                     <defs>
                       <marker id="map-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-muted" d="M0,0 L8,4 L0,8 Z"/></marker>
                     </defs>
@@ -442,13 +456,13 @@
                     <text class="t-small t-muted end" x="62" y="276">only</text>
                     <line class="s-line dash" x1="400" y1="40" x2="400" y2="270"/>
 
-                    <a class="xref" data-ch="8.2"><rect class="f-lit-soft s-lit w15" x="110" y="52" width="200" height="58" rx="8"/><text class="t-head" x="124" y="76">Lightmaps, probes</text><text class="t-small" x="124" y="96">baked · 8.2</text></a>
-                    <a class="xref" data-ch="8.5"><rect class="f-acc-soft s-acc w15" x="430" y="110" width="200" height="58" rx="8"/><text class="t-head" x="444" y="134">Probes, voxels, SDF</text><text class="t-small" x="444" y="154">DDGI, VXGI, SDFGI · 8.5</text></a>
-                    <a class="xref" data-ch="8.5"><rect class="f-acc-soft s-acc w15" x="430" y="186" width="200" height="58" rx="8"/><text class="t-head" x="444" y="210">Lumen</text><text class="t-small" x="444" y="230">screen + simplified scene · 8.5</text></a>
-                    <a class="xref" data-ch="8.6"><rect class="f-geo-soft s-geo w15" x="652" y="52" width="200" height="58" rx="8"/><text class="t-head" x="666" y="76">Ray tracing</text><text class="t-small" x="666" y="96">real triangles · 8.6</text></a>
-                    <a class="xref" data-ch="8.7"><rect class="f-geo-soft s-geo w15" x="652" y="120" width="200" height="58" rx="8"/><text class="t-head" x="666" y="144">Path tracing</text><text class="t-small" x="666" y="164">every bounce, denoised · 8.7</text></a>
-                    <a class="xref" data-ch="8.4"><rect class="f-paint-red s-strong w15" fill-opacity="0.5" x="652" y="200" width="200" height="58" rx="8"/><text class="t-head" x="666" y="224">Screen-space GI</text><text class="t-small" x="666" y="244">SSGI, SSIL · 8.4</text></a>
-                    <a class="xref" data-ch="8.3"><rect class="f-paint-red s-strong w15" fill-opacity="0.5" x="110" y="200" width="250" height="58" rx="8"/><text class="t-head" x="124" y="224">Ambient occlusion</text><text class="t-small" x="124" y="244">SSAO to GTAO; can be baked too · 8.3</text></a>
+                    <a class="xref" data-ch="8.2" href="08-2-baked-lighting.html"><rect class="f-lit-soft s-lit w15" x="110" y="52" width="200" height="58" rx="8"/><text class="t-head" x="124" y="76">Lightmaps, probes</text><text class="t-small" x="124" y="96">baked · 8.2</text></a>
+                    <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html"><rect class="f-acc-soft s-acc w15" x="430" y="110" width="200" height="58" rx="8"/><text class="t-head" x="444" y="134">Probes, voxels, SDF</text><text class="t-small" x="444" y="154">DDGI, VXGI, SDFGI · 8.5</text></a>
+                    <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html"><rect class="f-acc-soft s-acc w15" x="430" y="186" width="200" height="58" rx="8"/><text class="t-head" x="444" y="210">Lumen</text><text class="t-small" x="444" y="230">screen + simplified scene · 8.5</text></a>
+                    <a class="xref" data-ch="8.6" href="08-6-ray-tracing.html"><rect class="f-geo-soft s-geo w15" x="652" y="52" width="200" height="58" rx="8"/><text class="t-head" x="666" y="76">Ray tracing</text><text class="t-small" x="666" y="96">real triangles · 8.6</text></a>
+                    <a class="xref" data-ch="8.7" href="08-7-path-tracing.html"><rect class="f-geo-soft s-geo w15" x="652" y="120" width="200" height="58" rx="8"/><text class="t-head" x="666" y="144">Path tracing</text><text class="t-small" x="666" y="164">every bounce, denoised · 8.7</text></a>
+                    <a class="xref" data-ch="8.4" href="08-4-screen-space.html"><rect class="f-paint-red s-strong w15" fill-opacity="0.5" x="652" y="200" width="200" height="58" rx="8"/><text class="t-head" x="666" y="224">Screen-space GI</text><text class="t-small" x="666" y="244">SSGI, SSIL · 8.4</text></a>
+                    <a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html"><rect class="f-paint-red s-strong w15" fill-opacity="0.5" x="110" y="200" width="250" height="58" rx="8"/><text class="t-head" x="124" y="224">Ambient occlusion</text><text class="t-small" x="124" y="244">SSAO to GTAO; can be baked too · 8.3</text></a>
                     <text class="t-small t-muted" x="110" y="160">Baked: high quality, no moving lights</text>
                     <text class="t-small t-muted" x="110" y="176">or objects in the bounce.</text>
                   </svg>
@@ -496,7 +510,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>GI bugs are about light being in the wrong amount, in the wrong place or at the wrong time.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-flat-lifeless-interiors">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A room where every surface, in light or shadow, has the same grey shade, so the boxes in it look flat.">
                     <rect class="f-solid" x="10" y="10" width="220" height="110"/>
@@ -506,13 +520,13 @@
                     <text class="t-small t-muted" x="20" y="28">all one grey</text>
                   </svg>
                 </div>
-                <h4>Flat, lifeless interiors</h4>
+                <h3>Flat, lifeless interiors</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Indirect light comes only from a flat ambient term or the sky, so every surface away from the lights gets the same amount, with no direction or colour.</dd></div>
                   <div><dt>Ask for</dt><dd>A GI method for interiors, baked or real time, plus ambient occlusion, and before-and-after shots of the darkest rooms.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-shadows-and-interiors-that-are-pitch-black">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A sunlit patch on a floor with everything outside it pure black.">
                     <rect class="f-shade" x="10" y="10" width="220" height="110"/>
@@ -520,13 +534,13 @@
                     <text class="t-small t-on-acc" x="20" y="28">pure black</text>
                   </svg>
                 </div>
-                <h4>Shadows and interiors that are pitch black</h4>
+                <h3>Shadows and interiors that are pitch black</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>No indirect light at all: GI disabled for the level or platform, a bake with zero bounces, or a light's indirect contribution set to 0.</dd></div>
                   <div><dt>Ask for</dt><dd>The GI method per platform, the bounce count and each light's indirect intensity, and the fallback when GI is turned off on low settings.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-light-leaking-through-walls">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark room next to a sunny exterior, with a bright glow on the inside of the wall at its base where light has leaked through.">
                     <rect class="f-lit-soft" x="10" y="10" width="100" height="110"/>
@@ -536,13 +550,13 @@
                     <text class="t-small t-lit t-strong" x="156" y="100">leak</text>
                   </svg>
                 </div>
-                <h4>Light leaking through walls</h4>
+                <h3>Light leaking through walls</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The GI system's simplified scene, probes or voxels, is coarser than the wall, so light from outside is counted inside. Epic advises walls no thinner than 10 cm for Lumen. Chapter 8.5 covers light leaking in detail.</dd></div>
                   <div><dt>Ask for</dt><dd>Wall thickness checks, probe placement that keeps samples on the right side of walls, and the method's leak-reduction settings.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-whole-room-tinted-by-one-wall">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A room whose floor, ceiling and other walls are all strongly tinted by one red wall.">
                     <rect class="f-paint-red" fill-opacity="0.35" x="10" y="10" width="220" height="110"/>
@@ -551,13 +565,13 @@
                     <text class="t-small" x="20" y="30">everything is pink</text>
                   </svg>
                 </div>
-                <h4>A whole room tinted by one wall</h4>
+                <h3>A whole room tinted by one wall</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Colour bleeding made too strong: albedo brighter or more saturated than real materials, or bounce multipliers above 1 (Unity's Albedo Boost is physically accurate at 1, and Indirect Intensity defaults to 1).</dd></div>
                   <div><dt>Ask for</dt><dd>An albedo check against the plausible range, multipliers back at 1, and a comparison bake with neutral walls.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-bounced-light-lags-behind-changes">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three frames of the same room after a door opens: the doorway is bright at once but the room around it brightens only gradually.">
                     <rect class="f-shade" fill-opacity="0.75" x="10" y="20" width="66" height="90"/>
@@ -569,7 +583,7 @@
                     <text class="t-small t-muted" x="12" y="124">frame 1</text><text class="t-small t-muted" x="89" y="124">10</text><text class="t-small t-muted" x="166" y="124">30</text>
                   </svg>
                 </div>
-                <h4>Bounced light lags behind changes</h4>
+                <h3>Bounced light lags behind changes</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Real-time GI spreads its updates over several frames, or accumulates over time; Unity's documentation says Enlighten takes several frames to propagate changes.</dd></div>
                   <div><dt>Ask for</dt><dd>How many frames a full update takes, how fast changes such as doors and switched lights are handled, and a recording at the target frame rate.</dd></div>
@@ -585,7 +599,7 @@
             <p>The engines' starting points differ more for GI than for almost anything else. Chapters 8.2 to 8.7 go into each method; here is where bounced light comes from and which settings scale it.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Starting point</th>
@@ -634,7 +648,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>GI briefs need what changes in the game (lights, time of day, geometry), the platforms and budget, the kinds of spaces, and whether bake times matter to the team. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing a GI approach</span></div>
               <pre class="prompt-body">Engine: Godot 4.7, Forward+ on PC, Mobile renderer on Android.
 Game: a small open town with a 20-minute day-night cycle, enterable houses with doors that open, and players can carry lanterns.
@@ -650,7 +664,7 @@ Game: a small open town with a 20-minute day-night cycle, enterable houses with 
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when interiors are too dark or glow at the edges</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Lumen GI and reflections, software ray tracing. Interiors of the warehouse level are very dark away from windows, and there are bright smudges along the base of walls that face the sunlit yard. Walls are single planes; the sun's Indirect Lighting Intensity is 1.
 
@@ -706,7 +720,7 @@ Find the cause of each problem. For the smudges, check wall thickness against Lu
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="8.2"></a> shows the oldest and still most common way to get bounced light into a game: computing it ahead of time into lightmaps and light probes.</p>
+              <p><a class="xref" data-ch="8.2" href="08-2-baked-lighting.html">8.2 Baked lighting</a> shows the oldest and still most common way to get bounced light into a game: computing it ahead of time into lightmaps and light probes.</p>
             </div>
           </section>
 
@@ -722,7 +736,7 @@ Find the cause of each problem. For the smudges, check wall thickness against Lu
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="07-6-reflections-ibl.html" rel="prev"><span class="dir">Previous</span><span class="title">7.6 Reflections and image-based lighting</span></a><a href="08-2-baked-lighting.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">8.2 Baked lighting</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -732,7 +746,6 @@ Find the cause of each problem. For the smudges, check wall thickness against Lu
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/bounce-room.js"></script>

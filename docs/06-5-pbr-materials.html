@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>6.5 PBR materials · Graphics Handbook</title>
   <meta name="description" content="How physically based materials describe a surface: base colour, metallic and roughness, microfacets and GGX, Fresnel and F0, the BRDF, energy conservation, plausible albedo, texture sets, material instances and graphs.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/06-5-pbr-materials.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="6.5 PBR materials">
+  <meta property="og:description" content="How physically based materials describe a surface: base colour, metallic and roughness, microfacets and GGX, Fresnel and F0, the BRDF, energy conservation, plausible albedo, texture sets, material instances and graphs.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/06-5-pbr-materials.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">6.5</span> PBR materials</h1>
             <p class="lead">A material tells the renderer how a surface treats light: what colour it is, whether it is metal, how rough it is. Physically based materials state those things as a few measurable numbers, so the same asset looks right in a sunlit street, a dark cave and every scene in between.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.2">3.2 Colour done right</a>, <a class="xref" data-ch="6.1">6.1 Textures and UVs</a>, <a class="xref" data-ch="6.4">6.4 Normal maps and fake detail</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.1">7.1 Lights</a>, <a class="xref" data-ch="7.2">7.2 Shading models</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a>, <a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a>, <a class="xref" data-ch="6.4" href="06-4-normal-maps.html">6.4 Normal maps and fake detail</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.1" href="07-1-lights.html">7.1 Lights</a>, <a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2 Shading models</a></dd></div>
               <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Material sphere</dd></div>
             </dl>
@@ -134,7 +148,7 @@
               <p>The older <dfn class="term" data-term="specular-glossiness">specular/glossiness workflow</dfn> stores the derived quantities directly: a diffuse colour map, a specular colour map holding F0, and a glossiness map. It gives artists direct control over F0 for non-metals, at the price of an extra colour texture and an easy route to values no real surface has. Both describe the same physics. Most engines, tools and asset stores have settled on metal/roughness, and Unity still offers both.</p>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th scope="col"></th><th scope="col">Metal/roughness</th><th scope="col">Specular/glossiness</th></tr></thead>
+                  <thead><tr><td></td><th scope="col">Metal/roughness</th><th scope="col">Specular/glossiness</th></tr></thead>
                   <tbody>
                     <tr><th scope="row">Maps</th><td>Base colour, metallic, roughness</td><td>Diffuse, specular colour, glossiness</td></tr>
                     <tr><th scope="row">F0 of non-metals</th><td>Fixed at 4% (Unreal: the Specular input)</td><td>Painted per texel</td></tr>
@@ -202,7 +216,7 @@
 
             <div class="step">
               <h3 class="step-title" id="albedo-ranges"><span class="step-num">7</span> Plausible base colours</h3>
-              <p>Real non-metals cover a narrow range. Fresh snow, one of the brightest natural surfaces, reflects about 81% of light. Charcoal and fresh asphalt reflect about 2%. Very little is darker, and few common surfaces are brighter. Base colour textures store these values with the sRGB curve (<a class="xref" data-ch="3.2">3.2 Colour done right</a>), so in a paint program the range looks wider: 2% is stored as 39 out of 255, and 81% as 232.</p>
+              <p>Real non-metals cover a narrow range. Fresh snow, one of the brightest natural surfaces, reflects about 81% of light. Charcoal and fresh asphalt reflect about 2%. Very little is darker, and few common surfaces are brighter. Base colour textures store these values with the sRGB curve (<a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a>), so in a paint program the range looks wider: 2% is stored as 39 out of 255, and 81% as 232.</p>
 <figure>
 <div class="fig-frame">
 <svg class="dg is-wide" viewBox="0 0 900 300" role="img" aria-label="A scale of reflectance from 0 to 1 with grey swatches for measured non-metals: charcoal and fresh asphalt 0.02, worn asphalt 0.08, bare soil 0.13, green grass 0.21, desert sand 0.36, fresh concrete 0.51, ocean ice 0.56 and fresh snow 0.81. A shaded band marks the plausible range for non-metals, from sRGB 30 (about 0.013) or, strictly, 50 (about 0.032), up to sRGB 240 (about 0.87). A second scale shows the same points as 8-bit sRGB values: 0.02 is stored as 39 and 0.81 as 232."><text class="t-caps" x="20" y="22">MEASURED BASE COLOURS OF NON-METALS · SHARE OF LIGHT REFLECTED</text><rect class="f-acc-soft" x="70.4" y="46" width="686.4" height="150"/><line class="s-acc dash" x1="85.6" y1="46" x2="85.6" y2="196"/><line class="s-acc" x1="70.4" y1="46" x2="70.4" y2="196"/><line class="s-acc" x1="756.8" y1="46" x2="756.8" y2="196"/><text class="t-small t-acc t-strong end" x="750.8" y="62">plausible range for non-metals</text><text class="t-small t-acc end" x="750.8" y="77">30 to 240 in sRGB (strict: from 50)</text><rect class="f-buf-lo s-strong" x="59" y="112" width="34" height="34" rx="3"/><rect class="f-buf-hi" x="59" y="112" width="34" height="34" rx="3" fill-opacity="0.077"/><text class="t-small t-strong mid" x="76" y="74">charcoal,</text><text class="t-small t-strong mid" x="76" y="88">fresh asphalt</text><text class="t-mono t-small t-muted mid" x="76" y="103">0.02 · 39</text><rect class="f-buf-lo s-strong" x="107" y="112" width="34" height="34" rx="3"/><rect class="f-buf-hi" x="107" y="112" width="34" height="34" rx="3" fill-opacity="0.264"/><text class="t-small t-strong mid" x="124" y="164">worn asphalt</text><text class="t-mono t-small t-muted mid" x="124" y="179">0.08 · 80</text><rect class="f-buf-lo s-strong" x="147" y="112" width="34" height="34" rx="3"/><rect class="f-buf-hi" x="147" y="112" width="34" height="34" rx="3" fill-opacity="0.359"/><text class="t-small t-strong mid" x="164" y="88">bare soil</text><text class="t-mono t-small t-muted mid" x="164" y="103">0.13 · 101</text><rect class="f-buf-lo s-strong" x="211" y="112" width="34" height="34" rx="3"/><rect class="f-buf-hi" x="211" y="112" width="34" height="34" rx="3" fill-opacity="0.473"/><text class="t-small t-strong mid" x="228" y="164">green grass</text><text class="t-mono t-small t-muted mid" x="228" y="179">0.21 · 126</text><rect class="f-buf-lo s-strong" x="331" y="112" width="34" height="34" rx="3"/><rect class="f-buf-hi" x="331" y="112" width="34" height="34" rx="3" fill-opacity="0.636"/><text class="t-small t-strong mid" x="348" y="88">desert sand</text><text class="t-mono t-small t-muted mid" x="348" y="103">0.36 · 162</text><rect class="f-buf-lo s-strong" x="451" y="112" width="34" height="34" rx="3"/><rect class="f-buf-hi" x="451" y="112" width="34" height="34" rx="3" fill-opacity="0.759"/><text class="t-small t-strong mid" x="468" y="164">fresh concrete</text><text class="t-mono t-small t-muted mid" x="468" y="179">0.51 · 189</text><rect class="f-buf-lo s-strong" x="491" y="112" width="34" height="34" rx="3"/><rect class="f-buf-hi" x="491" y="112" width="34" height="34" rx="3" fill-opacity="0.795"/><text class="t-small t-strong mid" x="508" y="88">ocean ice</text><text class="t-mono t-small t-muted mid" x="508" y="103">0.56 · 197</text><rect class="f-buf-lo s-strong" x="691" y="112" width="34" height="34" rx="3"/><rect class="f-buf-hi" x="691" y="112" width="34" height="34" rx="3" fill-opacity="0.955"/><text class="t-small t-strong mid" x="708" y="164">fresh snow</text><text class="t-mono t-small t-muted mid" x="708" y="179">0.81 · 232</text><line class="s-ink w15" x1="60" y1="212" x2="860" y2="212"/><line class="s-ink" x1="60" y1="212" x2="60" y2="218"/><text class="t-mono t-small mid" x="60" y="232">0.0</text><line class="s-ink" x1="140" y1="212" x2="140" y2="218"/><text class="t-mono t-small mid" x="140" y="232">0.1</text><line class="s-ink" x1="220" y1="212" x2="220" y2="218"/><text class="t-mono t-small mid" x="220" y="232">0.2</text><line class="s-ink" x1="300" y1="212" x2="300" y2="218"/><text class="t-mono t-small mid" x="300" y="232">0.3</text><line class="s-ink" x1="380" y1="212" x2="380" y2="218"/><text class="t-mono t-small mid" x="380" y="232">0.4</text><line class="s-ink" x1="460" y1="212" x2="460" y2="218"/><text class="t-mono t-small mid" x="460" y="232">0.5</text><line class="s-ink" x1="540" y1="212" x2="540" y2="218"/><text class="t-mono t-small mid" x="540" y="232">0.6</text><line class="s-ink" x1="620" y1="212" x2="620" y2="218"/><text class="t-mono t-small mid" x="620" y="232">0.7</text><line class="s-ink" x1="700" y1="212" x2="700" y2="218"/><text class="t-mono t-small mid" x="700" y="232">0.8</text><line class="s-ink" x1="780" y1="212" x2="780" y2="218"/><text class="t-mono t-small mid" x="780" y="232">0.9</text><line class="s-ink" x1="860" y1="212" x2="860" y2="218"/><text class="t-mono t-small mid" x="860" y="232">1.0</text><text class="t-small t-muted" x="60" y="252">reflectance, linear: what a light meter would measure</text><line class="s-muted" x1="60" y1="266" x2="860" y2="266"/><line class="s-muted" x1="60" y1="262" x2="60" y2="270"/><text class="t-mono t-small t-muted mid" x="60" y="284">0</text><line class="s-muted" x1="85.5" y1="262" x2="85.5" y2="270"/><text class="t-mono t-small t-muted mid" x="85.5" y="284">50</text><line class="s-muted" x1="162" y1="262" x2="162" y2="270"/><text class="t-mono t-small t-muted mid" x="162" y="284">100</text><line class="s-muted" x1="304" y1="262" x2="304" y2="270"/><text class="t-mono t-small t-muted mid" x="304" y="284">150</text><line class="s-muted" x1="522.1" y1="262" x2="522.1" y2="270"/><text class="t-mono t-small t-muted mid" x="522.1" y="284">200</text><line class="s-muted" x1="757.1" y1="262" x2="757.1" y2="270"/><text class="t-mono t-small t-muted mid" x="757.1" y="284">240</text><line class="s-muted" x1="860" y1="262" x2="860" y2="270"/><text class="t-mono t-small t-muted mid" x="860" y="284">255</text><text class="t-small t-muted end" x="860" y="298">the same points as 8-bit sRGB values, as stored in a base colour texture</text></svg>
@@ -284,49 +298,49 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Material bugs rarely crash anything. They make a game look slightly wrong in ways that are hard to name. These six account for most of them.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-props-that-glow-or-vanish-into-black">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two spheres on a dark backdrop. The left one is almost pure black with only a small highlight. The right one is flat glowing white with almost no shading."><defs><radialGradient id="sy65-h1" cx="0.36" cy="0.34" r="0.14"><stop offset="0" class="stop-buf-hi" stop-opacity="1"/><stop offset="1" class="stop-buf-hi" stop-opacity="0"/></radialGradient><radialGradient id="sy65-w" cx="0.36" cy="0.34" r="0.85"><stop offset="0" class="stop-buf-hi"/><stop offset="1" class="stop-buf-hi" stop-opacity="0.82"/></radialGradient></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><circle class="f-buf-lo s-strong" cx="70" cy="62" r="42"/><circle class="" cx="70" cy="62" r="42" fill="url(#sy65-h1)"/><circle class="" cx="170" cy="62" r="42" fill="url(#sy65-w)"/></svg></div>
-                <h4>Props that glow or vanish into black</h4>
+                <h3>Props that glow or vanish into black</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Base colours outside the plausible range: near-white values that bounce too much light and look lit from inside, or near-black values that leave nothing but a highlight.</dd></div>
                   <div><dt>Ask for</dt><dd>A validation pass that lists every material whose non-metal base colour falls outside sRGB 30 to 240, with a screenshot of each in the engine's material validation view.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-muddy-half-metal-surfaces">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A muddy, dull golden-grey sphere with a faint, broad highlight, neither metal nor plastic."><defs><radialGradient id="sy65-h2" cx="0.38" cy="0.35" r="0.3"><stop offset="0" class="stop-buf-hi" stop-opacity="0.45"/><stop offset="1" class="stop-buf-hi" stop-opacity="0"/></radialGradient><radialGradient id="sy65-m" cx="0.4" cy="0.38" r="0.75"><stop offset="0" class="stop-buf-lo" stop-opacity="0.35"/><stop offset="1" class="stop-buf-lo" stop-opacity="0.75"/></radialGradient></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><circle class="f-lit" cx="120" cy="63" r="48"/><circle class="" cx="120" cy="63" r="48" fill="url(#sy65-m)"/><circle class="" cx="120" cy="63" r="48" fill="url(#sy65-h2)"/></svg></div>
-                <h4>Muddy, half-metal surfaces</h4>
+                <h3>Muddy, half-metal surfaces</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Metallic set to values such as 0.5 or 0.8 across whole surfaces. The result has some diffuse colour and some tinted reflection, which no real material has.</dd></div>
                   <div><dt>Ask for</dt><dd>Metallic maps that are 0 or 1 except at blends, and a check that flags large areas of in-between values.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-shadows-that-ignore-the-light">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A crate lit from the left by an arrow of light, yet its left side is painted dark, with a dark smudge baked into the texture that contradicts the light."><defs><linearGradient id="sy65-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="stop-buf-lo" stop-opacity="0.7"/><stop offset="0.45" class="stop-buf-lo" stop-opacity="0"/></linearGradient><marker id="sy65-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-lit" d="M0,0 L8,4 L0,8 Z"/></marker></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><rect class="f-buf-hi" x="0" y="100" width="240" height="30" fill-opacity="0.3" rx="0"/><rect class="f-lit" x="92" y="30" width="96" height="72"/><rect class="" x="92" y="30" width="96" height="72" fill="url(#sy65-b)"/><line class="s-shade" x1="92" y1="54" x2="188" y2="54" stroke-opacity="0.5" stroke-width="2"/><line class="s-shade" x1="92" y1="78" x2="188" y2="78" stroke-opacity="0.5" stroke-width="2"/><ellipse class="f-shade" cx="210" cy="108" rx="30" ry="6" fill-opacity="0.6"/><line class="s-lit w3" x1="14" y1="52" x2="80" y2="62" marker-end="url(#sy65-arr)"/></svg></div>
-                <h4>Shadows that ignore the light</h4>
+                <h3>Shadows that ignore the light</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Lighting painted or photographed into the base colour: shadows, highlights or crevice darkening that stay fixed when the light moves.</dd></div>
                   <div><dt>Ask for</dt><dd>De-lit base colours, with crevice darkening moved into the occlusion channel, and a look at the asset under a light from the opposite side.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-wet-looking-stone-matte-chrome">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A stone brick wall that shines like wet glass, with sharp white highlight streaks across bricks that should be matte."><defs><linearGradient id="sy65-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0.38" class="stop-buf-hi" stop-opacity="0"/><stop offset="0.47" class="stop-buf-hi" stop-opacity="0.95"/><stop offset="0.53" class="stop-buf-hi" stop-opacity="0.95"/><stop offset="0.62" class="stop-buf-hi" stop-opacity="0"/></linearGradient></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><rect class="f-buf-hi" x="12" y="12" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="58" y="12" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="104" y="12" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="150" y="12" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="196" y="12" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="-11" y="39" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="35" y="39" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="81" y="39" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="127" y="39" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="173" y="39" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="12" y="66" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="58" y="66" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="104" y="66" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="150" y="66" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="196" y="66" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="-11" y="93" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="35" y="93" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="81" y="93" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="127" y="93" width="42" height="23" fill-opacity="0.4"/><rect class="f-buf-hi" x="173" y="93" width="42" height="23" fill-opacity="0.4"/><rect class="" x="6" y="6" width="228" height="118" fill="url(#sy65-s)"/><rect class="s-strong" x="0" y="0" width="240" height="130" rx="6"/></svg></div>
-                <h4>Wet-looking stone, matte chrome</h4>
+                <h3>Wet-looking stone, matte chrome</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Roughness and glossiness mixed up, or a map exported for the wrong channel layout, so rough areas render smooth and smooth ones rough.</dd></div>
                   <div><dt>Ask for</dt><dd>The engine's roughness or smoothness buffer view next to the source map, and a check of the export preset's channel layout.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-sparkling-crawling-highlights">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A smooth tiled floor fading into the distance, with bright single-pixel sparkles scattered over the far part that flicker as the camera moves."><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><polygon class="f-buf-hi" points="0,130 240,130 168,40 72,40" fill-opacity="0.3"/><rect class="f-buf-hi" x="96" y="46" width="2.4" height="2.4"/><rect class="f-buf-hi" x="120" y="44" width="2.4" height="2.4"/><rect class="f-buf-hi" x="140" y="48" width="2.4" height="2.4"/><rect class="f-buf-hi" x="108" y="52" width="2.4" height="2.4"/><rect class="f-buf-hi" x="132" y="55" width="2.4" height="2.4"/><rect class="f-buf-hi" x="152" y="52" width="2.4" height="2.4"/><rect class="f-buf-hi" x="88" y="58" width="2.4" height="2.4"/><rect class="f-buf-hi" x="118" y="60" width="2.4" height="2.4"/><rect class="f-buf-hi" x="146" y="62" width="2.4" height="2.4"/><rect class="f-buf-hi" x="100" y="66" width="2.4" height="2.4"/><rect class="f-buf-hi" x="130" y="68" width="2.4" height="2.4"/><rect class="f-buf-hi" x="160" y="64" width="2.4" height="2.4"/><rect class="f-buf-hi" x="84" y="72" width="2.4" height="2.4"/><rect class="f-buf-hi" x="112" y="74" width="2.4" height="2.4"/><rect class="f-buf-hi" x="150" y="76" width="2.4" height="2.4"/><rect class="f-buf-hi" x="124" y="50" width="2.4" height="2.4"/><rect class="f-buf-hi" x="92" y="50" width="2.4" height="2.4"/><rect class="f-buf-hi" x="158" y="58" width="2.4" height="2.4"/><polyline class="s-shade" points="50,130 104,40" stroke-opacity="0.4"/><polyline class="s-shade" points="120,130 120,40" stroke-opacity="0.4"/><polyline class="s-shade" points="190,130 136,40" stroke-opacity="0.4"/></svg></div>
-                <h4>Sparkling, crawling highlights</h4>
+                <h3>Sparkling, crawling highlights</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Smooth materials with fine normal-map detail seen at a distance. Each pixel covers many tiny bumps, but shading samples only one, so the highlight flickers from frame to frame: <a class="term" data-term="specular-aliasing" data-forward href="glossary.html#specular-aliasing">specular aliasing</a> (chapter 9.2).</dd></div>
                   <div><dt>Ask for</dt><dd>Roughness that rises in the smaller mip levels where the normal map averages out, or the engine's specular anti-aliasing option, compared in motion.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-metal-that-turns-black-indoors">
                 <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A metal sphere in a dim room that is almost entirely black, with a single tiny highlight and no reflections of its surroundings."><defs><radialGradient id="sy65-h3" cx="0.37" cy="0.34" r="0.07"><stop offset="0" class="stop-buf-hi" stop-opacity="1"/><stop offset="1" class="stop-buf-hi" stop-opacity="0"/></radialGradient></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="6"/><rect class="f-buf-hi" x="0" y="92" width="240" height="38" fill-opacity="0.1"/><circle class="f-shade" cx="120" cy="62" r="44"/><circle class="s-strong" cx="120" cy="62" r="44"/><circle class="" cx="120" cy="62" r="44" fill="url(#sy65-h3)"/></svg></div>
-                <h4>Metal that turns black indoors</h4>
+                <h3>Metal that turns black indoors</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Metals have no diffuse light, so they only show what they reflect. Where nothing nearby has been captured for reflections, there is nothing to show (chapter 7.6).</dd></div>
                   <div><dt>Ask for</dt><dd>A check of reflection sources in that area before anyone edits the material. Brightening the base colour or adding emissive hides the cause.</dd></div>
@@ -342,7 +356,7 @@
             <p>All three engines use metal/roughness by default and the GGX specular model. They differ in names, in whether the slider is roughness or smoothness, and in how textures are packed.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Standard material</th>
@@ -406,7 +420,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Material briefs work best with real values in them: the engine and its version, the inputs as numbers, the range you consider plausible, and what must not change. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when assets from several sources must match</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, HDRP. Assets arrive from two outsourcers as Substance Painter exports. Some props glow under our night lighting and some metals look like grey plastic.
 
@@ -421,7 +435,7 @@
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when a material looks right in one place and wrong in another</span></div>
               <pre class="prompt-body">Our gold trophies look right in the daytime level but almost black inside the vault level. Unreal Engine 5.8, Lumen on. The material instance: Base Color 1.0, 0.77, 0.34; Metallic 1; Roughness 0.2. It is the same asset in both levels.
 
@@ -481,7 +495,7 @@ Find the cause before changing the material. Check what the trophies can reflect
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="7.1"></a> covers the other half of every pixel: the lights themselves, how bright they are in real units, and what each kind costs.</p>
+              <p><a class="xref" data-ch="7.1" href="07-1-lights.html">7.1 Lights</a> covers the other half of every pixel: the lights themselves, how bright they are in real units, and what each kind costs.</p>
             </div>
           </section>
 
@@ -502,7 +516,7 @@ Find the cause before changing the material. Check what the trophies can reflect
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="06-4-normal-maps.html" rel="prev"><span class="dir">Previous</span><span class="title">6.4 Normal maps and fake detail</span></a><a href="07-1-lights.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">7.1 Lights</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -512,7 +526,6 @@ Find the cause before changing the material. Check what the trophies can reflect
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/material-sphere.js"></script>
