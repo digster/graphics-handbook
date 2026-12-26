@@ -1,0 +1,7 @@
+{
+  "//": "The newest stable release of each engine, and when that was last looked up. Update when an engine ships, then run npm run check:stamps to see which chapters to re-check.",
+  "asOf": "2026-12-26",
+  "Unreal Engine": "5.9",
+  "Unity": "6.6",
+  "Godot": "4.8"
+}
