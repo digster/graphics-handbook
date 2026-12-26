@@ -344,8 +344,8 @@
                 <path class="s-line" d="M460,118V140M471,118V140M482,118V140M493,118V140M504,118V140M515,118V140M526,118V140M537,118V140M548,118V140M559,118V140M570,118V140M581,118V140M592,118V140M603,118V140M614,118V140M625,118V140M636,118V140M647,118V140M658,118V140M460,118H658M460,129H658M460,140H658"/>
                 <rect class="s-strong" x="460" y="118" width="198" height="22"/>
                 <text class="t-caps" x="690" y="16">SPARKLING HIGHLIGHTS</text>
-                <text class="t-small" x="690" y="186">A bumpy shiny surface: each pixel's</text>
-                <text class="t-small t-muted" x="690" y="201">one sample catches the light or misses.</text>
+                <text class="t-tight t-small" x="690" y="186">A bumpy shiny surface: each pixel's</text>
+                <text class="t-tight t-small t-muted" x="690" y="201">one sample catches the light or misses.</text>
                 <rect class="f-solid" x="690" y="30" width="88" height="132"/>
                 <rect class="f-lit" x="712" y="30" width="22" height="22"/>
                 <rect class="f-lit" x="734" y="52" width="22" height="22"/>
@@ -432,10 +432,10 @@
                   <polyline class="s-ink w2" points="360,210 600,210 600,30 840,30"/>
                   <polyline class="s-acc w3" points="360,210 420.0,210.0 420.0,165.0 540.0,165.0 540.0,120.0 660.0,120.0 660.0,75.0 780.0,75.0 780.0,30.0 840,30"/>
                   <polyline class="s-geo w15 dash" points="360,210 480.0,210.0 480.0,165.0 480.0,165.0 480.0,120.0 720.0,120.0 720.0,75.0 720.0,75.0 720.0,30.0 840,30"/>
-                  <line class="s-ink w2" x1="370" y1="38" x2="392" y2="38"/><text class="t-small" x="398" y="42">1 sample: jumps from 0 to 1 at once</text>
-                  <line class="s-acc w3" x1="370" y1="56" x2="392" y2="56"/><text class="t-small t-acc" x="398" y="60">4 samples, rotated grid: 4 small steps</text>
-                  <line class="s-geo w15 dash" x1="370" y1="74" x2="392" y2="74"/><text class="t-small t-geo" x="398" y="78">4 samples, 2 × 2 grid: only 2 steps here</text>
-                  <line class="s-muted dash" x1="370" y1="92" x2="392" y2="92"/><text class="t-small t-muted" x="398" y="96">true coverage</text>
+                  <line class="s-ink w2" x1="370" y1="38" x2="392" y2="38"/><text class="t-tight t-small" x="398" y="42">1 sample: jumps from 0 to 1 at once</text>
+                  <line class="s-acc w3" x1="370" y1="56" x2="392" y2="56"/><text class="t-tight t-small t-acc" x="398" y="60">4 samples, rotated grid: 4 small steps</text>
+                  <line class="s-geo w15 dash" x1="370" y1="74" x2="392" y2="74"/><text class="t-tight t-small t-geo" x="398" y="78">4 samples, 2 × 2 grid: only 2 steps here</text>
+                  <line class="s-muted dash" x1="370" y1="92" x2="392" y2="92"/><text class="t-tight t-small t-muted" x="398" y="96">true coverage</text>
                   </svg>
                 </div>
                 <figcaption><b>More samples turn one jump into small steps.</b> Where the samples sit matters too. On a plain 2 × 2 grid, two samples share each column, so a vertical edge still climbs in halves. The standard 4-sample pattern in Direct3D and Vulkan rotates the grid so all four samples sit at different heights and widths, and both vertical and horizontal edges get four even steps.</figcaption>
@@ -1425,8 +1425,8 @@
                   <path class="s-line" d="M660,30V150M684,30V150M708,30V150M732,30V150M756,30V150M780,30V150M804,30V150M828,30V150M852,30V150M876,30V150M900,30V150M660,30H900M660,54H900M660,78H900M660,102H900M660,126H900M660,150H900"/>
                   <rect class="s-strong" x="660" y="30" width="240" height="120"/>
                   <line class="s-pix w2" x1="818.4" y1="156" x2="736.8" y2="156" marker-end="url(#dis-arr)"/>
-                  <text class="t-small t-pix t-strong" x="660" y="174">A ghost trail: 90%, 81%, 73%, 66% of the box</text>
-                  <text class="t-small t-muted" x="660" y="189">each revealed column fades by a tenth a frame.</text>
+                  <text class="t-tight t-small t-pix t-strong" x="660" y="174">A ghost trail: 90%, 81%, 73%, 66% of the box</text>
+                  <text class="t-tight t-small t-muted" x="660" y="189">each revealed column fades by a tenth a frame.</text>
                   </svg>
                 </div>
                 <figcaption><b>A ghost is history from somewhere else.</b> Each newly revealed column starts at the object's colour and loses only a tenth of it per frame, so a box moving one pixel per frame drags a visible trail several pixels long. Lights switching off, explosions and transparent effects cause the same problem without any motion: the history is valid for position but wrong for colour.</figcaption>
@@ -1740,7 +1740,7 @@
               </article>
               <article class="symptom" id="symptom-wobbling-interface-or-effects">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A health bar and the word Health drawn twice, slightly offset, as if the interface were shaking.">
+                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A health bar and the word Health drawn twice, slightly offset, as if the interface were shaking." data-labels="overlap">
                     <rect class="f-solid" x="0" y="0" width="240" height="130"/>
                     <g opacity="0.45">
                       <rect class="f-pix" x="34" y="66" width="150" height="16" rx="3"/>

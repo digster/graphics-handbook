@@ -157,8 +157,9 @@
                     <rect class="f-solid s-strong" x="136" y="86" width="90" height="28" rx="4"/>
                     <line class="s-muted dash" x1="132" y1="50" x2="230" y2="50"/>
                     <polyline class="s-pix w2 round" points="136,58 148,56 158,30 168,60 180,18 192,56 204,26 216,62 226,14"/>
-                    <text class="t-small t-muted" x="136" y="44">budget</text>
-                  </svg></div>
+                    
+                  <text class="t-halo on-sunken t-small t-muted" x="136" y="44">budget</text>
+                </svg></div>
               <h3>The slice that only ran on a PC</h3>
               <dl>
                 <div><dt>Cause</dt><dd>The vertical slice was built and shown on a development PC. Nobody measured it on the weakest target, so production assumed headroom that never existed.</dd></div>
@@ -891,10 +892,10 @@
               </dl>
             </article>
             <article class="symptom" id="s-2-4-3" data-tags="build">
-              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three lines of code; the word Spatial is struck through and Node3D is written beside it.">
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three lines of code; the word Spatial is struck through and Node3D is written beside it." data-labels="overlap">
                     <rect class="f-sunken s-strong" x="14" y="18" width="212" height="94" rx="4"/>
                     <text class="t-mono t-small t-muted" x="26" y="44">extends</text>
-                    <text class="t-mono t-small t-pix" x="84" y="44">Spatial</text>
+                    <text class="t-halo on-sunken t-mono t-small t-pix" x="84" y="44">Spatial</text>
                     <line class="s-pix w15" x1="82" y1="40" x2="136" y2="40"/>
                     <text class="t-mono t-small t-acc" x="144" y="44">Node3D</text>
                     <text class="t-mono t-small t-muted" x="26" y="68">func _ready():</text>
@@ -2986,7 +2987,7 @@
               </dl>
             </article>
             <article class="symptom" id="s-7-3-3" data-tags="light edges">
-              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A diagonal edge drawn as a hard staircase of pixels, with the MSAA option crossed out."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><path class="f-solid s-ink" d="M20,110 L36,110 L36,103 L52,103 L52,96 L68,96 L68,89 L84,89 L84,82 L100,82 L100,75 L116,75 L116,68 L132,68 L132,61 L148,61 L148,54 L164,54 L164,47 L180,47 L180,40 L196,40 L196,33 L212,33 L212,26 L212,110 Z"/><text class="t-small t-pix t-strong mid" x="52" y="32">MSAA</text><line class="s-pix w2" x1="32" y1="36" x2="72" y2="22"/></svg></div>
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A diagonal edge drawn as a hard staircase of pixels, with the MSAA option crossed out." data-labels="overlap"><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><path class="f-solid s-ink" d="M20,110 L36,110 L36,103 L52,103 L52,96 L68,96 L68,89 L84,89 L84,82 L100,82 L100,75 L116,75 L116,68 L132,68 L132,61 L148,61 L148,54 L164,54 L164,47 L180,47 L180,40 L196,40 L196,33 L212,33 L212,26 L212,110 Z"/><text class="t-small t-pix t-strong mid" x="52" y="32">MSAA</text><line class="s-pix w2" x1="32" y1="36" x2="72" y2="22"/></svg></div>
               <h3>Jagged edges and no MSAA option</h3>
               <dl>
                 <div><dt>Cause</dt><dd>The project uses a deferred path, where MSAA is not available, and temporal anti-aliasing is off or unsuitable, as often in VR.</dd></div>
@@ -4019,7 +4020,7 @@
               </dl>
             </article>
             <article class="symptom" id="s-9-2-4" data-tags="edges">
-              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A health bar and the word Health drawn twice, slightly offset, as if the interface were shaking.">
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A health bar and the word Health drawn twice, slightly offset, as if the interface were shaking." data-labels="overlap">
                     <rect class="f-solid" x="0" y="0" width="240" height="130"/>
                     <g opacity="0.45">
                       <rect class="f-pix" x="34" y="66" width="150" height="16" rx="3"/>
@@ -4105,7 +4106,7 @@
               </dl>
             </article>
             <article class="symptom" id="s-9-3-4" data-tags="edges">
-              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A crosshair and ammunition counter warped and doubled where the background moves behind them.">
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A crosshair and ammunition counter warped and doubled where the background moves behind them." data-labels="overlap">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
                     <g class="s-ink w2"><path d="M120,45 V60 M120,70 V85 M100,65 H115 M125,65 H140"/></g>
                     <g class="s-ink w2" opacity="0.4"><path d="M128,45 V60 M128,70 V85 M108,65 H123 M133,65 H148"/></g>
@@ -4375,7 +4376,7 @@
               </dl>
             </article>
             <article class="symptom" id="s-10-1-6" data-tags="edges speed">
-              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A HUD label that is blurred and doubled, as if smeared by motion blur and temporal anti-aliasing."><defs><filter id="s-10-1-6-s101-u" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130"/><text class="t-head t-on-buf-dark mid" x="120" y="56" filter="url(#s-10-1-6-s101-u)" opacity="0.6">AMMO 24</text><text class="t-head t-on-buf-dark mid" x="124" y="58" opacity="0.3">AMMO 24</text><text class="t-small t-on-buf-dark mid" x="120" y="100">HUD smeared and soft</text></svg></div>
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A HUD label that is blurred and doubled, as if smeared by motion blur and temporal anti-aliasing." data-labels="overlap"><defs><filter id="s-10-1-6-s101-u" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><rect class="f-buf-lo" x="0" y="0" width="240" height="130"/><text class="t-head t-on-buf-dark mid" x="120" y="56" filter="url(#s-10-1-6-s101-u)" opacity="0.6">AMMO 24</text><text class="t-head t-on-buf-dark mid" x="124" y="58" opacity="0.3">AMMO 24</text><text class="t-small t-on-buf-dark mid" x="120" y="100">HUD smeared and soft</text></svg></div>
               <h3>A soft, smeared or ghosting HUD</h3>
               <dl>
                 <div><dt>Cause</dt><dd>The interface drawn before the upscaler, TAA or motion blur, so it is rendered at internal resolution and blended with history.</dd></div>
@@ -4695,7 +4696,7 @@
               </dl>
             </article>
             <article class="symptom" id="s-11-4-5" data-tags="speed">
-              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A memory graph that saw-tooths upwards until it reaches the limit and the game crashes."><rect class="f-surface" x="0" y="0" width="240" height="130"/><line class="s-strong" x1="14" y1="104" x2="226" y2="104"/><line class="s-pix dash w15" x1="14" y1="26" x2="226" y2="26"/><text class="t-small t-pix end" x="222" y="20">limit</text><polyline class="s-acc w2" points="14,92 18.6,90.4 23.2,88.8 27.8,87.2 32.4,85.6 37,78 41.6,76.4 46.2,74.8 50.8,79.2 55.4,77.6 60,76 64.6,74.4 69.2,72.8 73.8,65.2 78.4,63.6 83,62 87.6,66.4 92.2,64.8 96.8,63.2 101.4,61.6 106,60 110.6,52.4 115.2,50.8 119.8,49.2 124.4,53.6 129,52 133.6,50.4 138.2,48.8 142.8,47.2 147.4,39.6 152,38 156.6,36.4 161.2,40.8 165.8,39.2 170.4,37.6 175,36 179.6,34.4 184.2,26.8 188.8,25.2 193.4,23.6 198,28"/><text class="t-head t-pix mid" x="206" y="34">×</text><text class="t-small t-pix t-strong mid" x="120" y="122">memory creeps up for an hour</text></svg></div>
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A memory graph that saw-tooths upwards until it reaches the limit and the game crashes." data-labels="overlap"><rect class="f-surface" x="0" y="0" width="240" height="130"/><line class="s-strong" x1="14" y1="104" x2="226" y2="104"/><line class="s-pix dash w15" x1="14" y1="26" x2="226" y2="26"/><text class="t-small t-pix end" x="222" y="20">limit</text><polyline class="s-acc w2" points="14,92 18.6,90.4 23.2,88.8 27.8,87.2 32.4,85.6 37,78 41.6,76.4 46.2,74.8 50.8,79.2 55.4,77.6 60,76 64.6,74.4 69.2,72.8 73.8,65.2 78.4,63.6 83,62 87.6,66.4 92.2,64.8 96.8,63.2 101.4,61.6 106,60 110.6,52.4 115.2,50.8 119.8,49.2 124.4,53.6 129,52 133.6,50.4 138.2,48.8 142.8,47.2 147.4,39.6 152,38 156.6,36.4 161.2,40.8 165.8,39.2 170.4,37.6 175,36 179.6,34.4 184.2,26.8 188.8,25.2 193.4,23.6 198,28"/><text class="t-head t-pix mid" x="206" y="34">×</text><text class="t-small t-pix t-strong mid" x="120" y="122">memory creeps up for an hour</text></svg></div>
               <h3>Crash after an hour of play</h3>
               <dl>
                 <div><dt>Cause</dt><dd>Out of memory from a leak, from fragmentation, or from a budget that only fitted short sessions.</dd></div>
@@ -4817,7 +4818,7 @@
               </dl>
             </article>
             <article class="symptom" id="s-12-1-6" data-tags="team">
-              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A texture file whose source and licence are unknown."><rect class="f-surface" x="0" y="0" width="240" height="130"/><path class="f-surface s-strong" d="M80,18 H146 L164,36 V104 H80 Z"/><path class="s-strong" d="M146,18 V36 H164"/><text class="t-small t-mono" x="90" y="54">rock_albedo.png</text><text class="t-small t-mono t-pix t-strong" x="90" y="74">source: ?</text><text class="t-small t-mono t-pix t-strong" x="90" y="92">licence: ?</text></svg></div>
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A texture file whose source and licence are unknown."><rect class="f-surface" x="0" y="0" width="240" height="130"/><path class="f-surface s-strong" d="M80,18 H146 L164,36 V104 H80 Z"/><path class="s-strong" d="M146,18 V36 H164"/><text class="t-small t-mono" x="90" y="54">rock.png</text><text class="t-small t-mono t-pix t-strong" x="90" y="74">source: ?</text><text class="t-small t-mono t-pix t-strong" x="90" y="92">licence: ?</text></svg></div>
               <h3>An asset nobody can trace</h3>
               <dl>
                 <div><dt>Cause</dt><dd>No record of which tool made it, from what inputs, or who approved it. The question arrives late, from legal or a platform holder.</dd></div>

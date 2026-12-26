@@ -564,8 +564,9 @@ a.progress:hover {
 
 @media (min-width: 1024px) {
   .main {
-    padding-left: clamp(24px, 4vw, 56px);
-    padding-right: clamp(24px, 4vw, 56px);
+    /* Narrow gutters: every pixel here makes the diagrams' labels larger. */
+    padding-left: clamp(20px, 2.5vw, 44px);
+    padding-right: clamp(20px, 2.5vw, 44px);
   }
 }
 
@@ -951,7 +952,7 @@ figure {
   background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-l);
-  padding: var(--sp-4);
+  padding: 0.8rem;
   overflow-x: auto;
 }
 

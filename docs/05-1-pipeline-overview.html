@@ -126,8 +126,7 @@
 
                   <!-- memory -->
                   <rect class="f-sunken s-strong" x="14" y="262" width="872" height="94" rx="8"/>
-                  <text class="t-caps" x="28" y="282">GPU MEMORY (VRAM)</text>
-                  <rect class="f-geo-soft s-geo" x="28" y="296" width="150" height="46" rx="4"/>
+                                    <rect class="f-geo-soft s-geo" x="28" y="296" width="150" height="46" rx="4"/>
                   <text class="t-strong" x="40" y="315">vertex and index</text>
                   <text class="t-strong" x="40" y="332">buffers</text>
                   <rect class="f-surface s-strong" x="196" y="296" width="128" height="46" rx="4"/>
@@ -152,6 +151,7 @@
                   <line class="s-pix" x1="840" y1="224" x2="840" y2="292" marker-end="url(#pic-arr-m)"/>
                   <text class="t-small t-pix end" x="794" y="248">read</text>
                   <text class="t-small t-pix" x="846" y="248">write</text>
+                  <text class="t-halo on-sunken t-caps" x="28" y="282">GPU MEMORY (VRAM)</text>
                 </svg>
               </div>
               <figcaption><b>Every draw call runs this route.</b> Six stages, left to right. The two blue ones run shader code someone wrote for the game; the other four are fixed hardware that you configure. Here one triangle's 3 corners become 41 covered pixels, and 32 of them reach the image because a wall drawn earlier hides the rest. Only the two ends do heavy reading and writing of memory.</figcaption>
@@ -246,11 +246,11 @@
                     <rect class="f-sunken s-strong" x="18" y="106" width="124" height="24" rx="12"/>
                     <text class="t-small mid" x="80" y="122">topology: triangle list</text>
                     <rect class="f-sunken s-strong" x="18" y="138" width="124" height="24" rx="12"/>
-                    <text class="t-small mid" x="80" y="154">index size: 16 or 32 bit</text>
+                    <text class="t-tight t-small mid" x="80" y="154">index size: 16 or 32 bit</text>
                     <rect class="f-sunken s-strong" x="314" y="106" width="124" height="24" rx="12"/>
-                    <text class="t-small mid" x="376" y="122">front: which corner order</text>
+                    <text class="t-tight t-small mid" x="376" y="122">front: which corner order</text>
                     <rect class="f-sunken s-strong" x="314" y="138" width="124" height="24" rx="12"/>
-                    <text class="t-small mid" x="376" y="154">cull: back, front or none</text>
+                    <text class="t-tight t-small mid" x="376" y="154">cull: back, front or none</text>
                     <rect class="f-sunken s-strong" x="462" y="106" width="124" height="24" rx="12"/>
                     <text class="t-small mid" x="524" y="122">fill: solid or wireframe</text>
                     <rect class="f-sunken s-strong" x="462" y="138" width="124" height="24" rx="12"/>
@@ -311,8 +311,7 @@
                     <text class="t-caps mid" x="450" y="112">PASSED ALONG ON THE CHIP</text>
 
                     <rect class="f-sunken s-strong" x="14" y="168" width="872" height="114" rx="8"/>
-                    <text class="t-caps" x="28" y="188">GPU MEMORY (VRAM)</text>
-                    <rect class="f-geo-soft s-geo" x="24" y="206" width="112" height="46" rx="4"/>
+                                        <rect class="f-geo-soft s-geo" x="24" y="206" width="112" height="46" rx="4"/>
                     <text class="t-strong" x="34" y="225">vertex and</text>
                     <text class="t-strong" x="34" y="242">index buffers</text>
                     <rect class="f-surface s-strong" x="172" y="206" width="112" height="46" rx="4"/>
@@ -338,7 +337,8 @@
                     <line class="s-pix w15" x1="844" y1="68" x2="844" y2="198" marker-end="url(#df-arr-p)"/>
                     <text class="t-small t-pix end" x="790" y="140">read</text>
                     <text class="t-small t-pix" x="850" y="140">write</text>
-                  </svg>
+                  <text class="t-halo on-sunken t-caps" x="28" y="188">GPU MEMORY (VRAM)</text>
+                </svg>
                 </div>
                 <figcaption><b>Memory traffic sits at the two ends.</b> The input assembler and the shaders read from VRAM; the output merger reads and writes it for every pixel. Data between stages stays on the chip on desktop and console GPUs. Phone GPUs differ: a <a class="term" data-term="tile-based-gpu" href="glossary.html#tile-based-gpu">tile-based GPU</a> writes every visible vertex's outputs to memory and reads them back tile by tile, but keeps depth and colour on the chip until each tile is finished (<a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5</a>).</figcaption>
               </figure>
@@ -352,7 +352,7 @@
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 300" role="img" aria-label="Bars on a logarithmic scale for one illustrative frame at 2560 by 1440. Draw calls 3,000. Vertex shader runs 2.0 million. Triangles rasterized 1.5 million. Pixels on screen 3.7 million. Pixel shader runs 7.4 million. For comparison, the peak triangle setup rate of 4 per clock at 2.5 gigahertz allows 167 million in one sixtieth of a second.">
                     <text class="t-caps" x="20" y="24">ONE ILLUSTRATIVE FRAME AT 2560 × 1440 · LOG SCALE: EACH GRID STEP IS 10 TIMES THE LAST</text>
-                    <path class="s-strong" d="M300,274 H870"/><line class="s-line" x1="300" y1="44" x2="300" y2="274"/><text class="t-mono t-small t-muted mid" x="300" y="290">1</text><line class="s-line" x1="363.3" y1="44" x2="363.3" y2="274"/><text class="t-mono t-small t-muted mid" x="363.3" y="290">10</text><line class="s-line" x1="426.7" y1="44" x2="426.7" y2="274"/><text class="t-mono t-small t-muted mid" x="426.7" y="290">100</text><line class="s-line" x1="490" y1="44" x2="490" y2="274"/><text class="t-mono t-small t-muted mid" x="490" y="290">1k</text><line class="s-line" x1="553.3" y1="44" x2="553.3" y2="274"/><text class="t-mono t-small t-muted mid" x="553.3" y="290">10k</text><line class="s-line" x1="616.7" y1="44" x2="616.7" y2="274"/><text class="t-mono t-small t-muted mid" x="616.7" y="290">100k</text><line class="s-line" x1="680" y1="44" x2="680" y2="274"/><text class="t-mono t-small t-muted mid" x="680" y="290">1M</text><line class="s-line" x1="743.3" y1="44" x2="743.3" y2="274"/><text class="t-mono t-small t-muted mid" x="743.3" y="290">10M</text><line class="s-line" x1="806.7" y1="44" x2="806.7" y2="274"/><text class="t-mono t-small t-muted mid" x="806.7" y="290">100M</text><line class="s-line" x1="870" y1="44" x2="870" y2="274"/><text class="t-mono t-small t-muted mid" x="870" y="290">1B</text><text class="t-strong" x="20" y="61">Draw calls</text><text class="t-small t-muted" x="20" y="76">constants and settings, once per draw</text><rect class="f-surface s-strong" x="300" y="52" width="220.2" height="20"/><text class="t-mono t-small" x="526.2" y="66">3,000</text><text class="t-strong" x="20" y="99">Vertex shader runs</text><text class="t-small t-muted" x="20" y="114">once per vertex, main pass</text><rect class="f-geo-soft s-geo" x="300" y="90" width="399.1" height="20"/><text class="t-mono t-small" x="705.1" y="104">2.0 million</text><text class="t-strong" x="20" y="137">Triangles rasterized</text><text class="t-small t-muted" x="20" y="152">after culling and clipping</text><rect class="f-geo-soft s-geo" x="300" y="128" width="391.2" height="20"/><text class="t-mono t-small" x="697.2" y="142">1.5 million</text><text class="t-strong" x="20" y="175">Pixels on screen</text><text class="t-small t-muted" x="20" y="190">2560 × 1440</text><rect class="f-pix-soft s-pix" x="300" y="166" width="415.9" height="20"/><text class="t-mono t-small" x="721.9" y="180">3.7 million</text><text class="t-strong" x="20" y="213">Pixel shader runs</text><text class="t-small t-muted" x="20" y="228">every pixel covered twice on average</text><rect class="f-pix s-pix" x="300" y="204" width="435" height="20"/><text class="t-mono t-small" x="741" y="218">7.4 million</text><text class="t-strong" x="20" y="251">Peak triangle setup</text><text class="t-small t-muted" x="20" y="266">4 per clock at 2.5 GHz, in 1/60 s</text><rect class="f-none s-muted dash" x="300" y="242" width="520.7" height="20"/><text class="t-mono t-small" x="826.7" y="256">167 million</text>
+                    <path class="s-strong" d="M300,274 H870"/><line class="s-line" x1="300" y1="44" x2="300" y2="274"/><text class="t-mono t-small t-muted mid" x="300" y="290">1</text><line class="s-line" x1="363.3" y1="44" x2="363.3" y2="274"/><text class="t-mono t-small t-muted mid" x="363.3" y="290">10</text><line class="s-line" x1="426.7" y1="44" x2="426.7" y2="274"/><text class="t-mono t-small t-muted mid" x="426.7" y="290">100</text><line class="s-line" x1="490" y1="44" x2="490" y2="274"/><text class="t-mono t-small t-muted mid" x="490" y="290">1k</text><line class="s-line" x1="553.3" y1="44" x2="553.3" y2="274"/><text class="t-mono t-small t-muted mid" x="553.3" y="290">10k</text><line class="s-line" x1="616.7" y1="44" x2="616.7" y2="274"/><text class="t-mono t-small t-muted mid" x="616.7" y="290">100k</text><line class="s-line" x1="680" y1="44" x2="680" y2="274"/><text class="t-mono t-small t-muted mid" x="680" y="290">1M</text><line class="s-line" x1="743.3" y1="44" x2="743.3" y2="274"/><text class="t-mono t-small t-muted mid" x="743.3" y="290">10M</text><line class="s-line" x1="806.7" y1="44" x2="806.7" y2="274"/><text class="t-mono t-small t-muted mid" x="806.7" y="290">100M</text><line class="s-line" x1="870" y1="44" x2="870" y2="274"/><text class="t-mono t-small t-muted mid" x="870" y="290">1B</text><text class="t-strong" x="20" y="61">Draw calls</text><text class="t-small t-muted" x="20" y="76">constants and settings, once per draw</text><rect class="f-surface s-strong" x="300" y="52" width="220.2" height="20"/><text class="t-mono t-small" x="526.2" y="66">3,000</text><text class="t-strong" x="20" y="99">Vertex shader runs</text><text class="t-small t-muted" x="20" y="114">once per vertex, main pass</text><rect class="f-geo-soft s-geo" x="300" y="90" width="399.1" height="20"/><text class="t-mono t-small" x="705.1" y="104">2.0 million</text><text class="t-strong" x="20" y="137">Triangles rasterized</text><text class="t-small t-muted" x="20" y="152">after culling and clipping</text><rect class="f-geo-soft s-geo" x="300" y="128" width="391.2" height="20"/><text class="t-mono t-small" x="697.2" y="142">1.5 million</text><text class="t-strong" x="20" y="175">Pixels on screen</text><text class="t-small t-muted" x="20" y="190">2560 × 1440</text><rect class="f-pix-soft s-pix" x="300" y="166" width="415.9" height="20"/><text class="t-mono t-small" x="721.9" y="180">3.7 million</text><text class="t-strong" x="20" y="213">Pixel shader runs</text><text class="t-small t-muted" x="20" y="228">every pixel covered twice on average</text><rect class="f-pix s-pix" x="300" y="204" width="435" height="20"/><text class="t-mono t-small" x="741" y="218">7.4 million</text><text class="t-strong" x="20" y="251">Peak triangle setup</text><text class="t-small t-muted" x="20" y="266">4 per clock at 2.5 GHz, in 1/60 s</text><rect class="f-none s-muted dash" x="300" y="242" width="520.7" height="20"/><text class="t-tight t-mono t-small" x="826.7" y="256">167 million</text>
                   </svg>
                 </div>
                 <figcaption><b>Per frame, vertex and pixel counts are both in the millions.</b> On a log scale every grid step is ten times the last, so the gap between draws and pixels is more than a thousandfold. The two shader counts are within a few times of each other here, but a pixel shader run usually costs far more than a vertex shader run: it reads textures and adds up lights, where a vertex shader mostly multiplies by matrices. Your own counts come from a <a class="term" data-term="frame-capture" data-forward href="glossary.html#frame-capture">frame capture</a>.</figcaption>

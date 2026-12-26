@@ -425,8 +425,7 @@
                     <text class="t-small mid" x="795" y="97">this tile's colour</text>
                     <rect class="f-surface s-acc" x="722" y="120" width="146" height="38" rx="3"/>
                     <text class="t-small mid" x="795" y="143">this tile's depth</text>
-                    <text class="t-small t-strong" x="710" y="188">2. Render one tile at a time</text>
-
+                    
                     <rect class="f-sunken s-strong" x="470" y="236" width="410" height="50" rx="6"/>
                     <text class="t-caps" x="482" y="256">MAIN MEMORY</text>
                     <text class="t-small" x="482" y="276">tile lists, out and back</text>
@@ -436,7 +435,8 @@
                     <path class="s-muted dash" d="M840,160 V206"/>
                     <path class="s-muted w15" d="M833,206 L847,220 M847,206 L833,220"/>
                     <text class="t-small t-muted end" x="826" y="216">depth stays</text>
-                  </svg>
+                  <text class="t-halo t-small t-strong" x="710" y="188">2. Render one tile at a time</text>
+                </svg>
                 </div>
                 <figcaption><b>Same triangles, two ways to fill the screen.</b> An immediate-mode GPU keeps whole-screen buffers in VRAM and pays memory traffic for every overlap. A tile-based GPU sorts first, then finishes each tile on the chip and writes it out once. That saves bandwidth, and on a phone bandwidth is battery life and heat.</figcaption>
               </figure>
@@ -583,16 +583,16 @@
                     <text class="t-small t-strong" x="20" y="264">CPU</text>
                     <text class="t-small t-strong" x="20" y="292">GPU</text>
                     <rect class="f-surface s-strong" x="70" y="250" width="230" height="20"/><text class="t-small mid" x="185" y="264">frame 10</text>
-                    <rect class="f-acc-soft s-acc" x="300" y="250" width="230" height="20"/><text class="t-small mid" x="415" y="264">frame 11</text>
-                    <rect class="f-surface s-strong" x="530" y="250" width="230" height="20"/><text class="t-small mid" x="645" y="264">frame 12</text>
+                    <rect class="f-acc-soft s-acc" x="300" y="250" width="230" height="20"/>                    <rect class="f-surface s-strong" x="530" y="250" width="230" height="20"/><text class="t-small mid" x="645" y="264">frame 12</text>
                     <rect class="f-surface s-strong" x="70" y="278" width="230" height="20"/><text class="t-small mid" x="185" y="292">frame 9</text>
-                    <rect class="f-acc-soft s-acc" x="300" y="278" width="230" height="20"/><text class="t-small mid" x="415" y="292">frame 10</text>
-                    <rect class="f-surface s-strong" x="530" y="278" width="230" height="20"/><text class="t-small mid" x="645" y="292">frame 11</text>
+                    <rect class="f-acc-soft s-acc" x="300" y="278" width="230" height="20"/>                    <rect class="f-surface s-strong" x="530" y="278" width="230" height="20"/><text class="t-small mid" x="645" y="292">frame 11</text>
                     <path class="s-acc dash" d="M415,240 V306"/>
                     <text class="t-small t-acc" x="421" y="248">now</text>
                     <text class="t-small t-muted" x="772" y="278">the GPU runs</text>
                     <text class="t-small t-muted" x="772" y="292">a frame behind</text>
-                  </svg>
+                  <text class="t-halo on-acc-soft t-small mid" x="415" y="292">frame 10</text>
+                  <text class="t-halo on-acc-soft t-small mid" x="415" y="264">frame 11</text>
+                </svg>
                 </div>
                 <figcaption><b>Record, submit, execute.</b> CPU threads fill command buffers in parallel, the queue keeps them in order, and the GPU works through them while the CPU is already preparing the next frame. That overlap is what keeps both processors busy, and it is also why a frame you see was decided a little while ago.</figcaption>
               </figure>
@@ -642,7 +642,7 @@
                     <text class="t-strong t-on-acc mid" x="827" y="74">pipeline</text>
                     <text class="t-small t-on-acc mid" x="827" y="92">ready to draw</text>
                     <rect class="f-sunken s-strong" x="628" y="124" width="252" height="28" rx="4"/>
-                    <text class="t-small" x="638" y="142">disk cache: next time, load instead of compile</text>
+                    <text class="t-tight t-small" x="638" y="142">disk cache: next time, load instead of compile</text>
                     <path class="s-muted dash" d="M687,108 V124"/>
                     <text class="t-small" x="500" y="186"><tspan class="t-strong">During loading:</tspan> hidden behind the loading screen.</text>
                     <text class="t-small" x="500" y="206"><tspan class="t-strong t-pix">During gameplay:</tspan> a hitch the player sees.</text>

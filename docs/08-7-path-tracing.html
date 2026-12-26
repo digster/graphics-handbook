@@ -200,13 +200,13 @@
                     <circle class="f-acc" cx="520" cy="40" r="5"/>
                     <circle class="f-acc" cx="250" cy="250" r="5"/>
                     <text class="t-strong" x="334" y="276">A</text>
-                    <text class="t-strong" x="610" y="156">B</text>
-                    <text class="t-strong" x="528" y="60">C</text>
+                    <text class="t-halo on-bg t-strong" x="610" y="156">B</text>
+                    <text class="t-halo on-bg t-strong" x="528" y="60">C</text>
                     <text class="t-strong" x="238" y="276">D</text>
-                    <text class="t-small t-lit" x="346" y="200">shadow ray</text>
-                    <text class="t-small t-muted" x="20" y="150">C is on the ceiling,</text>
-                    <text class="t-small t-muted" x="20" y="164">level with the light:</text>
-                    <text class="t-small t-muted" x="20" y="178">no shadow ray there</text>
+                    <text class="t-halo on-bg t-small t-lit" x="346" y="200">shadow ray</text>
+                    <text class="t-tight t-small t-muted" x="6" y="150">C is on the ceiling,</text>
+                    <text class="t-tight t-small t-muted" x="6" y="164">level with the light:</text>
+                    <text class="t-tight t-small t-muted" x="6" y="178">no shadow ray there</text>
 
                     <text class="t-caps" x="672" y="52">ONE PATH = ONE SAMPLE</text>
                     <text class="t-small t-strong" x="672" y="76">1 Camera ray</text>
@@ -323,7 +323,7 @@
                     <text class="t-strong" x="112" y="232">P</text>
                     <text class="t-small t-muted" x="20" y="46">most paths:</text>
                     <text class="t-small t-muted" x="20" y="60">dim walls</text>
-                    <text class="t-small t-acc t-strong" x="150" y="138">1 path in thousands</text>
+                    <text class="t-halo t-small t-acc t-strong" x="150" y="138">1 path in thousands</text>
 
                     <text class="t-caps" x="470" y="20">ONE PIXEL'S 16 SAMPLES (EXAMPLE VALUES)</text>
                     <line class="s-strong" x1="470" y1="200" x2="866" y2="200"/>
@@ -444,7 +444,7 @@
                     <text class="t-small t-muted" x="618" y="60">last frame</text>
                     <rect class="f-acc-soft s-acc" x="646" y="84" width="20" height="20"/>
                     <rect class="f-surface s-strong" x="700" y="90" width="170" height="110" rx="4"/>
-                    <text class="t-small t-muted" x="708" y="106">this frame</text>
+                    <text class="t-tight t-small t-muted" x="708" y="106">this frame</text>
                     <rect class="f-acc" x="760" y="140" width="20" height="20"/>
                     <path class="s-pix w15" d="M666,96 C700,110 730,130 756,146" marker-end="url(#rs-arr)"/>
                     <text class="t-small t-pix" x="610" y="166">motion vector</text>
@@ -535,7 +535,7 @@
                     <text class="t-small" x="518" y="126">by the motion vectors</text>
                     <text class="t-small" x="504" y="150">3 estimate each pixel's noise</text>
                     <text class="t-small" x="504" y="174">4 blur more where it is noisy,</text>
-                    <text class="t-small" x="518" y="188">never across depth or normal edges</text>
+                    <text class="t-tight t-small" x="518" y="188">never across depth or normal edges</text>
                     <text class="t-small" x="504" y="212">5 multiply the albedo back</text>
                     <line class="s-muted" x1="702" y1="127" x2="736" y2="127" marker-end="url(#dn-arr)"/>
                     <rect class="f-buf-hi" x="740" y="92" width="140" height="70"/>

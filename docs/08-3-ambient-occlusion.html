@@ -282,7 +282,7 @@
                     <polyline class="s-pix w2" points="460,210 520,210 520,150 590,150 590,210 660,210 660,120 780,120 780,210 860,210"/>
                     <text class="t-small t-pix t-strong mid" x="720" y="162">unknown,</text>
                     <text class="t-small t-pix t-strong mid" x="720" y="178">treated as solid</text>
-                    <text class="t-small t-muted" x="460" y="252">One surface: the nearest thing each pixel saw. Nothing behind it, nothing off screen.</text>
+                    <text class="t-tight t-small t-muted" x="460" y="252">One surface: the nearest thing each pixel saw. Nothing behind it, nothing off screen.</text>
                   </svg>
                 </div>
                 <figcaption><b>The depth buffer is a mask, not a model.</b> It records only the nearest surface along each pixel's view. Anything hidden behind that surface, and anything outside the screen, does not exist as far as screen-space AO is concerned.</figcaption>
@@ -354,7 +354,7 @@
                       <circle cx="139" cy="63" r="3.5"/><circle cx="139" cy="85" r="3.5"/><circle cx="139" cy="107" r="3.5"/>
                       <circle cx="139" cy="151" r="3.5"/><circle cx="139" cy="173" r="3.5"/><circle cx="139" cy="195" r="3.5"/>
                     </g>
-                    <text class="t-small t-strong" x="232" y="124">one direction</text>
+                    <text class="t-halo t-small t-strong" x="232" y="124">one direction</text>
                     <text class="t-small t-muted" x="40" y="248">Each dot is a depth-buffer read.</text>
 
                     <text class="t-caps" x="320" y="20">SIDE ON: THE SURFACE ALONG ONE DIRECTION</text>
@@ -475,8 +475,8 @@
                     <circle class="f-acc" cx="700" cy="200" r="5"/>
                     <text class="t-small" x="660" y="94">normal</text>
                     <text class="t-small t-acc t-strong" x="744" y="104">bent normal</text>
-                    <text class="t-small t-muted" x="700" y="236">points into the middle of the open sky,</text>
-                    <text class="t-small t-muted" x="700" y="252">away from the wall</text>
+                    <text class="t-tight t-small t-muted" x="700" y="236">points into the middle of the open sky,</text>
+                    <text class="t-tight t-small t-muted" x="700" y="252">away from the wall</text>
                   </svg>
                 </div>
                 <figcaption><b>Two refinements from the GTAO paper.</b> Left: the multi-bounce correction, drawn from the paper's fitted curve. Light surfaces get much lighter AO than dark ones. Right: the bent normal points toward the open part of the sky, which engines use to keep reflections and ambient light from leaking out of creases.</figcaption>
@@ -539,11 +539,11 @@
 
                     <rect class="f-surface s-strong dash" x="372" y="168" width="140" height="52" rx="6"/>
                     <text class="t-strong" x="386" y="190">Last frame's AO</text>
-                    <text class="t-small t-muted" x="386" y="207">moved by motion vectors</text>
+                    <text class="t-tight t-small t-muted" x="386" y="207">moved by motion vectors</text>
                     <line class="s-muted" x1="442" y1="166" x2="442" y2="118" marker-end="url(#fr-arr)"/>
                     <rect class="f-lit-soft s-lit" x="724" y="168" width="140" height="52" rx="6"/>
                     <text class="t-strong" x="738" y="190">Direct light</text>
-                    <text class="t-small t-muted" x="738" y="207">sun, lamps, own shadows</text>
+                    <text class="t-tight t-small t-muted" x="738" y="207">sun, lamps, own shadows</text>
                     <line class="s-muted" x1="794" y1="166" x2="794" y2="128" marker-end="url(#fr-arr)"/>
                     <text class="t-small t-muted" x="20" y="150">Typical cost of the whole chain:</text>
                     <text class="t-small t-muted" x="20" y="166">0.5 to 2 ms at 1080p.</text>

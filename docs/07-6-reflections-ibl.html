@@ -107,9 +107,9 @@
 <circle class="f-acc" cx="274.5" cy="123.5" r="4"/>
 <circle class="f-geo" cx="191" cy="216" r="4"/><text class="t-small" x="201" y="220">lantern: right</text>
 <circle class="f-surface s-pix w2" cx="191" cy="234" r="4"/><text class="t-small" x="201" y="238">crate: wrong</text>
-<text class="t-small t-muted" x="187" y="262">the same cubemap, ray hits a box</text>
-<text class="t-small t-muted" x="187" y="278">static unless re-captured</text>
-<text class="t-small t-strong" x="187" y="294">cost: a box test + lookup</text>
+<text class="t-tight t-small t-muted" x="187" y="262">the same cubemap, ray hits a box</text>
+<text class="t-tight t-small t-muted" x="187" y="278">static unless re-captured</text>
+<text class="t-tight t-small t-strong" x="187" y="294">cost: a box test + lookup</text>
 </g>
 <g>
 <rect class="f-sunken" x="362" y="34" width="172" height="164" rx="4"/>
@@ -130,9 +130,9 @@
 <circle class="f-geo" cx="482" cy="144.4" r="3.5"/>
 <circle class="f-surface s-pix w2" cx="370" cy="216" r="4"/><text class="t-small" x="380" y="220">lantern: missed</text>
 <circle class="f-geo" cx="370" cy="234" r="4"/><text class="t-small" x="380" y="238">crate: right</text>
-<text class="t-small t-muted" x="366" y="262">marches the depth buffer</text>
-<text class="t-small t-muted" x="366" y="278">live, but on-screen only</text>
-<text class="t-small t-strong" x="366" y="294">cost: a march per pixel</text>
+<text class="t-tight t-small t-muted" x="366" y="262">marches the depth buffer</text>
+<text class="t-tight t-small t-muted" x="366" y="278">live, but on-screen only</text>
+<text class="t-tight t-small t-strong" x="366" y="294">cost: a march per pixel</text>
 </g>
 <g>
 <rect class="f-sunken" x="541" y="34" width="172" height="164" rx="4"/>
@@ -147,7 +147,7 @@
 <line class="s-muted dash" x1="554.6" y1="182.4" x2="600.8" y2="152"/>
 <line class="s-muted dash" x1="554.6" y1="182.4" x2="639.7" y2="152"/>
 <circle class="f-surface s-ink w15" cx="554.6" cy="182.4" r="3.5"/>
-<text class="t-small t-muted" x="562.6" y="186.4">mirrored camera</text>
+<text class="t-tight t-small t-muted" x="562.6" y="186.4">mirrored camera</text>
 <line class="s-muted" x1="554.6" y1="121.6" x2="600.8" y2="152"/>
 <line class="s-acc w15" x1="600.8" y1="152" x2="699" y2="87.4"/>
 <circle class="f-geo" cx="699" cy="87.4" r="3.5"/>
@@ -284,7 +284,7 @@
                     <polygon class="f-pix" fill-opacity="0.12" points="190,154 80,264 300,264"/>
                     <path class="s-muted dash" d="M190,154 L80,44 M190,154 L300,44 M190,154 L80,264 M190,154 L300,264"/>
                     <circle class="f-acc" cx="190" cy="154" r="6"/>
-                    <text class="t-small t-strong" x="200" y="150">capture point</text>
+                    <text class="t-tight t-small t-strong" x="200" y="150">capture point</text>
                     <text class="t-small mid" x="310" y="158">+X</text>
                     <text class="t-small mid" x="68" y="158">−X</text>
                     <text class="t-small mid" x="190" y="68">+Z</text>
@@ -460,7 +460,7 @@
 <text class="t-small t-pix" x="638.4" y="34">hidden behind the banner:</text>
 <text class="t-small t-pix" x="638.4" y="48">empty or solid?</text>
 <line class="s-muted dash" x1="43.2" y1="159.6" x2="830.4" y2="57.2"/>
-<text class="t-small t-muted" x="318.4" y="115.8">top edge of the screen</text>
+<text class="t-halo t-small t-muted" x="318.4" y="115.8">top edge of the screen</text>
 <circle class="f-ink" cx="43.2" cy="159.6" r="4.5"/><text class="t-small" x="39.2" y="149.6">camera</text>
 <line class="s-muted" x1="43.2" y1="159.6" x2="522.6" y2="262"/>
 <line class="s-acc w15" x1="522.6" y1="262" x2="729.1" y2="217.9"/>
@@ -476,7 +476,7 @@
 <circle class="f-geo" cx="830.4" cy="96.4" r="4"/>
 <text class="t-small t-geo end" x="822.4" y="88.4">really the wall</text>
 <circle class="f-acc" cx="380.4" cy="249.6" r="2.6"/><circle class="f-acc" cx="416.7" cy="237.3" r="2.6"/><circle class="f-acc" cx="453.1" cy="224.9" r="2.6"/><circle class="f-acc" cx="489.4" cy="212.5" r="2.6"/><circle class="f-acc" cx="525.8" cy="200.1" r="2.6"/><circle class="f-acc" cx="562.1" cy="187.8" r="2.6"/><circle class="f-acc" cx="598.5" cy="175.4" r="2.6"/><circle class="f-acc" cx="634.8" cy="163" r="2.6"/><circle class="f-acc" cx="671.2" cy="150.6" r="2.6"/><circle class="f-surface s-pix w2" cx="707.5" cy="138.3" r="5"/>
-<text class="t-small t-strong" x="701.5" y="124.3">3 · reports the banner</text>
+<text class="t-halo on-pix-soft t-small t-strong" x="701.5" y="124.3">3 · reports the banner</text>
 </svg>
                 </div>
                 <figcaption><b>The depth buffer is a picture, not a scene.</b> Ray 1 finds a real surface. Ray 2 leaves the screen, where there is no data at all. Ray 3 steps into the space hidden behind the banner; the depth buffer records only the banner's front, so the march cannot know the space behind it is empty and reports a hit. Engines guess a thickness behind each surface; HDRP exposes it as Object Thickness. Computed from the drawn geometry.</figcaption>

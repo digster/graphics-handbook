@@ -91,37 +91,37 @@
 <rect class="f-surface s-strong" x="806" y="76" width="66" height="20" rx="4"/>
 <text class="t-small t-strong" x="812" y="90">4 · 200 m</text>
 <text class="t-small t-muted end" x="722" y="106.3">beyond 200 m: no shadows</text>
-<text class="t-small t-muted" x="28" y="222">Each grid cell is 64 × 64 shadow texels. Near the camera it is under a metre; past 77 m it is 12.5 m.</text>
+<text class="t-halo on-sunken t-small" x="28" y="222">Each grid cell is 64 × 64 shadow texels. Near the camera it is under a metre; past 77 m it is 12.5 m.</text>
 <text class="t-caps" x="20" y="268">THE FOUR SHADOW MAPS · SAME SIZE IN MEMORY, VERY DIFFERENT AREAS</text>
 <rect class="f-acc" fill-opacity="0.42" x="20" y="284" width="96" height="96"/>
 <path class="s-acc" stroke-opacity="0.45" stroke-width="0.8" d="M32,284V380M20,296H116M44,284V380M20,308H116M56,284V380M20,320H116M68,284V380M20,332H116M80,284V380M20,344H116M92,284V380M20,356H116M104,284V380M20,368H116"/>
 <rect class="s-acc w15" x="20" y="284" width="96" height="96"/>
 <text class="t-head" x="126" y="300">Cascade 1</text>
 <text class="t-small" x="126" y="318">1.0 m to 16 m</text>
-<text class="t-small" x="126" y="334">covers 31 m square</text>
+<text class="t-small" x="126" y="334">31 m square</text>
 <text class="t-small t-acc t-strong" x="126" y="350">texel 1.5 cm</text>
 <rect class="f-acc" fill-opacity="0.3" x="240" y="284" width="96" height="96"/>
 <path class="s-acc" stroke-opacity="0.45" stroke-width="0.8" d="M252,284V380M240,296H336M264,284V380M240,308H336M276,284V380M240,320H336M288,284V380M240,332H336M300,284V380M240,344H336M312,284V380M240,356H336M324,284V380M240,368H336"/>
 <rect class="s-acc w15" x="240" y="284" width="96" height="96"/>
 <text class="t-head" x="346" y="300">Cascade 2</text>
 <text class="t-small" x="346" y="318">16 m to 36 m</text>
-<text class="t-small" x="346" y="334">covers 71 m square</text>
+<text class="t-small" x="346" y="334">71 m square</text>
 <text class="t-small t-acc t-strong" x="346" y="350">texel 3.5 cm</text>
 <rect class="f-acc" fill-opacity="0.2" x="460" y="284" width="96" height="96"/>
 <path class="s-acc" stroke-opacity="0.45" stroke-width="0.8" d="M472,284V380M460,296H556M484,284V380M460,308H556M496,284V380M460,320H556M508,284V380M460,332H556M520,284V380M460,344H556M532,284V380M460,356H556M544,284V380M460,368H556"/>
 <rect class="s-acc w15" x="460" y="284" width="96" height="96"/>
 <text class="t-head" x="566" y="300">Cascade 3</text>
 <text class="t-small" x="566" y="318">36 m to 77 m</text>
-<text class="t-small" x="566" y="334">covers 155 m square</text>
+<text class="t-small" x="566" y="334">155 m square</text>
 <text class="t-small t-acc t-strong" x="566" y="350">texel 7.6 cm</text>
 <rect class="f-acc" fill-opacity="0.12" x="680" y="284" width="96" height="96"/>
 <path class="s-acc" stroke-opacity="0.45" stroke-width="0.8" d="M692,284V380M680,296H776M704,284V380M680,308H776M716,284V380M680,320H776M728,284V380M680,332H776M740,284V380M680,344H776M752,284V380M680,356H776M764,284V380M680,368H776"/>
 <rect class="s-acc w15" x="680" y="284" width="96" height="96"/>
 <text class="t-head" x="786" y="300">Cascade 4</text>
 <text class="t-small" x="786" y="318">77 m to 200 m</text>
-<text class="t-small" x="786" y="334">covers 400 m square</text>
+<text class="t-small" x="786" y="334">400 m square</text>
 <text class="t-small t-acc t-strong" x="786" y="350">texel 19.5 cm</text>
-<text class="t-small t-muted" x="20" y="406">Every map is 2048 × 2048 texels. Splits: practical scheme, blend 0.75, over a 200 m shadow distance; 90° field of view; maps fitted around each slice's enclosing circle.</text>
+<text class="t-tight t-small t-muted" x="20" y="406">Every map is 2048 × 2048 texels. Splits: practical scheme, blend 0.75, over a 200 m shadow distance; 90° field of view; maps fitted around each slice's enclosing circle.</text>
 </svg>
               </div>
               <figcaption><b>Four maps of the same size, spread over four very different areas.</b> The ground near the camera fills most of the screen, so it gets a map of its own with 1.5 cm texels. Each cascade further out covers a bigger square with the same 2048 × 2048 texels, so its texels are coarser, but it is further away and fills far fewer pixels. On screen the grid cells stay roughly the same size; in the world they grow from under a metre to 12.5 m. Computed for the settings named under the maps.</figcaption>
@@ -622,7 +622,7 @@
                     <text class="t-small t-muted mid" x="310" y="200">book, 4 cm</text>
                     <line class="s-lit w15" x1="420" y1="73" x2="252" y2="170" marker-end="url(#con-arr)"/>
                     <line class="s-lit dash" x1="250" y1="172" x2="167" y2="220"/>
-                    <text class="t-small t-lit t-strong" x="352" y="80">sun, 30° up</text>
+                    <text class="t-tight t-small t-lit t-strong" x="352" y="80">sun, 30° up</text>
                     <rect class="f-shade" fill-opacity="0.18" x="167" y="220" width="83" height="22"/>
                     <rect class="f-shade" fill-opacity="0.6" x="164" y="220" width="54" height="10"/>
                     <path class="s-ink" d="M164,232 V238 M182,232 V238 M200,232 V238 M218,232 V238"/>
@@ -659,7 +659,7 @@
                     <text class="t-small" x="470" y="58">Steps 1 to 3 are in front of what</text>
                     <text class="t-small" x="470" y="74">the camera sees. Step 4 is behind</text>
                     <text class="t-small" x="470" y="90">the book's face, so P is shadowed.</text>
-                    <text class="t-small t-muted" x="470" y="282">The march only knows what is on screen, and assumes a thickness behind each surface.</text>
+                    <text class="t-tight t-small t-muted" x="470" y="282">The march only knows what is on screen, and assumes a thickness behind each surface.</text>
                   </svg>
                 </div>
                 <figcaption><b>A tiny trace in screen space restores the contact.</b> Unreal marches the depth buffer from each pixel towards the light over the light's Contact Shadow Length, where 1 means the whole screen. The number of samples stays constant, so longer rays are noisier. HDRP's Contact Shadows override marches up to 24 lights; its documentation gives a cost of roughly 0.5 to 1.3 ms on a base PlayStation 4 at 1080p. Sony's Bend Studio shipped the technique for sunlight in Days Gone.</figcaption>

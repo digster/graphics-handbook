@@ -41,7 +41,7 @@ svg.dg text {
    and an explicit font-size="..." attribute on a <text> take precedence.
    (A plain "svg.dg text { font-size }" rule silently beat the attribute.) */
 svg.dg :where(text:not([font-size])) {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ---------- Text roles ---------- */
@@ -52,15 +52,15 @@ svg.dg .t-mono {
 
 svg.dg .t-caps {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   fill: var(--muted);
 }
 
 svg.dg .t-head {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 svg.dg .t-strong {
@@ -68,8 +68,65 @@ svg.dg .t-strong {
 }
 
 svg.dg .t-small {
+  font-size: 12px;
+}
+
+/* One step smaller, for a label that has no room at the normal size.
+   Diagrams are drawn about 900 units wide and shown a little smaller, so
+   prefer moving or shortening a label to using this. */
+svg.dg .t-tight {
+  font-size: 12px;
+}
+
+svg.dg .t-small.t-tight,
+svg.dg .t-caps.t-tight {
   font-size: 10.5px;
 }
+
+svg.dg .t-caps.t-tight {
+  letter-spacing: 0.04em;
+}
+
+svg.dg .t-head.t-tight {
+  font-size: 13px;
+}
+
+/* Thumbnails are drawn at their real size, and interactives lay themselves
+   out around the smaller labels. */
+.thumb svg.dg :where(text:not([font-size])),
+.demo svg.dg :where(text:not([font-size])) {
+  font-size: 12px;
+}
+
+.thumb svg.dg .t-small,
+.thumb svg.dg .t-caps,
+.demo svg.dg .t-small,
+.demo svg.dg .t-caps {
+  font-size: 10.5px;
+}
+
+.thumb svg.dg .t-head,
+.demo svg.dg .t-head {
+  font-size: 13px;
+}
+
+/* A label that a line has to pass: an outline in the background colour
+   keeps it readable, as on maps. The label must come after the line in the
+   markup. Add on-* when the label sits on a tinted shape. */
+svg.dg .t-halo {
+  paint-order: stroke;
+  stroke: var(--halo, var(--surface));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+svg.dg .on-bg { --halo: var(--bg); }
+svg.dg .on-sunken { --halo: var(--sunken); }
+svg.dg .on-solid { --halo: var(--solid); }
+svg.dg .on-acc-soft { --halo: var(--accent-soft); }
+svg.dg .on-geo-soft { --halo: var(--geo-soft); }
+svg.dg .on-lit-soft { --halo: var(--lit-soft); }
+svg.dg .on-pix-soft { --halo: var(--pix-soft); }
 
 svg.dg .t-muted {
   fill: var(--muted);

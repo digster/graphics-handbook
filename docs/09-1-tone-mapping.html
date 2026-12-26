@@ -78,24 +78,22 @@
                   </g>
                   <text class="t-small mid" x="109.8" y="54">inside the arch</text>
                   <text class="t-small mid" x="277.2" y="54">wall in shade</text>
-                  <text class="t-small end" x="485" y="54">sunlit wall</text>
+                  <text class="t-halo t-small end" x="485" y="54">sunlit wall</text>
                   <text class="t-small" x="572" y="54">sky</text>
                   <text class="t-small mid" x="747.6" y="54">lantern flame</text>
 
                   <g class="s-acc" stroke-opacity="0.5">
                     <line x1="109.8" y1="76" x2="171.4" y2="170"/><line x1="277.2" y1="76" x2="368.8" y2="170"/><line x1="491.4" y1="76" x2="840" y2="170"/><line x1="565.3" y1="76" x2="840" y2="170"/><line x1="747.6" y1="76" x2="840" y2="170"/>
                   </g>
-                  <text class="t-caps" x="60" y="164">NO TONE MAP · EVERYTHING ABOVE 1 CLIPS</text>
-                  <rect x="60" y="172" width="780" height="22" fill="url(#pic-scr)"/>
+                                    <rect x="60" y="172" width="780" height="22" fill="url(#pic-scr)"/>
                   <rect class="s-strong" x="60" y="172" width="780" height="22"/>
                   <g class="f-acc"><circle cx="171.4" cy="183" r="5"/><circle cx="368.8" cy="183" r="5"/></g>
                   <circle class="f-pix" cx="840" cy="183" r="7"/>
-                  <text class="t-small t-pix t-strong end" x="830" y="212">sunlit wall, sky and flame: all the same white</text>
-
+                  
                   <g class="s-acc" stroke-opacity="0.5">
                     <path d="M109.8,76 C109.8,130 107.5,200 107.5,262"/><path d="M277.2,76 C277.2,140 350.5,200 350.5,262"/><path d="M491.4,76 C491.4,150 781.1,210 781.1,262"/><path d="M565.3,76 C565.3,150 819.5,210 819.5,262"/><path d="M747.6,76 C747.6,150 840,210 840,262"/>
                   </g>
-                  <text class="t-caps" x="60" y="256">WITH A TONE CURVE (ACES FIT)</text>
+                  <text class="t-halo t-caps" x="60" y="256">WITH A TONE CURVE (ACES FIT)</text>
                   <rect x="60" y="264" width="780" height="22" fill="url(#pic-scr)"/>
                   <rect class="s-strong" x="60" y="264" width="780" height="22"/>
                   <g class="f-acc"><circle cx="107.5" cy="275" r="5"/><circle cx="350.5" cy="275" r="5"/><circle cx="781.1" cy="275" r="5"/><circle cx="819.5" cy="275" r="5"/><circle cx="840" cy="275" r="5"/></g>
@@ -103,6 +101,8 @@
                   <text class="t-small t-acc t-strong end" x="840" y="306">white</text>
                   <text class="t-small" x="420" y="306">the bright parts get their own values; only the flame reaches white</text>
                   <text class="t-small t-muted" x="60" y="330">Screen bars run from black to white in stored values. Scene values from the tone curve lab in step 6, at exposure 0.</text>
+                  <text class="t-halo t-small t-pix t-strong end" x="830" y="212">sunlit wall, sky and flame: all the same white</text>
+                  <text class="t-halo t-caps" x="60" y="164">NO TONE MAP · EVERYTHING ABOVE 1 CLIPS</text>
                 </svg>
               </div>
               <figcaption><b>The scene has more light than the screen has values.</b> These five parts of one sunny scene span more than 10 stops, a factor of nearly 2,000. Cut off at the screen's white, three of them become the same flat white. A tone curve gives up a little contrast in the bright parts so every part keeps a value of its own.</figcaption>
@@ -166,11 +166,11 @@
                     </g>
                     <text class="t-small" x="120" y="96">night sky</text>
                     <text class="t-small end" x="358" y="40">sunrise or sunset scene</text>
-                    <text class="t-small end" x="439" y="68">overcast scene</text>
-                    <text class="t-small end" x="487" y="96">sunlit scene</text>
+                    <text class="t-tight t-small end" x="439" y="68">overcast scene</text>
+                    <text class="t-halo t-small end" x="487" y="96">sunlit scene</text>
                     <text class="t-small" x="512" y="40">clear sky, noon</text>
                     <text class="t-small" x="574" y="68">frosted bulb</text>
-                    <text class="t-small" x="611" y="96">sun at horizon</text>
+                    <text class="t-halo t-small" x="611" y="96">sun at horizon</text>
                     <text class="t-small" x="671" y="40">lamp filament</text>
                     <text class="t-small end" x="795" y="68">sun at noon</text>
 

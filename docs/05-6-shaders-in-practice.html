@@ -86,7 +86,7 @@
                   <line class="s-muted" x1="264" y1="474" x2="282" y2="474" marker-end="url(#pic-arr)"/>
                   <rect class="f-acc-soft s-acc w15" x="286" y="450" width="196" height="48" rx="4"/>
                   <text class="t-strong t-acc mid" x="384" y="470">Main pass: this shader</text>
-                  <text class="t-small mid" x="384" y="488">2,073,600 runs for a full 1080p screen</text>
+                  <text class="t-tight t-small mid" x="384" y="488">2,073,600 runs for a full 1080p screen</text>
                   <line class="s-muted" x1="484" y1="474" x2="502" y2="474" marker-end="url(#pic-arr)"/>
                   <rect class="f-pix-soft s-pix" x="506" y="454" width="136" height="40" rx="10"/>
                   <text class="t-small mid" x="574" y="478">HDR colour + depth</text>
@@ -484,7 +484,7 @@
                     <rect class="f-pix-soft s-pix" x="236" y="34" width="100" height="50" rx="10"/><text class="t-small t-strong mid" x="286" y="54">G-buffer ×3</text><text class="t-small t-muted mid" x="286" y="72">RGBA8 · 24.9 MB</text>
                     <rect class="f-pix-soft s-pix" x="344" y="34" width="90" height="50" rx="10"/><text class="t-small t-strong mid" x="389" y="54">AO</text><text class="t-small t-muted mid" x="389" y="72">R8 · 2.1 MB</text>
                     <rect class="f-pix-soft s-pix" x="470" y="34" width="190" height="50" rx="10"/><text class="t-small t-strong mid" x="565" y="54">HDR colour</text><text class="t-small t-muted mid" x="565" y="72">RGBA16F · 16.6 MB</text>
-                    <rect class="f-pix-soft s-pix" x="680" y="34" width="90" height="50" rx="10"/><text class="t-small t-strong mid" x="725" y="54">bloom</text><text class="t-small t-muted mid" x="725" y="72">half size · 4.1 MB</text>
+                    <rect class="f-pix-soft s-pix" x="680" y="34" width="90" height="50" rx="10"/><text class="t-tight t-small t-strong mid" x="725" y="54">bloom</text><text class="t-tight t-small t-muted mid" x="725" y="72">half size · 4.1 MB</text>
 
                     <!-- passes -->
                     <rect class="f-surface s-strong" x="20" y="150" width="96" height="44" rx="4"/><text class="t-small t-strong mid" x="68" y="176">Shadow</text>
@@ -498,7 +498,7 @@
 
                     <!-- render targets, bottom row -->
                     <rect class="f-pix-soft s-pix" x="128" y="276" width="96" height="50" rx="10"/><text class="t-small t-strong mid" x="176" y="296">depth</text><text class="t-small t-muted mid" x="176" y="314">D32 · 8.3 MB</text>
-                    <rect class="f-pix-soft s-pix" x="790" y="276" width="90" height="50" rx="10"/><text class="t-small t-strong mid" x="835" y="296">final image</text><text class="t-small t-muted mid" x="835" y="314">RGBA8 · 8.3 MB</text>
+                    <rect class="f-pix-soft s-pix" x="790" y="276" width="90" height="50" rx="10"/><text class="t-tight t-small t-strong mid" x="835" y="296">final image</text><text class="t-tight t-small t-muted mid" x="835" y="314">RGBA8 · 8.3 MB</text>
 
                     <!-- writes: solid ink -->
                     <path class="s-ink w15" d="M68,148 V88" marker-end="url(#pg-w)"/>
@@ -551,7 +551,7 @@
                     <rect class="f-acc-soft s-acc" x="616" y="110" width="128" height="16" rx="3"/><text class="t-small t-acc t-strong" x="626" y="122">bloom 4.1 MB</text>
                     <text class="t-small" x="20" y="146">AO 2.1 MB</text><rect class="f-pix-soft s-pix" x="406" y="134" width="128" height="16" rx="3"/>
                     <text class="t-small" x="20" y="170">HDR colour 16.6 MB</text><rect class="f-pix-soft s-pix" x="476" y="158" width="268" height="16" rx="3"/>
-                    <text class="t-small t-muted" x="20" y="194">debug view</text><rect class="s-muted dash" x="616" y="182" width="58" height="16" rx="3"/><text class="t-small t-muted end" x="604" y="194">a pass whose output nothing reads is removed</text>
+                    <text class="t-small t-muted" x="20" y="194">debug view</text><rect class="s-muted dash" x="616" y="182" width="58" height="16" rx="3"/><text class="t-halo t-small t-muted end" x="604" y="194">a pass whose output nothing reads is removed</text>
                     <text class="t-small t-acc" x="760" y="122">reuses the</text>
                     <text class="t-small t-acc" x="760" y="136">G-buffer's memory</text>
                     <line class="s-strong" x1="190" y1="236" x2="750" y2="236"/>
