@@ -308,7 +308,7 @@
                     <th scope="row">Texture streaming</th>
                     <td><code>r.Streaming.PoolSize</code> in MB (0 is unlimited); <code>r.Streaming.LimitPoolSizeToVRAM</code> caps it at the GPU memory available.</td>
                     <td>Mipmap Streaming: Quality settings, <strong>Memory Budget</strong> in MB, which also counts textures that do not stream; <strong>Max Level Reduction</strong> limits how far it drops.</td>
-                    <td>None in 4.7; every mip loads. Godot 4.8, in beta, adds texture streaming (<a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3</a>).</td>
+                    <td>New in 4.8 and off by default, with a memory budget; before that every mip loads (<a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3</a>).</td>
                   </tr>
                   <tr>
                     <th scope="row">World streaming</th>
@@ -434,6 +434,7 @@
               <li>Microsoft DirectX blog: <a href="https://devblogs.microsoft.com/directx/directstorage-is-coming-to-pc/">DirectStorage is coming to PC</a> (request counts and batching), <a href="https://devblogs.microsoft.com/directx/directstorage-1-1-now-available/">DirectStorage 1.1</a> (GPU decompression with GDeflate), <a href="https://devblogs.microsoft.com/directx/directstorage-1-4-release-adds-support-for-zstandard/">DirectStorage 1.4 preview</a> (Zstandard) and the <a href="https://devblogs.microsoft.com/directx/directstorage-api-downloads">DirectStorage SDK downloads</a>.</li>
               <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/windows/win32/direct3d12/residency">Residency</a> (Direct3D 12): the video memory budget and what happens over it.</li>
               <li>Xbox Wire, <a href="https://news.xbox.com/en-us/2020/03/16/xbox-series-x-tech/">Xbox Series X specifications</a> and <a href="https://news.xbox.com/en-us/2020/07/14/a-closer-look-at-xbox-velocity-architecture/">A closer look at Xbox Velocity Architecture</a>; PlayStation Blog, <a href="https://blog.playstation.com/2020/03/18/unveiling-new-details-of-playstation-5-hardware-technical-specs/">PlayStation 5 technical specs</a>.</li>
+              <li><a href="https://godotengine.org/releases/4.8/">Godot 4.8 release page</a>, Godot Engine, December 2026.</li>
             </ul>
           </section>
 

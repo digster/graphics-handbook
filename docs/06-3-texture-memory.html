@@ -852,13 +852,13 @@
                     <th scope="row">Streaming</th>
                     <td>The texture streamer raises and lowers each texture's resolution as the camera moves. <strong>Never Stream</strong> opts a texture out.</td>
                     <td><strong>Mipmap Streaming</strong> in Quality settings, plus <strong>Stream Mipmap Levels</strong> and a <strong>Priority</strong> per texture. <strong>Max Level Reduction</strong> limits how many mips it may drop.</td>
-                    <td>None in 4.7: every mip loads. Godot 4.8, in beta in November 2026, adds mip-level streaming with a <strong>Texture2D Streamed</strong> import type.</td>
+                    <td>New in 4.8, off by default: <code>rendering/textures/streaming/enabled</code>, in Forward+ and Mobile, for textures imported with streaming support. Earlier versions load every mip.</td>
                   </tr>
                   <tr>
                     <th scope="row">Pool or budget</th>
                     <td><code>r.Streaming.PoolSize</code> in MB; 0 means unlimited. <code>stat streaming</code> shows the pool, the required pool and wanted mips.</td>
                     <td><strong>Memory Budget</strong> in Quality settings covers streaming and non-streaming textures. <code>Texture.desiredTextureMemory</code> shows what streaming wants.</td>
-                    <td>No pool in 4.7; the 4.8 streaming system has project settings and a <code>TextureStreaming</code> singleton.</td>
+                    <td><code>memory_budget_mb</code>, 512 by default, once <code>memory_budget_enabled</code> is on. An experimental <code>TextureStreaming</code> singleton changes the budget while the game runs.</td>
                   </tr>
                   <tr>
                     <th scope="row">Virtual texturing</th>
@@ -875,7 +875,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp" id="engine-stamp">Names checked against the documentation for Unreal Engine 5.7 (compression setting descriptions from the Unreal Python API reference for 5.8), Unity 6.6 and Godot 4.7, plus the Godot 4.8 dev 5 and beta 4 announcements, in November 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
+            <p class="stamp" id="engine-stamp">Names checked against the documentation for Unreal Engine 5.7 (compression setting descriptions from the Unreal Python API reference for 5.8), Unity 6.6 and Godot 4.7, in November 2026, and Godot 4.8 for texture streaming, in December 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
             <aside class="note" data-kind="warning">
               <p class="note-label">Same name, different meaning</p>
               <p>"Compression" can mean three things in an engine: the GPU format (VRAM), packaging compression (disk and download) and Unity's Crunch, which shrinks files on disk on top of the GPU format. When someone reports a saving, ask which one changed.</p>
@@ -981,7 +981,7 @@ Find out whether this is the memory budget or loading speed. Report Texture.desi
               <li><a href="https://docs.unity.com/en-us/engine/current/manual/materials-and-shaders/textures/textures-getting-started/texture-compression-formats/texture-choose-format-by-platform">Choose a GPU texture format by platform</a> and <a href="https://docs.unity.com/en-us/engine/current/manual/materials-and-shaders/textures/textures-getting-started/texture-compression-formats/texture-formats-reference">GPU texture formats reference</a>, Unity 6.6 manual.</li>
               <li><a href="https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/textures/texture-loading/texture-streaming/configure">Configure mipmap streaming</a> and <a href="https://docs.unity.com/en-us/engine/current/manual/materials-and-shaders/textures/texture-loading/svt-streaming-virtual-texturing/svt-how-it-works">How Streaming Virtual Texturing works</a>, Unity 6.6 manual.</li>
               <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/texture-streaming-configuration-in-unreal-engine?application_version=5.7">Texture Streaming Configuration</a>, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/streaming-virtual-texturing-in-unreal-engine?application_version=5.7">Streaming Virtual Texturing</a> and <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/texture-asset-editor-in-unreal-engine?application_version=5.7">Texture Asset Editor</a>, Unreal Engine 5.7 documentation.</li>
-              <li><a href="https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html">Importing images</a>, Godot 4.7 documentation, and <a href="https://godotengine.org/article/dev-snapshot-godot-4-8-dev-5/">Dev snapshot: Godot 4.8 dev 5</a>, which introduced texture streaming.</li>
+              <li><a href="https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html">Importing images</a>, Godot 4.7 documentation; <a href="https://godotengine.org/releases/4.8/">Godot 4.8 release page</a> and <a href="https://docs.godotengine.org/en/stable/classes/class_projectsettings.html">ProjectSettings</a>, Godot 4.8 documentation, for texture streaming.</li>
             </ul>
           </section>
 

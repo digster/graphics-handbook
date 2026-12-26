@@ -291,7 +291,7 @@
 
             <div class="step">
               <h3 class="step-title" id="ssao"><span class="step-num">4</span> SSAO: test random points</h3>
-              <p><dfn class="term" data-term="ssao">SSAO</dfn>, screen-space ambient occlusion, was introduced by Crytek for Crysis in 2007. For each pixel it scatters a handful of <a class="term" data-term="sample-point" href="glossary.html#sample-point">sample points</a> in the half-sphere above the surface, typically 8 to 16, and checks each against the depth buffer. A point that lies behind the stored surface is inside geometry, so it counts as blocked. The share of unblocked points is the visibility.</p>
+              <p><dfn class="term" data-term="ssao">SSAO</dfn>, screen-space ambient occlusion, was introduced by Crytek for Crysis in 2007. For each pixel it scatters a handful of <a class="term" data-term="sample-point" href="glossary.html#sample-point">sample points</a> nearby, typically 8 to 16, and checks each against the depth buffer. Crytek sampled the surroundings of the pixel; most versions since keep the samples in the half-sphere above the surface, as drawn here. A point that lies behind the stored surface is inside geometry, so it counts as blocked. The share of unblocked points is the visibility.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 880 240" role="img" aria-label="A point P on the floor next to a step. Twelve sample points are scattered in the half circle above P. The three that fall inside the step are filled in rose and count as blocked; the nine in open air are hollow. Visibility is nine out of twelve, 75 percent.">
@@ -747,7 +747,7 @@
                     <td>SSAO by default. GTAO with the console variable <code>r.AmbientOcclusion.Method 1</code>; it runs at half resolution by default (<code>r.GTAO.Downsample</code>).</td>
                     <td>SSAO, with a choice of noise pattern.</td>
                     <td>A horizon-based method; HDRP's source implements it as GTAO.</td>
-                    <td>Adaptive SSAO, a horizon-based method derived from Intel's ASSAO.</td>
+                    <td>Adaptive SSAO, a horizon-based method derived from Intel's ASSAO. Since 4.8, Forward+ can add a multi-bounce approximation, on by default in new projects.</td>
                   </tr>
                   <tr>
                     <th scope="row">Where</th>
@@ -779,7 +779,7 @@
                   </tr>
                   <tr>
                     <th scope="row">Ray-traced AO</th>
-                    <td>Post Process Volume group <strong>Ray Tracing Ambient Occlusion</strong>. Needs hardware ray tracing support enabled and DirectX 12.</td>
+                    <td>Post Process Volume group <strong>Ray Tracing Ambient Occlusion</strong>. Needs hardware ray tracing support enabled and DirectX 12. A legacy pass: 5.9 needs <code>r.RayTracing.AmbientOcclusion.Supported</code> set, and Epic plans to remove it.</td>
                     <td>None in URP.</td>
                     <td>The <strong>Ray Tracing</strong> checkbox on the same override switches to RTAO.</td>
                     <td>No ray-traced option in the Environment settings.</td>
@@ -794,7 +794,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp">Names checked against the documentation for Unreal Engine 5.6 and 5.7, Unity 6.6 with HDRP 17.6, and Godot 4.7 in November 2026. Search for the setting in your version's documentation if it has moved.</p>
+            <p class="stamp">Names checked against the documentation for Unreal Engine 5.6 and 5.7, Unity 6.6 with HDRP 17.6, and Godot 4.7 in November 2026, with the Unreal 5.9 and Godot 4.8 release notes in December 2026. Search for the setting in your version's documentation if it has moved.</p>
           </section>
 
           <!-- ============ 7. Say it to your AI ============ -->
@@ -890,6 +890,8 @@ Every prop already has a baked AO map. We want screen-space AO only for contact 
               <li>Filip Strugar and Steve Mccalla, <a href="https://github.com/GameTechDev/XeGTAO">XeGTAO</a>, Intel. An open-source GTAO implementation with published timings; archived in 2024.</li>
               <li><a href="https://github.com/GPUOpen-Effects/FidelityFX-CACAO">FidelityFX CACAO</a>, AMD. An AO technique based on Intel's ASSAO.</li>
               <li>Engine references: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine?application_version=5.7">Unreal post process effects</a>, <a href="https://docs.unity.com/en-us/engine/6000.6/manual/lighting-overview/lighting/shadows-in-urp/post-processing-ssao/ssao-renderer-feature-reference">URP SSAO Renderer Feature</a>, <a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.6/manual/reference-ambient-occlusion.html">HDRP Ambient Occlusion override</a>, <a href="https://docs.godotengine.org/en/stable/classes/class_environment.html">Godot Environment</a>.</li>
+              <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes">Unreal Engine 5.9 release notes</a>, Epic Games.</li>
+              <li><a href="https://godotengine.org/releases/4.8/">Godot 4.8 release page</a>, Godot Engine, December 2026.</li>
             </ul>
           </section>
 

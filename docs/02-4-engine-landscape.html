@@ -296,7 +296,7 @@
                     <text x="30" y="226">TAA and FSR2</text>
                     <circle class="f-acc" cx="397" cy="222" r="6"/><circle class="s-muted w15" cx="590" cy="222" r="6"/><circle class="s-muted w15" cx="783" cy="222" r="6"/>
                     <text x="30" y="254">Decals</text>
-                    <circle class="f-acc" cx="397" cy="250" r="6"/><circle class="f-acc" cx="590" cy="250" r="6"/><circle class="s-muted w15" cx="783" cy="250" r="6"/>
+                    <circle class="f-acc" cx="397" cy="250" r="6"/><circle class="f-acc" cx="590" cy="250" r="6"/><circle class="f-acc" cx="783" cy="250" r="6"/>
                     <text x="30" y="282">Compute shaders</text>
                     <circle class="f-acc" cx="397" cy="278" r="6"/><circle class="f-acc" cx="530" cy="278" r="6"/><text class="t-small t-muted" x="542" y="282">slower on old devices</text><circle class="s-muted w15" cx="783" cy="278" r="6"/>
                     <text x="30" y="310">Baked lightmaps (LightmapGI)</text>
@@ -309,7 +309,7 @@
                     <circle class="f-acc" cx="26" cy="364" r="5"/><text class="t-small" x="36" y="368">supported</text>
                     <circle class="s-muted w15" cx="116" cy="364" r="5"/><text class="t-small" x="126" y="368">not supported</text>
                     <circle class="s-acc w15" cx="226" cy="364" r="5"/><path class="f-acc" d="M226,359 A5,5 0 0 0 226,369 Z"/><text class="t-small" x="236" y="368">partly</text>
-                    <text class="t-small t-muted" x="300" y="368">From Godot 4.7's renderer comparison. Some light limits can be raised in project settings.</text>
+                    <text class="t-small t-muted" x="300" y="368">From Godot 4.8's renderer comparison. Some light limits can be raised in project settings.</text>
                   </svg>
                 </div>
                 <figcaption><b>Godot's three renderers, side by side.</b> Forward+ has every feature but runs only on desktop. Mobile drops screen-space and volumetric effects to stay fast on phones and headsets. Compatibility runs on the oldest hardware and in browsers, at the cost of most modern effects.</figcaption>
@@ -371,7 +371,7 @@
             <div class="step">
               <h3 class="step-title" id="licences"><span class="step-num">5</span> Licences and source access</h3>
               <p>The three engines charge in three different ways. Unreal takes a <dfn class="term" data-term="royalty">royalty</dfn>, a share of each game's revenue. Unity sells a <dfn class="term" data-term="seat-licence">seat licence</dfn> for each person using the editor, priced by the company's size. Godot is <dfn class="term" data-term="open-source">open source</dfn> under the MIT licence and charges nothing.</p>
-              <p>Source access differs too. Unreal's full C++ source is <dfn class="term" data-term="source-available">source-available</dfn>: anyone who links a GitHub account to an Epic account and accepts the licence can read it, change it and build their own version, under Epic's licence, which limits how it may be shared. Unity publishes URP and HDRP and a reference copy of its C# layer; the C++ core comes with Enterprise plans. Godot's whole source is free to read, change and share.</p>
+              <p>Source access differs too. Unreal's full C++ source is <dfn class="term" data-term="source-available">source-available</dfn>: anyone who links a GitHub account to an Epic account and accepts the licence can read it, change it and build their own version. Since the December 2026 licence they may also publish it, changes included, as long as it is clearly labelled as their own modified fork; games made with it still owe Epic's royalty. Unity publishes URP and HDRP and a reference copy of its C# layer; the C++ core comes with Enterprise plans. Godot's whole source is free to read, change and share.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 340" role="img" aria-label="Three licence cards. Unreal Engine: free until a game earns 1 million dollars gross, then 5 percent of gross revenue above that, reported quarterly; 3.5 percent if the game launches on the Epic Games Store first or the same day; Epic Games Store revenue is not counted; full C++ source on GitHub after linking accounts. Unity: Personal free while company revenue and funding stay under 200,000 dollars; Pro 2,310 dollars per seat per year above that; Enterprise required above 25 million; the runtime fee was cancelled on 12 September 2024; C# reference source on GitHub, full source with Enterprise. Godot: nothing to pay; your game is yours; no official console ports because console makers' agreements clash with open source, so third parties port games; all source free to change and share.">
@@ -388,8 +388,8 @@
                     <text class="t-caps" x="36" y="226">SOURCE CODE</text>
                     <text class="t-small" x="36" y="244">Full C++ source on GitHub once you</text>
                     <text class="t-small" x="36" y="260">link accounts and accept the EULA.</text>
-                    <text class="t-small" x="36" y="276">Sharing it is limited by the EULA.</text>
-                    <text class="t-small t-muted" x="36" y="306">Terms as Epic published them, 2024 to 2025</text>
+                    <text class="t-small" x="36" y="276">Forks may be shared if clearly labelled.</text>
+                    <text class="t-small t-muted" x="36" y="306">Terms as reported, December 2026</text>
 
                     <rect class="f-surface s-strong" x="310" y="20" width="280" height="300" rx="8"/>
                     <text class="t-head" x="326" y="46">Unity</text>
@@ -672,10 +672,10 @@
                 <tbody>
                   <tr>
                     <th scope="row">Version checked</th>
-                    <td>5.8. Epic is targeting Unreal Engine 6 Early Access for the end of 2027.</td>
+                    <td>5.9. Epic is targeting Unreal Engine 6 Early Access for the end of 2027.</td>
                     <td>6.6. 6.3 is the current LTS; 6.7 LTS is due at the end of 2026.</td>
                     <td>6.6, as URP.</td>
-                    <td>4.7, with 4.7.x maintenance releases.</td>
+                    <td>4.8, released December 2026.</td>
                   </tr>
                   <tr>
                     <th scope="row">Made by</th>
@@ -736,7 +736,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp" id="engine-stamp">Checked against the Unreal Engine 5.8 documentation, the Unity 6.6 manual, Unity's pricing and 2026 render pipeline strategy pages, and the Godot 4.7 documentation and licence page, in November 2026. Unreal's royalty terms are as Epic published them in 2024 and 2025; check Epic's current licence page before budgeting.</p>
+            <p class="stamp" id="engine-stamp">Checked against the Unreal Engine 5.8 documentation, the Unity 6.6 manual, Unity's pricing and 2026 render pipeline strategy pages, and the Godot 4.7 documentation and licence page, in November 2026. The Unreal 5.9 and Godot 4.8 entries were updated from their release notes in December 2026. Epic changed its licence that month; news reports say the 5% and 3.5% royalty rates stayed the same, and Epic's own licence page is the one to read before budgeting.</p>
           </section>
 
           <!-- ============ 7. Say it to your AI ============ -->
@@ -842,6 +842,9 @@ Task: add a soft glow around the lanterns in the courtyard using a URP Volume.</
               <li><a href="https://www.guerrilla-games.com/decima">Decima</a>, Guerrilla Games.</li>
               <li><a href="https://www.cdprojekt.com/en/media/news/new-witcher-saga-announced-cd-projekt-red-begins-development-on-unreal-engine-5-as-part-of-a-strategic-partnership-with-epic-games/">New Witcher saga announced</a>, CD PROJEKT, 21 March 2022.</li>
               <li><a href="https://news.xbox.com/en-us/2024/10/06/halo-studios-unreal-engine-interview/">Halo Studios interview</a>, Xbox Wire, 6 October 2024.</li>
+              <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes">Unreal Engine 5.9 release notes</a>, Epic Games.</li>
+              <li><a href="https://godotengine.org/releases/4.8/">Godot 4.8 release page</a>, Godot Engine, December 2026.</li>
+              <li><a href="https://www.gamingonlinux.com/2026/12/epic-games-get-more-generous-with-the-new-unreal-engine-5-9-eula/">Epic Games get more generous with the new Unreal Engine 5.9 EULA</a>, GamingOnLinux, December 2026: public source forks, and unchanged royalty rates.</li>
             </ul>
           </section>
 

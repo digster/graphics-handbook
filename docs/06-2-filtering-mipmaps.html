@@ -396,7 +396,7 @@
 <h3>Foliage and fences thin out with distance</h3>
 <dl>
 <div><dt>Cause</dt><dd>Alpha-tested textures average their alpha in the mips, so it falls below the cut-off and whole blades and wires vanish at a distance.</dd></div>
-<div><dt>Ask for</dt><dd>Mipmaps built to preserve alpha coverage, such as Unity's Preserve Coverage and Alpha Cutoff import settings matched to the material's cut-off, and a check at several distances.</dd></div>
+<div><dt>Ask for</dt><dd>Mipmaps built to preserve alpha coverage, such as Unity's Preserve Coverage and Alpha Cutoff import settings, or Godot 4.8's option to preserve <a class="term" data-term="alpha-test" href="glossary.html#alpha-test">alpha test</a> coverage, matched to the material's cut-off, and a check at several distances.</dd></div>
 </dl>
 </article>
 <article class="symptom" id="symptom-pixel-art-looks-smeared">
@@ -549,6 +549,7 @@ Check, for the cobblestone textures and their materials: whether mipmaps were ge
               <li><a href="https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/textures/textures-getting-started/texture-mipmaps-introduction">Mipmaps</a>, Unity 6.6 manual. How the GPU picks levels, trilinear blending and mipmap bias.</li>
               <li><a href="https://docs.godotengine.org/en/stable/classes/class_projectsettings.html">ProjectSettings</a>, Godot Engine class reference. Anisotropic level, mipmap bias and the nearest mipmap filter.</li>
               <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine?application_version=5.7">Scalability reference</a>, Unreal Engine 5.7 documentation. Texture quality levels, r.MaxAnisotropy and streaming mip bias.</li>
+              <li><a href="https://godotengine.org/releases/4.8/">Godot 4.8 release page</a>, Godot Engine, December 2026.</li>
             </ul>
           </section>
 

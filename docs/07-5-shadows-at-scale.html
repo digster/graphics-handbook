@@ -923,7 +923,7 @@
                     <td>Contact Shadow Length per light, 0 (off) by default; optionally in world units.</td>
                     <td>Not available.</td>
                     <td>Contact Shadows Volume override plus a per-light switch; up to 24 lights.</td>
-                    <td>Not in 4.7. The 4.8 beta adds screen-space contact shadows for directional lights.</td>
+                    <td>New in 4.8, for directional lights in Forward+: <code>contact_shadow/enabled</code> in the project settings, off by default, then <code>shadow_contact_shadows_allow</code> per light.</td>
                   </tr>
                   <tr>
                     <th scope="row">Characters and ray tracing</th>
@@ -935,7 +935,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp" id="engine-stamp">Names and defaults checked against the documentation for Unreal Engine 5.8, Unity 6.6 (6000.6) for URP, HDRP 17.6, and Godot 4.7, with the Godot 4.8 dev 6 release notes for its contact shadows, in November 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
+            <p class="stamp" id="engine-stamp">Names and defaults checked against the documentation for Unreal Engine 5.8, Unity 6.6 (6000.6) for URP, HDRP 17.6, and Godot 4.7, in November 2026, with Godot 4.8 for its contact shadows and the Unreal 5.9 release notes in December 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
             <aside class="note" data-kind="warning">
               <p class="note-label">Virtual shadow maps change the rules</p>
               <p>In Unreal, per-light Shadow Bias and Shadow Slope Bias do not affect virtual shadow maps, cascade settings only apply with classic shadow maps, and Capsule Direct Shadow is not rendered with them. Epic's documentation calls virtual shadow maps a likely poor fit for projects that do not use Nanite. Check which method a project uses before tuning anything in this chapter.</p>
@@ -1032,8 +1032,9 @@ Find the cause. Report virtual shadow map page statistics with wind on and off: 
               <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/virtual-shadow-maps-in-unreal-engine?application_version=5.8">Virtual Shadow Maps</a>, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/directional-lights-in-unreal-engine?application_version=5.8">Directional Lights</a>, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/contact-shadows-in-unreal-engine?application_version=5.8">Contact Shadows</a>, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/distance-field-soft-shadows-in-unreal-engine?application_version=5.8">Distance Field Soft Shadows</a>, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/mesh-distance-fields-in-unreal-engine?application_version=5.8">Mesh Distance Fields</a> and <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/capsule-shadows-overview-in-unreal-engine?application_version=5.8">Capsule Shadows</a>, Unreal Engine 5.8 documentation.</li>
               <li><a href="https://docs.unity.com/en-us/engine/current/manual/lighting-overview/shadows/shadow-realtime/shadow-cascades/implementation-details">Implementation details of shadow cascades</a>, <a href="https://docs.unity.com/en-us/engine/current/manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset">Universal Render Pipeline asset reference</a> and <a href="https://docs.unity.com/en-us/engine/current/manual/render-pipelines/choose-a-render-pipeline/feature-comparison">Render pipeline feature comparison</a>, Unity 6.6 manual.</li>
               <li><a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.6/manual/Shadows-in-HDRP.html">Shadows in HDRP</a>, <a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.6/manual/reference-shadows-volume-override.html">Shadows volume override reference</a>, <a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.6/manual/Override-Contact-Shadows.html">Contact Shadows</a> and <a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.6/manual/Ray-Traced-Shadows.html">Ray-traced shadows</a>, HDRP 17.6.</li>
-              <li><a href="https://docs.godotengine.org/en/4.7/classes/class_directionallight3d.html">DirectionalLight3D</a> and <a href="https://docs.godotengine.org/en/4.7/tutorials/3d/lights_and_shadows.html">3D lights and shadows</a>, Godot 4.7 documentation; <a href="https://godotengine.org/article/dev-snapshot-godot-4-8-dev-6/">Dev snapshot: Godot 4.8 dev 6</a>, Godot Engine.</li>
+              <li><a href="https://docs.godotengine.org/en/4.7/classes/class_directionallight3d.html">DirectionalLight3D</a> and <a href="https://docs.godotengine.org/en/4.7/tutorials/3d/lights_and_shadows.html">3D lights and shadows</a>, Godot 4.7 documentation; <a href="https://docs.godotengine.org/en/stable/classes/class_projectsettings.html">ProjectSettings</a>, Godot 4.8 documentation, for contact shadows.</li>
               <li><a href="https://www.bendstudio.com/blog/inside-bend-screen-space-shadows/">Inside Bend: Screen Space Shadows</a>, Bend Studio. The screen-space sun shadows of Days Gone, with a SIGGRAPH 2023 talk and sample code.</li>
+              <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes">Unreal Engine 5.9 release notes</a>, Epic Games.</li>
             </ul>
           </section>
 

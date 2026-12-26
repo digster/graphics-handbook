@@ -3,5 +3,6 @@
   "asOf": "2026-12-26",
   "Unreal Engine": "5.9",
   "Unity": "6.6",
-  "Godot": "4.8"
+  "Godot": "4.8",
+  "reviewed": "Release notes for Unreal 5.9 and Godot 4.8 were read on this date and every affected engine row was updated. Stamps still name the version whose full documentation was read."
 }
