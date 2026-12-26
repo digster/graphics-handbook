@@ -1200,6 +1200,377 @@ details.fold .fold-body p {
   white-space: nowrap;
 }
 
+/* Figures made of words: tables, cards, checklists and code. They are HTML
+   rather than drawings so the text stays full size, wraps on phones, and can
+   be selected and copied. */
+.fig-title,
+.fig-table caption {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+}
+
+.fig-table caption {
+  padding: var(--sp-3) 0.9rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.fig-table thead th {
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  white-space: normal;
+}
+
+.fig-table th,
+.fig-table td {
+  min-width: 8.5rem;
+}
+
+.fig-table small,
+.fig-cards small,
+.check-head small {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Row names stay in view while a wide table scrolls sideways. */
+.fig-table tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.fig-table tbody tr:nth-child(odd) > * {
+  background: color-mix(in srgb, var(--sunken) 55%, var(--surface));
+}
+
+.fig-table.is-center th:not(:first-child),
+.fig-table.is-center td:not(:first-child, :last-child),
+.fig-table .is-mark {
+  min-width: 5.5rem;
+}
+
+.fig-table.is-dense {
+  font-size: var(--fs-sm);
+}
+
+/* Option, setting, what it changes, chapter, then three meters. */
+.fig-table.is-menu th,
+.fig-table.is-menu td {
+  min-width: 5.5rem;
+}
+
+.fig-table.is-menu th:nth-child(3),
+.fig-table.is-menu td:nth-child(3) {
+  min-width: 13rem;
+}
+
+.fig-table small > code {
+  font-size: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow-wrap: normal;
+}
+
+.fig-cards .label {
+  display: block;
+}
+
+.fig-note {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  max-width: 76ch;
+}
+
+/* A filled, half or empty circle; its meaning is also in hidden text. */
+.mark {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  vertical-align: -0.08em;
+}
+
+.mark[data-mark="yes"],
+.mark[data-mark="main"] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.mark[data-mark="part"] {
+  border-color: var(--accent);
+  background: linear-gradient(to right, var(--accent) 50%, transparent 50%);
+}
+
+.mark[data-mark="also"] {
+  border-color: var(--accent);
+}
+
+.mark[data-mark="via"] {
+  border-color: var(--accent);
+  border-style: dotted;
+}
+
+.mark[data-mark="old"] {
+  border-color: var(--muted);
+  background: linear-gradient(135deg, transparent 42%, var(--muted) 42% 58%, transparent 58%);
+}
+
+.raci {
+  display: inline-block;
+  min-width: 1.9rem;
+  padding: 0.05rem 0.4rem;
+  text-align: center;
+  text-decoration: none;
+  border-radius: var(--radius-s);
+}
+
+.raci[data-role^="A"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.raci[data-role="R"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.raci[data-role="I"] {
+  color: var(--muted);
+}
+
+.fig-cards,
+.tick-list,
+.check-col ul,
+.check-col ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.fig-cards,
+.check-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: var(--sp-4);
+}
+
+.fig-cards > li {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: var(--fs-md);
+}
+
+.card-refs {
+  float: right;
+  font-size: var(--fs-sm);
+  padding-left: var(--sp-2);
+}
+
+.tick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--sp-3) var(--sp-5);
+}
+
+.tick-list li {
+  position: relative;
+  margin: 0;
+  padding-left: 1.7rem;
+  font-size: var(--fs-md);
+}
+
+.tick-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 0.95em;
+  height: 0.95em;
+  border: 1.5px solid var(--accent);
+  border-radius: 3px;
+}
+
+.tick-list b,
+.check-col li > b {
+  display: block;
+}
+
+.tick-list span,
+.check-col li > span {
+  color: var(--muted);
+}
+
+.tick-list.is-tight {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
+.check-col {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.check-head.check-head {
+  margin: 0;
+  font-size: 1.05rem;
+  padding-bottom: var(--sp-2);
+  border-bottom: 2px solid var(--accent);
+}
+
+.check-col > ol,
+.check-col > ul:not(.tick-list) {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.check-col > ul.plain {
+  gap: var(--sp-1);
+}
+
+.check-col li {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.check-col > ol > li {
+  display: grid;
+  gap: var(--sp-1);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.report-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+
+@media (min-width: 720px) {
+  .report-pair {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  }
+}
+
+.report-raw {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+}
+
+/* Code with its explanation alongside, one row per idea. */
+.code-notes {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  overflow: hidden;
+  counter-reset: line;
+}
+
+.code-notes pre {
+  margin: 0;
+  font-size: 0.78rem;
+  padding: 0.35rem var(--sp-4);
+  min-width: 0;
+}
+
+.code-notes.is-plain {
+  overflow-x: auto;
+}
+
+.code-notes.is-plain pre {
+  overflow: visible;
+  width: max-content;
+  padding-block: var(--sp-3);
+}
+
+.ln {
+  counter-increment: line;
+}
+
+.ln::before {
+  content: counter(line);
+  display: inline-block;
+  width: 1.6rem;
+  margin-right: 0.8rem;
+  text-align: right;
+  color: var(--muted);
+}
+
+.code-notes .c {
+  color: var(--muted);
+}
+
+.cn-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-left: 4px solid transparent;
+}
+
+.cn-row p {
+  padding: 0.35rem var(--sp-4) 0.5rem;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.cn-row p:empty {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .cn-row {
+    grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr);
+  }
+}
+
+.cn-row[data-tone="acc"] { border-left-color: var(--accent); background: var(--accent-soft); }
+.cn-row[data-tone="lit"] { border-left-color: var(--lit); background: var(--lit-soft); }
+.cn-row[data-tone="geo"] { border-left-color: var(--geo); background: var(--geo-soft); }
+.cn-row[data-tone="pix"] { border-left-color: var(--pix); background: var(--pix-soft); }
+.cn-row[data-tone="solid"] { border-left-color: var(--line-strong); background: var(--sunken); }
+
+.reveal-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.reveal-list li {
+  margin: 0;
+  max-width: none;
+}
+
+.reveal-list summary {
+  cursor: pointer;
+  color: var(--accent);
+  width: fit-content;
+}
+
+.reveal-list p {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-md);
+}
+
 /* Tables. Wide tables scroll inside their wrapper, never the page. */
 .table-wrap {
   overflow-x: auto;
@@ -2480,8 +2851,9 @@ noscript p {
   thead th {
     white-space: normal;
   }
-  figure,
+  figure:not(.is-text),
   tr,
+  .fig-cards > li,
   .symptom,
   .prompt,
   .note,

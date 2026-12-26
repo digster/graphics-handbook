@@ -1106,51 +1106,19 @@
           <section class="beat" id="cost" data-beat="cost">
             <h2 class="beat-title"><span class="beat-num">4</span> What it costs</h2>
             <p>Each technique buys a bit more of the real shape. The figure lines them up by what they can show and what they cost.</p>
-            <figure>
-              <div class="fig-frame">
-                <svg class="dg is-wide" viewBox="0 0 900 300" role="img" aria-label="A table of five techniques against four effects. Normal map: shading only, for one texture read. Parallax mapping: shading and some shift with view, for one extra height read. Parallax occlusion mapping: shading, shift with view and hiding behind bumps, for 8 to 40 height reads per pixel. Tessellation with displacement and modelled geometry: all four including a real outline, for many more triangles.">
-                  <text class="t-caps" x="20" y="28">TECHNIQUE AND ITS PRICE</text>
-                  <text class="t-small t-strong mid" x="470" y="28">Shading</text>
-                  <text class="t-small t-strong mid" x="570" y="28">Shifts with view</text>
-                  <text class="t-small t-strong mid" x="680" y="28">Hides behind bumps</text>
-                  <text class="t-small t-strong mid" x="800" y="28">Real outline</text>
-                  <rect class="f-sunken" x="12" y="40" width="876" height="46"/>
-                  <text class="t-head" x="20" y="60">Normal map</text>
-                  <text class="t-small t-muted" x="20" y="76">1 texture read · 2048² BC5 = 5.3 MB</text>
-                  <circle class="f-acc" cx="470" cy="62" r="8"/>
-                  <circle class="f-surface s-strong w15" cx="570" cy="62" r="8"/>
-                  <circle class="f-surface s-strong w15" cx="680" cy="62" r="8"/>
-                  <circle class="f-surface s-strong w15" cx="800" cy="62" r="8"/>
-                  <text class="t-head" x="20" y="106">Parallax mapping</text>
-                  <text class="t-small t-muted" x="20" y="122">+1 height read; breaks at grazing angles</text>
-                  <circle class="f-acc" cx="470" cy="108" r="8"/>
-                  <circle class="f-surface s-acc w15" cx="570" cy="108" r="8"/><path class="f-acc" d="M570,100 A8,8 0 0 0 570,116 Z"/>
-                  <circle class="f-surface s-strong w15" cx="680" cy="108" r="8"/>
-                  <circle class="f-surface s-strong w15" cx="800" cy="108" r="8"/>
-                  <rect class="f-sunken" x="12" y="132" width="876" height="46"/>
-                  <text class="t-head" x="20" y="152">Parallax occlusion (POM)</text>
-                  <text class="t-small t-muted" x="20" y="168">+8 to 40 height reads per pixel</text>
-                  <circle class="f-acc" cx="470" cy="154" r="8"/>
-                  <circle class="f-acc" cx="570" cy="154" r="8"/>
-                  <circle class="f-acc" cx="680" cy="154" r="8"/>
-                  <circle class="f-surface s-strong w15" cx="800" cy="154" r="8"/>
-                  <text class="t-head" x="20" y="198">Tessellation + displacement</text>
-                  <text class="t-small t-muted" x="20" y="214">many more triangles, made on the GPU</text>
-                  <circle class="f-acc" cx="470" cy="200" r="8"/>
-                  <circle class="f-acc" cx="570" cy="200" r="8"/>
-                  <circle class="f-acc" cx="680" cy="200" r="8"/>
-                  <circle class="f-acc" cx="800" cy="200" r="8"/>
-                  <rect class="f-sunken" x="12" y="224" width="876" height="46"/>
-                  <text class="t-head" x="20" y="244">Modelled geometry</text>
-                  <text class="t-small t-muted" x="20" y="260">triangles stored, drawn in every pass</text>
-                  <circle class="f-acc" cx="470" cy="246" r="8"/>
-                  <circle class="f-acc" cx="570" cy="246" r="8"/>
-                  <circle class="f-acc" cx="680" cy="246" r="8"/>
-                  <circle class="f-acc" cx="800" cy="246" r="8"/>
-                  <circle class="f-acc" cx="26" cy="284" r="6"/><text class="t-small" x="38" y="288">yes</text>
-                  <circle class="f-surface s-acc w15" cx="86" cy="284" r="6"/><path class="f-acc" d="M86,278 A6,6 0 0 0 86,290 Z"/><text class="t-small" x="98" y="288">partly</text>
-                  <circle class="f-surface s-strong w15" cx="158" cy="284" r="6"/><text class="t-small" x="170" y="288">no</text>
-                </svg>
+            <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table is-center">
+                  <caption>Five ways to add surface detail, and their price</caption>
+                  <thead><tr><th scope="col">Technique</th><th scope="col">Shading</th><th scope="col">Shifts with view</th><th scope="col">Hides behind bumps</th><th scope="col">Real outline</th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Normal map<small>1 texture read · 2048² BC5 = 5.3 MB</small></th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td></tr>
+                  <tr><th scope="row">Parallax mapping<small>+1 height read; breaks at grazing angles</small></th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td></tr>
+                  <tr><th scope="row">Parallax occlusion (POM)<small>+8 to 40 height reads per pixel</small></th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td></tr>
+                  <tr><th scope="row">Tessellation + displacement<small>many more triangles, made on the GPU</small></th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td></tr>
+                  <tr><th scope="row">Modelled geometry<small>triangles stored, drawn in every pass</small></th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td></tr>
+                  </tbody>
+                </table>
               </div>
               <figcaption><b>Start with a normal map; pay for more only where the player looks.</b> Normal maps are the default for almost every surface. POM is worth its extra reads on large, deep, flat surfaces such as cobbles or tiled floors. Displacement and real geometry are for detail that must show in the outline or cast real shadows.</figcaption>
             </figure>

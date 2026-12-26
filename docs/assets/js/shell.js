@@ -852,7 +852,7 @@
   /* Content wider than its frame scrolls inside it. Such a frame needs to be
      reachable by keyboard and to show that there is more to see. */
   function wireScrollers() {
-    var frames = document.querySelectorAll(".fig-frame, .table-wrap, .formula, .code");
+    var frames = document.querySelectorAll(".fig-frame, .table-wrap, .formula, .code, .code-notes pre");
     var used = {};
     /* "Table, scrolls sideways: What it costs": each name is unique, so a
        reader moving between regions can tell them apart. */

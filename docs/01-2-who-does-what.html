@@ -376,102 +376,26 @@
             <div class="step">
               <h3 class="step-title" id="raci"><span class="step-num">7</span> Who decides: a RACI grid</h3>
               <p>A <dfn class="term" data-term="raci">RACI</dfn> grid lists decisions against roles and marks, for each decision, who is <strong>R</strong>esponsible for doing the work, who is <strong>A</strong>ccountable for the result, who is <strong>C</strong>onsulted before it is made, and who is <strong>I</strong>nformed afterwards. The rule that makes it useful is one Accountable person per row. Here is a typical grid for graphics decisions; your team's will differ, and writing it down is the point.</p>
-              <figure>
-                <div class="fig-frame">
-                  <svg class="dg is-wide" viewBox="0 0 900 360" role="img" aria-label="A RACI grid of eight graphics decisions against seven roles. Visual target: art director accountable, lighting and 3D artists responsible, technical artist and graphics programmer consulted. Frame-time and memory budgets: graphics programmer accountable, technical artist responsible, art director, lighting artist and producer consulted. Shader and material complexity: technical artist accountable and responsible, art director and graphics programmer consulted. LOD rules and triangle counts: technical artist accountable, 3D artists responsible, art director and graphics programmer consulted. Lighting approach and light counts: lighting artist accountable and responsible, art director, technical artist and graphics programmer consulted. Quality tiers per platform: graphics programmer accountable, technical artist responsible, art director, lighting artist and producer consulted. Milestone performance sign-off: graphics programmer accountable, QA responsible, technical artist and producer consulted. Fix priority and schedule: producer accountable and responsible, art director, technical artist, graphics programmer and QA consulted. Everyone else is informed.">
-                    <!-- columns: 86 px wide from x = 268; rows: 30 px tall from y = 74 -->
-                    <g class="t-small t-strong">
-                      <text class="mid" x="311" y="50">Art</text><text class="mid" x="311" y="64">director</text>
-                      <text class="mid" x="397" y="50">Technical</text><text class="mid" x="397" y="64">artist</text>
-                      <text class="mid" x="483" y="50">Graphics</text><text class="mid" x="483" y="64">programmer</text>
-                      <text class="mid" x="569" y="50">Lighting</text><text class="mid" x="569" y="64">artist</text>
-                      <text class="mid" x="655" y="50">3D</text><text class="mid" x="655" y="64">artist</text>
-                      <text class="mid" x="741" y="64">Producer</text>
-                      <text class="mid" x="827" y="64">QA</text>
-                    </g>
-                    <rect class="f-sunken" x="268" y="74" width="602" height="240"/>
-
-                    <!-- R cells (soft) -->
-                    <g class="f-acc-soft">
-                      <rect x="527" y="75" width="84" height="28"/><rect x="613" y="75" width="84" height="28"/>
-                      <rect x="355" y="105" width="84" height="28"/>
-                      <rect x="613" y="165" width="84" height="28"/>
-                      <rect x="355" y="225" width="84" height="28"/>
-                      <rect x="785" y="255" width="84" height="28"/>
-                    </g>
-                    <!-- C cells -->
-                    <g class="f-surface">
-                      <rect x="355" y="75" width="84" height="28"/><rect x="441" y="75" width="84" height="28"/>
-                      <rect x="269" y="105" width="84" height="28"/><rect x="527" y="105" width="84" height="28"/><rect x="699" y="105" width="84" height="28"/>
-                      <rect x="269" y="135" width="84" height="28"/><rect x="441" y="135" width="84" height="28"/>
-                      <rect x="269" y="165" width="84" height="28"/><rect x="441" y="165" width="84" height="28"/>
-                      <rect x="269" y="195" width="84" height="28"/><rect x="355" y="195" width="84" height="28"/><rect x="441" y="195" width="84" height="28"/>
-                      <rect x="269" y="225" width="84" height="28"/><rect x="527" y="225" width="84" height="28"/><rect x="699" y="225" width="84" height="28"/>
-                      <rect x="355" y="255" width="84" height="28"/><rect x="699" y="255" width="84" height="28"/>
-                      <rect x="269" y="285" width="84" height="28"/><rect x="355" y="285" width="84" height="28"/><rect x="441" y="285" width="84" height="28"/><rect x="785" y="285" width="84" height="28"/>
-                    </g>
-                    <!-- A cells -->
-                    <g class="f-acc">
-                      <rect x="269" y="75" width="84" height="28"/>
-                      <rect x="441" y="105" width="84" height="28"/>
-                      <rect x="355" y="135" width="84" height="28"/>
-                      <rect x="355" y="165" width="84" height="28"/>
-                      <rect x="527" y="195" width="84" height="28"/>
-                      <rect x="441" y="225" width="84" height="28"/>
-                      <rect x="441" y="255" width="84" height="28"/>
-                      <rect x="699" y="285" width="84" height="28"/>
-                    </g>
-                    <path class="s-line" d="M268,74 H870 M268,104 H870 M268,134 H870 M268,164 H870 M268,194 H870 M268,224 H870 M268,254 H870 M268,284 H870 M268,314 H870 M268,74 V314 M354,74 V314 M440,74 V314 M526,74 V314 M612,74 V314 M698,74 V314 M784,74 V314 M870,74 V314"/>
-
-                    <g class="t-small">
-                      <text x="20" y="93">Visual target and style</text>
-                      <text x="20" y="123">Frame-time and memory budgets</text>
-                      <text x="20" y="153">Shader and material complexity</text>
-                      <text x="20" y="183">LOD rules and triangle counts</text>
-                      <text x="20" y="213">Lighting approach, light counts</text>
-                      <text x="20" y="243">Quality tiers per platform</text>
-                      <text x="20" y="273">Milestone performance sign-off</text>
-                      <text x="20" y="303">Fix priority and schedule</text>
-                    </g>
-
-                    <g class="t-mono t-strong">
-                      <!-- row 1 -->
-                      <text class="mid t-on-acc" x="311" y="93">A</text><text class="mid" x="397" y="93">C</text><text class="mid" x="483" y="93">C</text><text class="mid t-acc" x="569" y="93">R</text><text class="mid t-acc" x="655" y="93">R</text>
-                      <!-- row 2 -->
-                      <text class="mid" x="311" y="123">C</text><text class="mid t-acc" x="397" y="123">R</text><text class="mid t-on-acc" x="483" y="123">A</text><text class="mid" x="569" y="123">C</text><text class="mid" x="741" y="123">C</text>
-                      <!-- row 3 -->
-                      <text class="mid" x="311" y="153">C</text><text class="mid t-on-acc" x="397" y="153">A R</text><text class="mid" x="483" y="153">C</text>
-                      <!-- row 4 -->
-                      <text class="mid" x="311" y="183">C</text><text class="mid t-on-acc" x="397" y="183">A</text><text class="mid" x="483" y="183">C</text><text class="mid t-acc" x="655" y="183">R</text>
-                      <!-- row 5 -->
-                      <text class="mid" x="311" y="213">C</text><text class="mid" x="397" y="213">C</text><text class="mid" x="483" y="213">C</text><text class="mid t-on-acc" x="569" y="213">A R</text>
-                      <!-- row 6 -->
-                      <text class="mid" x="311" y="243">C</text><text class="mid t-acc" x="397" y="243">R</text><text class="mid t-on-acc" x="483" y="243">A</text><text class="mid" x="569" y="243">C</text><text class="mid" x="741" y="243">C</text>
-                      <!-- row 7 -->
-                      <text class="mid" x="397" y="273">C</text><text class="mid t-on-acc" x="483" y="273">A</text><text class="mid" x="741" y="273">C</text><text class="mid t-acc" x="827" y="273">R</text>
-                      <!-- row 8 -->
-                      <text class="mid" x="311" y="303">C</text><text class="mid" x="397" y="303">C</text><text class="mid" x="483" y="303">C</text><text class="mid t-on-acc" x="741" y="303">A R</text><text class="mid" x="827" y="303">C</text>
-                    </g>
-                    <g class="t-mono t-muted">
-                      <text class="mid" x="741" y="93">I</text><text class="mid" x="827" y="93">I</text>
-                      <text class="mid" x="655" y="123">I</text><text class="mid" x="827" y="123">I</text>
-                      <text class="mid" x="569" y="153">I</text><text class="mid" x="655" y="153">I</text><text class="mid" x="741" y="153">I</text><text class="mid" x="827" y="153">I</text>
-                      <text class="mid" x="569" y="183">I</text><text class="mid" x="741" y="183">I</text><text class="mid" x="827" y="183">I</text>
-                      <text class="mid" x="655" y="213">I</text><text class="mid" x="741" y="213">I</text><text class="mid" x="827" y="213">I</text>
-                      <text class="mid" x="655" y="243">I</text><text class="mid" x="827" y="243">I</text>
-                      <text class="mid" x="311" y="273">I</text><text class="mid" x="569" y="273">I</text><text class="mid" x="655" y="273">I</text>
-                      <text class="mid" x="569" y="303">I</text><text class="mid" x="655" y="303">I</text>
-                    </g>
-
-                    <rect class="f-acc" x="20" y="332" width="16" height="16"/><text class="t-small" x="42" y="344">Accountable: one per row</text>
-                    <rect class="f-acc-soft" x="210" y="332" width="16" height="16"/><text class="t-small" x="232" y="344">Responsible: does the work</text>
-                    <rect class="f-surface s-strong" x="410" y="332" width="16" height="16"/><text class="t-small" x="432" y="344">Consulted before</text>
-                    <rect class="f-sunken s-strong" x="560" y="332" width="16" height="16"/><text class="t-small" x="582" y="344">Informed after</text>
-                    <text class="t-small t-muted end" x="870" y="344">A R: accountable and does it</text>
-                  </svg>
-                </div>
-                <figcaption><b>One accountable person per decision.</b> The grid is one typical starting point, and teams adapt it. Here the graphics programmer column stands for the rendering lead, who is accountable for the numbers; the art director is accountable for the look; the technical artist owns the rules artists build to. If a row ends up with two A's, or none, that is the argument to have now rather than at alpha.</figcaption>
-              </figure>
+              <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table is-center">
+                  <caption>Who decides, who does the work, who is asked</caption>
+                  <thead><tr><td></td><th scope="col">Art director</th><th scope="col">Technical artist</th><th scope="col">Graphics programmer</th><th scope="col">Lighting artist</th><th scope="col">3D artist</th><th scope="col">Producer</th><th scope="col">QA</th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Visual target and style</th><td><abbr class="raci" data-role="A" title="Accountable">A</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="R" title="Responsible">R</abbr></td><td><abbr class="raci" data-role="R" title="Responsible">R</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td></tr>
+                  <tr><th scope="row">Frame-time and memory budgets</th><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="R" title="Responsible">R</abbr></td><td><abbr class="raci" data-role="A" title="Accountable">A</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td></tr>
+                  <tr><th scope="row">Shader and material complexity</th><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="AR" title="Accountable and responsible">A + R</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td></tr>
+                  <tr><th scope="row">LOD rules and triangle counts</th><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="A" title="Accountable">A</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="R" title="Responsible">R</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td></tr>
+                  <tr><th scope="row">Lighting approach, light counts</th><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="AR" title="Accountable and responsible">A + R</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td></tr>
+                  <tr><th scope="row">Quality tiers per platform</th><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="R" title="Responsible">R</abbr></td><td><abbr class="raci" data-role="A" title="Accountable">A</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td></tr>
+                  <tr><th scope="row">Milestone performance sign-off</th><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="A" title="Accountable">A</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="R" title="Responsible">R</abbr></td></tr>
+                  <tr><th scope="row">Fix priority and schedule</th><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="I" title="Informed">I</abbr></td><td><abbr class="raci" data-role="AR" title="Accountable and responsible">A + R</abbr></td><td><abbr class="raci" data-role="C" title="Consulted">C</abbr></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="fig-note"><b>A</b> accountable, one per row · <b>R</b> responsible, does the work · <b>C</b> consulted before · <b>I</b> informed after</p>
+              <figcaption><b>One accountable person per decision.</b> The grid is one typical starting point, and teams adapt it. Here the graphics programmer column stands for the rendering lead, who is accountable for the numbers; the art director is accountable for the look; the technical artist owns the rules artists build to. If a row ends up with two A's, or none, that is the argument to have now rather than at alpha.</figcaption>
+            </figure>
             </div>
 
             <div class="step">

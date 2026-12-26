@@ -54,75 +54,29 @@
           <!-- ============ 1. The picture ============ -->
           <section class="beat" id="picture" data-beat="picture">
             <h2 class="beat-title is-quiet"><span class="beat-num">1</span> The picture</h2>
-            <figure>
+            <figure class="is-text">
+              <p class="fig-title">A pixel shader in HLSL. It runs once for every pixel the surface covers</p>
+              <div class="code-notes">
+                <div class="cn-row" data-tone="acc"><pre><span class="ln">cbuffer PerFrame : register(b0) { float3 SunDir; float3 SunColour; };</span>
+<span class="ln">cbuffer PerMaterial : register(b1) { float4 Tint; };</span></pre><p><b>Constants</b> Set by the CPU per frame or per material; the same for every pixel of the draw.</p></div>
+                <div class="cn-row" data-tone="lit"><pre><span class="ln">Texture2D BaseMap : register(t0);</span>
+<span class="ln">SamplerState Linear : register(s0);</span></pre><p><b>Texture and sampler</b> The image to read, and how to filter it.</p></div>
+                <div class="cn-row" data-tone="geo"><pre><span class="ln">struct PSInput {</span>
+<span class="ln">    float4 pos : SV_Position;</span>
+<span class="ln">    float3 normal : NORMAL;</span>
+<span class="ln">    float2 uv : TEXCOORD0;</span>
+<span class="ln">};</span></pre><p><b>Inputs from the vertex shader</b> Position, normal and UV, blended across the triangle for this one pixel.</p></div>
+                <div class="cn-row"><pre><span class="ln">float4 main(PSInput i) : SV_Target0 {</span></pre><p></p></div>
+                <div class="cn-row" data-tone="lit"><pre><span class="ln">    float3 base = BaseMap.Sample(Linear, i.uv).rgb * Tint.rgb;</span></pre><p><b>Texture read</b> Filtered colour at this pixel's UV, tinted.</p></div>
+                <div class="cn-row" data-tone="solid"><pre><span class="ln">    float ndotl = saturate(dot(normalize(i.normal), -SunDir));</span></pre><p><b>Maths</b> How directly the sun hits: 0 to 1.</p></div>
+                <div class="cn-row" data-tone="pix"><pre><span class="ln">    return float4(base * SunColour * ndotl, 1.0);</span></pre><p><b>Output</b> One colour for this pixel, written to render target 0 (SV_Target0).</p></div>
+                <div class="cn-row"><pre><span class="ln">}</span></pre><p></p></div>
+              </div>
               <div class="fig-frame">
-                <svg class="dg is-wide" viewBox="0 0 900 520" role="img" aria-label="A 14-line HLSL pixel shader, annotated. Lines 1 and 2 declare constants set by the CPU: sun direction and colour per frame, a tint per material. Lines 3 and 4 declare a texture and a sampler. Lines 5 to 9 declare the inputs from the vertex shader: position, normal and UV. Line 11 reads the texture at this pixel's UV and tints it. Line 12 works out how directly the sun hits the surface. Line 13 outputs one colour to render target 0. Below, a small frame: a shadow pass writes a shadow map, the main pass runs this shader and writes HDR colour and depth, post-processing writes the final image.">
+                <svg class="dg is-wide" viewBox="0 418 900 92" role="img" aria-label="A small frame. A shadow pass writes a shadow map; the main pass runs this shader, 2,073,600 times for a full 1080p screen, and writes HDR colour and depth; post-processing writes the final image.">
                   <defs>
                     <marker id="pic-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="f-muted" d="M0,0 L8,4 L0,8 Z"/></marker>
                   </defs>
-                  <text class="t-caps" x="20" y="22">A PIXEL SHADER IN HLSL · RUNS ONCE FOR EVERY PIXEL THE SURFACE COVERS</text>
-                  <rect class="f-sunken s-line" x="20" y="36" width="560" height="358" rx="6"/>
-                  <rect class="f-acc-soft" x="21" y="46" width="558" height="46"/>
-                  <rect class="f-lit-soft" x="21" y="94" width="558" height="46"/>
-                  <rect class="f-geo-soft" x="21" y="142" width="558" height="118"/>
-                  <rect class="f-lit-soft" x="21" y="286" width="558" height="22"/>
-                  <rect class="f-solid" x="21" y="310" width="558" height="22"/>
-                  <rect class="f-pix-soft" x="21" y="334" width="558" height="22"/>
-                  <g class="end">
-                    <text class="t-mono t-muted" x="44" y="62">1</text><text class="t-mono t-muted" x="44" y="86">2</text><text class="t-mono t-muted" x="44" y="110">3</text><text class="t-mono t-muted" x="44" y="134">4</text><text class="t-mono t-muted" x="44" y="158">5</text><text class="t-mono t-muted" x="44" y="182">6</text><text class="t-mono t-muted" x="44" y="206">7</text>
-                    <text class="t-mono t-muted" x="44" y="230">8</text><text class="t-mono t-muted" x="44" y="254">9</text><text class="t-mono t-muted" x="44" y="278">10</text><text class="t-mono t-muted" x="44" y="302">11</text><text class="t-mono t-muted" x="44" y="326">12</text><text class="t-mono t-muted" x="44" y="350">13</text><text class="t-mono t-muted" x="44" y="374">14</text>
-                  </g>
-                  <g>
-                    <text class="t-mono" x="56" y="62">cbuffer PerFrame : register(b0) { float3 SunDir; float3 SunColour; };</text>
-                    <text class="t-mono" x="56" y="86">cbuffer PerMaterial : register(b1) { float4 Tint; };</text>
-                    <text class="t-mono" x="56" y="110">Texture2D BaseMap : register(t0);</text>
-                    <text class="t-mono" x="56" y="134">SamplerState Linear : register(s0);</text>
-                    <text class="t-mono" x="56" y="158">struct PSInput {</text>
-                    <text class="t-mono" x="84.8" y="182">float4 pos : SV_Position;</text>
-                    <text class="t-mono" x="84.8" y="206">float3 normal : NORMAL;</text>
-                    <text class="t-mono" x="84.8" y="230">float2 uv : TEXCOORD0;</text>
-                    <text class="t-mono" x="56" y="254">};</text>
-                    <text class="t-mono" x="56" y="278">float4 main(PSInput i) : <tspan class="t-pix t-strong">SV_Target0</tspan> {</text>
-                    <text class="t-mono" x="84.8" y="302">float3 base = BaseMap.Sample(Linear, i.uv).rgb * Tint.rgb;</text>
-                    <text class="t-mono" x="84.8" y="326">float ndotl = saturate(dot(normalize(i.normal), -SunDir));</text>
-                    <text class="t-mono" x="84.8" y="350">return float4(base * SunColour * ndotl, 1.0);</text>
-                    <text class="t-mono" x="56" y="374">}</text>
-                  </g>
-
-                  <path class="s-acc w15" d="M586,48 H592 V90 H586"/>
-                  <rect class="f-acc" x="604" y="42" width="4" height="44"/>
-                  <text class="t-strong t-acc" x="616" y="54">Constants</text>
-                  <text class="t-small" x="616" y="70">Set by the CPU per frame or per material;</text>
-                  <text class="t-small" x="616" y="84">the same for every pixel of the draw.</text>
-
-                  <path class="s-lit w15" d="M586,96 H592 V138 H586"/>
-                  <rect class="f-lit" x="604" y="102" width="4" height="30"/>
-                  <text class="t-strong t-lit" x="616" y="114">Texture and sampler</text>
-                  <text class="t-small" x="616" y="130">The image to read, and how to filter it.</text>
-
-                  <path class="s-geo w15" d="M586,144 H592 V258 H586"/>
-                  <rect class="f-geo" x="604" y="170" width="4" height="44"/>
-                  <text class="t-strong t-geo" x="616" y="182">Inputs from the vertex shader</text>
-                  <text class="t-small" x="616" y="198">Position, normal and UV, blended across</text>
-                  <text class="t-small" x="616" y="212">the triangle for this one pixel.</text>
-
-                  <path class="s-muted" d="M574,297 H596 L604,284"/>
-                  <rect class="f-lit" x="604" y="262" width="4" height="30"/>
-                  <text class="t-strong t-lit" x="616" y="274">Texture read</text>
-                  <text class="t-small" x="616" y="290">Filtered colour at this pixel's UV, tinted.</text>
-
-                  <path class="s-muted" d="M574,321 H604"/>
-                  <rect class="f-muted" x="604" y="304" width="4" height="30"/>
-                  <text class="t-strong" x="616" y="316">Maths</text>
-                  <text class="t-small" x="616" y="332">How directly the sun hits: 0 to 1.</text>
-
-                  <path class="s-muted" d="M574,345 H596 L604,358"/>
-                  <rect class="f-pix" x="604" y="346" width="4" height="44"/>
-                  <text class="t-strong t-pix" x="616" y="358">Output</text>
-                  <text class="t-small" x="616" y="374">One colour for this pixel, written to</text>
-                  <text class="t-small" x="616" y="388">render target 0 (SV_Target0).</text>
-
-                  <line class="s-line" x1="20" y1="412" x2="880" y2="412"/>
                   <text class="t-caps" x="20" y="434">WHERE IT RUNS · ONE PASS OF A SMALL FRAME</text>
                   <rect class="f-surface s-strong" x="20" y="450" width="112" height="48" rx="4"/>
                   <text class="t-strong mid" x="76" y="479">Shadow pass</text>

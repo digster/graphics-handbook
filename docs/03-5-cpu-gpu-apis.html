@@ -501,78 +501,27 @@
                 <li><dfn class="term" data-term="opengl">OpenGL</dfn> is the older cross-platform API. Its last version, 4.6, came out in 2017. Its cut-down relatives are OpenGL ES on phones and WebGL in browsers. Apple deprecated it in 2018, and Android keeps supporting OpenGL ES but no longer develops it. It lives on in compatibility renderers for old and low-end devices.</li>
               </ul>
               <p>PlayStation uses Sony's own graphics API, available only to licensed developers. The original Nintendo Switch has NVN, an API NVIDIA built for it, and Khronos lists both Switch consoles as conformant Vulkan devices.</p>
-              <figure>
-                <div class="fig-frame">
-                  <svg class="dg is-wide" viewBox="0 0 900 380" role="img" aria-label="A grid of platforms against graphics APIs. Windows: DirectX 12 is the main choice; Vulkan and OpenGL are also available. Xbox Series: DirectX 12. PlayStation 5: Sony's own API. Nintendo Switch and Switch 2: Nintendo's own API, with Vulkan also available. Mac and iPhone or iPad: Metal is the main choice, Vulkan through a translation layer, OpenGL deprecated. Android: Vulkan main, OpenGL ES available. Linux and Steam Deck: Vulkan main, OpenGL available, DirectX 12 games through Proton's translation layer. Web browsers: WebGL 2 is the widest choice and WebGPU is also available.">
-                    <text class="t-strong mid" x="300" y="34">DirectX 12</text>
-                    <text class="t-strong mid" x="400" y="34">Vulkan</text>
-                    <text class="t-strong mid" x="500" y="34">Metal</text>
-                    <text class="t-strong mid" x="600" y="34">OpenGL</text>
-                    <text class="t-small t-muted mid" x="600" y="50">ES, WebGL</text>
-                    <text class="t-strong mid" x="700" y="34">WebGPU</text>
-                    <text class="t-strong mid" x="815" y="34">Own API</text>
-                    <text class="t-small t-muted mid" x="815" y="50">console maker's</text>
-
-                    <rect class="f-sunken" x="20" y="64" width="860" height="30"/>
-                    <rect class="f-sunken" x="20" y="124" width="860" height="30"/>
-                    <rect class="f-sunken" x="20" y="184" width="860" height="30"/>
-                    <rect class="f-sunken" x="20" y="244" width="860" height="30"/>
-                    <rect class="f-sunken" x="20" y="304" width="860" height="30"/>
-
-                    <text x="30" y="83">Windows PC</text>
-                    <text x="30" y="113">Xbox Series X|S</text>
-                    <text x="30" y="143">PlayStation 5</text>
-                    <text x="30" y="173">Nintendo Switch, Switch 2</text>
-                    <text x="30" y="203">Mac</text>
-                    <text x="30" y="233">iPhone and iPad</text>
-                    <text x="30" y="263">Android</text>
-                    <text x="30" y="293">Linux and Steam Deck</text>
-                    <text x="30" y="323">Web browsers</text>
-
-                    <circle class="f-acc" cx="300" cy="79" r="7"/>
-                    <circle class="s-acc w2" cx="400" cy="79" r="6"/>
-                    <circle class="s-acc w2" cx="600" cy="79" r="6"/>
-
-                    <circle class="f-acc" cx="300" cy="109" r="7"/>
-
-                    <circle class="f-acc" cx="815" cy="139" r="7"/>
-
-                    <circle class="s-acc w2" cx="400" cy="169" r="6"/>
-                    <circle class="f-acc" cx="815" cy="169" r="7"/>
-
-                    <circle class="s-acc w15 dash" cx="400" cy="199" r="6"/>
-                    <circle class="f-acc" cx="500" cy="199" r="7"/>
-                    <circle class="s-muted w2" cx="600" cy="199" r="6"/>
-                    <line class="s-muted w2" x1="595" y1="204" x2="605" y2="194"/>
-
-                    <circle class="s-acc w15 dash" cx="400" cy="229" r="6"/>
-                    <circle class="f-acc" cx="500" cy="229" r="7"/>
-                    <circle class="s-muted w2" cx="600" cy="229" r="6"/>
-                    <line class="s-muted w2" x1="595" y1="234" x2="605" y2="224"/>
-
-                    <circle class="f-acc" cx="400" cy="259" r="7"/>
-                    <circle class="s-acc w2" cx="600" cy="259" r="6"/>
-
-                    <circle class="s-acc w15 dash" cx="300" cy="289" r="6"/>
-                    <circle class="f-acc" cx="400" cy="289" r="7"/>
-                    <circle class="s-acc w2" cx="600" cy="289" r="6"/>
-
-                    <circle class="f-acc" cx="600" cy="319" r="7"/>
-                    <circle class="s-acc w2" cx="700" cy="319" r="6"/>
-
-                    <circle class="f-acc" cx="30" cy="362" r="7"/>
-                    <text class="t-small" x="44" y="366">main choice</text>
-                    <circle class="s-acc w2" cx="160" cy="362" r="6"/>
-                    <text class="t-small" x="174" y="366">also available</text>
-                    <circle class="s-acc w15 dash" cx="300" cy="362" r="6"/>
-                    <text class="t-small" x="314" y="366">through a translation layer</text>
-                    <circle class="s-muted w2" cx="500" cy="362" r="6"/>
-                    <line class="s-muted w2" x1="495" y1="367" x2="505" y2="357"/>
-                    <text class="t-small" x="514" y="366">deprecated, still runs</text>
-                  </svg>
-                </div>
-                <figcaption><b>Which APIs run on which platforms.</b> No single API covers everything, which is why engines keep an abstraction layer. Translation layers include MoltenVK, which runs Vulkan on Apple devices, and Valve's Proton, which runs Windows DirectX games on Linux and Steam Deck by translating them to Vulkan.</figcaption>
-              </figure>
+              <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table is-center">
+                  <caption>Which graphics APIs run where</caption>
+                  <thead><tr><td></td><th scope="col">DirectX 12</th><th scope="col">Vulkan</th><th scope="col">Metal</th><th scope="col">OpenGL<small>ES, WebGL</small></th><th scope="col">WebGPU</th><th scope="col">Own API<small>console maker's</small></th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Windows PC</th><td class="is-mark"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span></td><td class="is-mark"><span class="mark" data-mark="also"><span class="visually-hidden">also available</span></span></td><td></td><td class="is-mark"><span class="mark" data-mark="also"><span class="visually-hidden">also available</span></span></td><td></td><td></td></tr>
+                  <tr><th scope="row">Xbox Series X|S</th><td class="is-mark"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span></td><td></td><td></td><td></td><td></td><td></td></tr>
+                  <tr><th scope="row">PlayStation 5</th><td></td><td></td><td></td><td></td><td></td><td class="is-mark"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span></td></tr>
+                  <tr><th scope="row">Nintendo Switch, Switch 2</th><td></td><td class="is-mark"><span class="mark" data-mark="also"><span class="visually-hidden">also available</span></span></td><td></td><td></td><td></td><td class="is-mark"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span></td></tr>
+                  <tr><th scope="row">Mac</th><td></td><td class="is-mark"><span class="mark" data-mark="via"><span class="visually-hidden">through a translation layer</span></span></td><td class="is-mark"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span></td><td class="is-mark"><span class="mark" data-mark="old"><span class="visually-hidden">deprecated, still runs</span></span></td><td></td><td></td></tr>
+                  <tr><th scope="row">iPhone and iPad</th><td></td><td class="is-mark"><span class="mark" data-mark="via"><span class="visually-hidden">through a translation layer</span></span></td><td class="is-mark"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span></td><td class="is-mark"><span class="mark" data-mark="old"><span class="visually-hidden">deprecated, still runs</span></span></td><td></td><td></td></tr>
+                  <tr><th scope="row">Android</th><td></td><td class="is-mark"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span></td><td></td><td class="is-mark"><span class="mark" data-mark="also"><span class="visually-hidden">also available</span></span></td><td></td><td></td></tr>
+                  <tr><th scope="row">Linux and Steam Deck</th><td class="is-mark"><span class="mark" data-mark="via"><span class="visually-hidden">through a translation layer</span></span></td><td class="is-mark"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span></td><td></td><td class="is-mark"><span class="mark" data-mark="also"><span class="visually-hidden">also available</span></span></td><td></td><td></td></tr>
+                  <tr><th scope="row">Web browsers</th><td></td><td></td><td></td><td class="is-mark"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span></td><td class="is-mark"><span class="mark" data-mark="also"><span class="visually-hidden">also available</span></span></td><td></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="fig-note"><span class="mark" data-mark="main"><span class="visually-hidden">main choice</span></span> main choice · <span class="mark" data-mark="also"><span class="visually-hidden">also available</span></span> also available · <span class="mark" data-mark="via"><span class="visually-hidden">through a translation layer</span></span> through a translation layer · <span class="mark" data-mark="old"><span class="visually-hidden">deprecated, still runs</span></span> deprecated, still runs</p>
+              <figcaption><b>Which APIs run on which platforms.</b> No single API covers everything, which is why engines keep an abstraction layer. Translation layers include MoltenVK, which runs Vulkan on Apple devices, and Valve's Proton, which runs Windows DirectX games on Linux and Steam Deck by translating them to Vulkan.</figcaption>
+            </figure>
             </div>
 
             <div class="step">

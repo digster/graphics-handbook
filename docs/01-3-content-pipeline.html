@@ -344,101 +344,27 @@
               <p><dfn class="term" data-term="fbx">FBX</dfn> is Autodesk's exchange format. It carries meshes, materials, skeletons, animation, cameras and lights, and almost every DCC tool writes it. Autodesk's own documentation says the file format is not documented, so programs read and write it through Autodesk's FBX SDK.</p>
               <p><dfn class="term" data-term="gltf">glTF</dfn> is an open standard from the Khronos Group, published as ISO/IEC 12113:2022. It describes meshes, PBR materials, skins and animation in a JSON file with binary data alongside, or packs everything into one <code>.glb</code> file. Its specification fixes the units and axes: metres, with Y pointing up.</p>
               <p><dfn class="term" data-term="usd">USD</dfn> (Universal Scene Description) came from Pixar and is <a class="term" data-term="open-source" data-forward href="glossary.html#open-source">open source</a>. It is built for assembling large scenes from many files: layers stack changes on top of each other without editing the originals, references pull assets in, and variants pack alternatives into one asset. The Alliance for OpenUSD, founded by Pixar, Adobe, Apple, Autodesk and NVIDIA, published its Core Specification 1.0 in December 2025.</p>
-              <figure>
-                <div class="fig-frame">
-                  <svg class="dg is-wide" viewBox="0 0 900 418" role="img" aria-label="A comparison of FBX, glTF 2.0 and USD. All three carry meshes, skeletons, animation and blend shapes. FBX has basic materials, cameras and lights, units and up axis that vary by file, no layering, and an undocumented format read through Autodesk's SDK. glTF has PBR materials, cameras with lights by extension, fixed metres and Y up, no layering, and an open ISO standard. USD has shading networks, cameras and lights, units stored per stage, layers and variants as its core strength, and an open-source implementation with Core Specification 1.0.">
-<rect class="f-sunken s-strong" x="200" y="12" width="218" height="46" rx="6"/>
-<text class="t-head" x="212" y="32">FBX</text>
-<text class="t-small t-muted" x="212" y="49">Autodesk · .fbx</text>
-<rect class="f-sunken s-strong" x="428" y="12" width="218" height="46" rx="6"/>
-<text class="t-head" x="440" y="32">glTF 2.0</text>
-<text class="t-small t-muted" x="440" y="49">Khronos · .gltf, .glb</text>
-<rect class="f-sunken s-strong" x="656" y="12" width="218" height="46" rx="6"/>
-<text class="t-head" x="668" y="32">USD</text>
-<text class="t-small t-muted" x="668" y="49">Pixar and AOUSD · .usda, .usdc, .usdz</text>
-<rect class="f-sunken" x="12" y="66" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="85">Meshes, UVs, normals</text>
-<circle class="f-acc" cx="214" cy="80.5" r="6"/>
-<text class="t-small" x="228" y="85">yes</text>
-<circle class="f-acc" cx="442" cy="80.5" r="6"/>
-<text class="t-small" x="456" y="85">yes</text>
-<circle class="f-acc" cx="670" cy="80.5" r="6"/>
-<text class="t-small" x="684" y="85">yes</text>
-<text class="t-strong t-small" x="20" y="114">Materials</text>
-<circle class="s-acc w15" cx="214" cy="109.5" r="6"/><path class="f-acc" d="M214,103.5 A6,6 0 0 0 214,115.5 Z"/>
-<text class="t-small" x="228" y="114">basic, with texture links</text>
-<circle class="f-acc" cx="442" cy="109.5" r="6"/>
-<text class="t-small" x="456" y="114">PBR metal and roughness</text>
-<circle class="f-acc" cx="670" cy="109.5" r="6"/>
-<text class="t-small" x="684" y="114">shading networks</text>
-<rect class="f-sunken" x="12" y="124" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="143">Skeletons and skinning</text>
-<circle class="f-acc" cx="214" cy="138.5" r="6"/>
-<text class="t-small" x="228" y="143">yes</text>
-<circle class="f-acc" cx="442" cy="138.5" r="6"/>
-<text class="t-small" x="456" y="143">yes</text>
-<circle class="f-acc" cx="670" cy="138.5" r="6"/>
-<text class="t-small" x="684" y="143">yes</text>
-<text class="t-strong t-small" x="20" y="172">Animation</text>
-<circle class="f-acc" cx="214" cy="167.5" r="6"/>
-<text class="t-small" x="228" y="172">yes</text>
-<circle class="f-acc" cx="442" cy="167.5" r="6"/>
-<text class="t-small" x="456" y="172">yes</text>
-<circle class="f-acc" cx="670" cy="167.5" r="6"/>
-<text class="t-small" x="684" y="172">yes</text>
-<rect class="f-sunken" x="12" y="182" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="201">Blend shapes</text>
-<circle class="f-acc" cx="214" cy="196.5" r="6"/>
-<text class="t-small" x="228" y="201">yes</text>
-<circle class="f-acc" cx="442" cy="196.5" r="6"/>
-<text class="t-small" x="456" y="201">yes, as morph targets</text>
-<circle class="f-acc" cx="670" cy="196.5" r="6"/>
-<text class="t-small" x="684" y="201">yes</text>
-<text class="t-strong t-small" x="20" y="230">Cameras and lights</text>
-<circle class="f-acc" cx="214" cy="225.5" r="6"/>
-<text class="t-small" x="228" y="230">both</text>
-<circle class="s-acc w15" cx="442" cy="225.5" r="6"/><path class="f-acc" d="M442,219.5 A6,6 0 0 0 442,231.5 Z"/>
-<text class="t-small" x="456" y="230">cameras; lights by extension</text>
-<circle class="f-acc" cx="670" cy="225.5" r="6"/>
-<text class="t-small" x="684" y="230">both</text>
-<rect class="f-sunken" x="12" y="240" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="259">Units and up axis</text>
-<circle class="s-acc w15" cx="214" cy="254.5" r="6"/><path class="f-acc" d="M214,248.5 A6,6 0 0 0 214,260.5 Z"/>
-<text class="t-small" x="228" y="259">stored per file, differ by tool</text>
-<circle class="f-acc" cx="442" cy="254.5" r="6"/>
-<text class="t-small" x="456" y="259">fixed: metres, Y up</text>
-<circle class="s-acc w15" cx="670" cy="254.5" r="6"/><path class="f-acc" d="M670,248.5 A6,6 0 0 0 670,260.5 Z"/>
-<text class="t-small" x="684" y="259">stored per stage</text>
-<text class="t-strong t-small" x="20" y="288">Layers and variants</text>
-<circle class="s-strong w15" cx="214" cy="283.5" r="6"/>
-<text class="t-small" x="228" y="288">no</text>
-<circle class="s-strong w15" cx="442" cy="283.5" r="6"/>
-<text class="t-small" x="456" y="288">no</text>
-<circle class="f-acc" cx="670" cy="283.5" r="6"/>
-<text class="t-small" x="684" y="288">its core strength</text>
-<rect class="f-sunken" x="12" y="298" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="317">Specification</text>
-<circle class="s-acc w15" cx="214" cy="312.5" r="6"/><path class="f-acc" d="M214,306.5 A6,6 0 0 0 214,318.5 Z"/>
-<text class="t-small" x="228" y="317">undocumented; Autodesk SDK</text>
-<circle class="f-acc" cx="442" cy="312.5" r="6"/>
-<text class="t-small" x="456" y="317">open, ISO/IEC 12113:2022</text>
-<circle class="f-acc" cx="670" cy="312.5" r="6"/>
-<text class="t-small" x="684" y="317">open source; Core Spec 1.0</text>
-<line class="s-strong" x1="12" y1="331" x2="888" y2="331"/>
-<text class="t-strong t-small" x="20" y="351">Typical use</text>
-<text class="t-small" x="212" y="351">The hand-off from DCC tools;</text>
-<text class="t-small" x="212" y="365">all three engines read it</text>
-<text class="t-small" x="440" y="351">Compact delivery; Godot's</text>
-<text class="t-small" x="440" y="365">recommended format; the web</text>
-<text class="t-small" x="668" y="351">Assembling big scenes across</text>
-<text class="t-small" x="668" y="365">tools, people and departments</text>
-<circle class="f-acc" cx="26" cy="387" r="6"/><text class="t-small t-muted" x="38" y="391">yes</text>
-<circle class="s-acc w15" cx="86" cy="387" r="6"/><path class="f-acc" d="M86,381 A6,6 0 0 0 86,393 Z"/><text class="t-small t-muted" x="98" y="391">partly or with limits</text>
-<circle class="s-strong w15" cx="232" cy="387" r="6"/><text class="t-small t-muted" x="244" y="391">no</text>
-                  </svg>
-                </div>
-                <figcaption><b>What each export format carries.</b> FBX is the everyday hand-off from DCC tools, glTF is a compact, fully specified delivery format, and USD is for assembling big scenes from many people's files. The row that causes the most day-to-day trouble is units and <a class="term" data-term="up-axis" data-forward href="glossary.html#up-axis">up axis</a>: FBX files differ by tool, which is where wrongly sized and rotated imports come from.</figcaption>
-              </figure>
+              <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table">
+                  <caption>What each export format carries</caption>
+                  <thead><tr><td></td><th scope="col">FBX<small>Autodesk · .fbx</small></th><th scope="col">glTF 2.0<small>Khronos · .gltf, .glb</small></th><th scope="col">USD<small>Pixar and AOUSD · .usda, .usdc, .usdz</small></th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Meshes, UVs, normals</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td></tr>
+                  <tr><th scope="row">Materials</th><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> basic, with texture links</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> PBR metal and roughness</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> shading networks</td></tr>
+                  <tr><th scope="row">Skeletons and skinning</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td></tr>
+                  <tr><th scope="row">Animation</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td></tr>
+                  <tr><th scope="row">Blend shapes</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes, as morph targets</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td></tr>
+                  <tr><th scope="row">Cameras and lights</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> both</td><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> cameras; lights by extension</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> both</td></tr>
+                  <tr><th scope="row">Units and up axis</th><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> stored per file, differ by tool</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> fixed: metres, Y up</td><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> stored per stage</td></tr>
+                  <tr><th scope="row">Layers and variants</th><td><span class="mark" data-mark="no" aria-hidden="true"></span> No</td><td><span class="mark" data-mark="no" aria-hidden="true"></span> No</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> its core strength</td></tr>
+                  <tr><th scope="row">Specification</th><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> undocumented; Autodesk SDK</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> open, ISO/IEC 12113:2022</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> open source; Core Spec 1.0</td></tr>
+                  <tr><th scope="row">Typical use</th><td>The hand-off from DCC tools; all three engines read it</td><td>Compact delivery; Godot's recommended format; the web</td><td>Assembling big scenes across tools, people and departments</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figcaption><b>What each export format carries.</b> FBX is the everyday hand-off from DCC tools, glTF is a compact, fully specified delivery format, and USD is for assembling big scenes from many people's files. The row that causes the most day-to-day trouble is units and <a class="term" data-term="up-axis" data-forward href="glossary.html#up-axis">up axis</a>: FBX files differ by tool, which is where wrongly sized and rotated imports come from.</figcaption>
+            </figure>
               <p>The export settings matter as much as the format: which unit the scene uses, which axis is up, which objects to include, whether to triangulate, how to treat smoothing. Studios write these down as export presets so that every artist exports the same way.</p>
             </div>
 

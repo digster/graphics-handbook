@@ -375,92 +375,25 @@
               <h3 class="step-title" id="choosing-formats"><span class="step-num">5</span> Which format for which map</h3>
               <p>A material's textures hold different kinds of data, and each kind has a natural format. Colour that people look at is stored in sRGB, the gamma-encoded form <a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour</a> describes, and decoded to linear values when sampled. Everything else is data: normals, roughness, masks. Data must be stored linear, with sRGB off, or the decoding bends the numbers.</p>
               <p>Packing several masks into the channels of one texture is <a class="term" data-term="channel-packing" href="glossary.html#channel-packing">channel packing</a>. A common layout puts <a class="term" data-term="ambient-occlusion" data-forward href="glossary.html#ambient-occlusion">ambient occlusion</a>, roughness and metalness in red, green and blue. It saves a texture sample and a file, but formats that share endpoints between channels, such as BC1 and BC7, can let one channel's pattern leak into another.</p>
-              <figure>
-                <div class="fig-frame">
-                  <svg class="dg is-wide" viewBox="0 0 900 318" role="img" aria-label="Eight cards. Base colour: BC1 or BC7 on PC and console, ASTC or ETC2 on mobile, sRGB. Colour with alpha: BC7 or BC3, ASTC or ETC2 RGBA, sRGB colour. Normal map: BC5 with X and Y only, ASTC with X and Y only, linear. Single mask: BC4, ASTC or EAC R11, linear. Packed masks: BC1 or BC7, ASTC, linear. HDR: BC6H, ASTC HDR where supported, linear. UI and text: RGBA8 uncompressed or BC7 if it survives, RGBA8 or ASTC 4 by 4, sRGB. A legend card explains bits per pixel and sRGB against linear.">
-                    <g>
-                      <rect class="f-surface s-strong" x="20" y="16" width="206" height="136" rx="8"/>
-                      <text class="t-head" x="34" y="40">Base colour</text>
-                      <text class="t-caps" x="34" y="62">PC AND CONSOLE</text>
-                      <text class="t-mono t-strong t-acc" x="34" y="78">BC1 · 4, or BC7 · 8</text>
-                      <text class="t-caps" x="34" y="100">MOBILE</text>
-                      <text class="t-mono t-strong" x="34" y="116">ASTC · ETC2 RGB</text>
-                      <rect class="f-solid s-strong" x="34" y="126" width="44" height="18" rx="9"/><text class="t-small mid" x="56" y="139">sRGB</text>
-                    </g>
-                    <g>
-                      <rect class="f-surface s-strong" x="238" y="16" width="206" height="136" rx="8"/>
-                      <text class="t-head" x="252" y="40">Colour with alpha</text>
-                      <text class="t-caps" x="252" y="62">PC AND CONSOLE</text>
-                      <text class="t-mono t-strong t-acc" x="252" y="78">BC7 or BC3 · 8</text>
-                      <text class="t-caps" x="252" y="100">MOBILE</text>
-                      <text class="t-mono t-strong" x="252" y="116">ASTC · ETC2 RGBA · 8</text>
-                      <rect class="f-solid s-strong" x="252" y="126" width="44" height="18" rx="9"/><text class="t-small mid" x="274" y="139">sRGB</text>
-                      <text class="t-small t-muted" x="304" y="139">alpha stays linear</text>
-                    </g>
-                    <g>
-                      <rect class="f-surface s-strong" x="456" y="16" width="206" height="136" rx="8"/>
-                      <text class="t-head" x="470" y="40">Normal map</text>
-                      <text class="t-caps" x="470" y="62">PC AND CONSOLE</text>
-                      <text class="t-mono t-strong t-acc" x="470" y="78">BC5 · 8, X and Y only</text>
-                      <text class="t-caps" x="470" y="100">MOBILE</text>
-                      <text class="t-mono t-strong" x="470" y="116">ASTC, X and Y only</text>
-                      <rect class="f-surface s-ink" x="470" y="126" width="50" height="18" rx="9"/><text class="t-small mid" x="495" y="139">linear</text>
-                    </g>
-                    <g>
-                      <rect class="f-surface s-strong" x="674" y="16" width="206" height="136" rx="8"/>
-                      <text class="t-head" x="688" y="40">Single mask</text>
-                      <text class="t-small t-muted" x="778" y="40">roughness, height</text>
-                      <text class="t-caps" x="688" y="62">PC AND CONSOLE</text>
-                      <text class="t-mono t-strong t-acc" x="688" y="78">BC4 · 4</text>
-                      <text class="t-caps" x="688" y="100">MOBILE</text>
-                      <text class="t-mono t-strong" x="688" y="116">ASTC · EAC R11 · 4</text>
-                      <rect class="f-surface s-ink" x="688" y="126" width="50" height="18" rx="9"/><text class="t-small mid" x="713" y="139">linear</text>
-                    </g>
-                    <g>
-                      <rect class="f-surface s-strong" x="20" y="166" width="206" height="136" rx="8"/>
-                      <text class="t-head" x="34" y="190">Packed masks</text>
-                      <text class="t-small t-muted" x="140" y="190">AO, rough, metal</text>
-                      <text class="t-caps" x="34" y="212">PC AND CONSOLE</text>
-                      <text class="t-mono t-strong t-acc" x="34" y="228">BC1 · 4, or BC7 · 8</text>
-                      <text class="t-caps" x="34" y="250">MOBILE</text>
-                      <text class="t-mono t-strong" x="34" y="266">ASTC</text>
-                      <rect class="f-surface s-ink" x="34" y="276" width="50" height="18" rx="9"/><text class="t-small mid" x="59" y="289">linear</text>
-                      <text class="t-small t-muted" x="92" y="289">watch for bleed</text>
-                    </g>
-                    <g>
-                      <rect class="f-surface s-strong" x="238" y="166" width="206" height="136" rx="8"/>
-                      <text class="t-head" x="252" y="190">HDR</text>
-                      <text class="t-small t-muted" x="290" y="190">sky, probes, lightmaps</text>
-                      <text class="t-caps" x="252" y="212">PC AND CONSOLE</text>
-                      <text class="t-mono t-strong t-acc" x="252" y="228">BC6H · 8</text>
-                      <text class="t-caps" x="252" y="250">MOBILE</text>
-                      <text class="t-mono t-strong" x="252" y="266">ASTC HDR where supported</text>
-                      <rect class="f-surface s-ink" x="252" y="276" width="50" height="18" rx="9"/><text class="t-small mid" x="277" y="289">linear</text>
-                      <text class="t-small t-muted" x="310" y="289">float RGBA16F is 64</text>
-                    </g>
-                    <g>
-                      <rect class="f-surface s-strong" x="456" y="166" width="206" height="136" rx="8"/>
-                      <text class="t-head" x="470" y="190">UI and text</text>
-                      <text class="t-caps" x="470" y="212">PC AND CONSOLE</text>
-                      <text class="t-mono t-strong" x="470" y="228">RGBA8 · 32, or BC7</text>
-                      <text class="t-caps" x="470" y="250">MOBILE</text>
-                      <text class="t-mono t-strong" x="470" y="266">RGBA8, or ASTC 4×4</text>
-                      <rect class="f-solid s-strong" x="470" y="276" width="44" height="18" rx="9"/><text class="t-small mid" x="492" y="289">sRGB</text>
-                      <text class="t-small t-muted" x="522" y="289">drawn 1:1, flaws show</text>
-                    </g>
-                    <g>
-                      <rect class="f-sunken s-strong" x="674" y="166" width="206" height="136" rx="8"/>
-                      <text class="t-caps" x="688" y="190">HOW TO READ THE CARDS</text>
-                      <text class="t-small" x="688" y="212">Numbers are bits per pixel.</text>
-                      <text class="t-small" x="688" y="232"><tspan class="t-strong">sRGB</tspan>: colour people look at,</text>
-                      <text class="t-small" x="688" y="248">gamma-decoded when sampled.</text>
-                      <text class="t-small" x="688" y="268"><tspan class="t-strong">linear</tspan>: data, used exactly</text>
-                      <text class="t-small" x="688" y="284">as stored.</text>
-                    </g>
-                  </svg>
-                </div>
-                <figcaption><b>The data decides the format.</b> Normal maps need two precise channels, so they get BC5 rather than a colour format. Single masks get BC4 at half the size of a colour texture. HDR images get BC6H instead of a 64-bit float format. UI is often left uncompressed, because it is drawn pixel for pixel on screen where block artefacts show, and Microsoft's own guidance says so.</figcaption>
-              </figure>
+              <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table">
+                  <caption>Which format for which data</caption>
+                  <thead><tr><th scope="col">Data</th><th scope="col">PC and console</th><th scope="col">Mobile</th><th scope="col">Colour space</th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Base colour</th><td><code>BC1 · 4, or BC7 · 8</code></td><td><code>ASTC · ETC2 RGB</code></td><td>sRGB</td></tr>
+                  <tr><th scope="row">Colour with alpha</th><td><code>BC7 or BC3 · 8</code></td><td><code>ASTC · ETC2 RGBA · 8</code></td><td>sRGB<small>alpha stays linear</small></td></tr>
+                  <tr><th scope="row">Normal map</th><td><code>BC5 · 8, X and Y only</code></td><td><code>ASTC, X and Y only</code></td><td>linear</td></tr>
+                  <tr><th scope="row">Single mask<small>roughness, height</small></th><td><code>BC4 · 4</code></td><td><code>ASTC · EAC R11 · 4</code></td><td>linear</td></tr>
+                  <tr><th scope="row">Packed masks<small>AO, rough, metal</small></th><td><code>BC1 · 4, or BC7 · 8</code></td><td><code>ASTC</code></td><td>linear<small>watch for bleed</small></td></tr>
+                  <tr><th scope="row">HDR<small>sky, probes, lightmaps</small></th><td><code>BC6H · 8</code></td><td><code>ASTC HDR where supported</code></td><td>linear<small>float RGBA16F is 64</small></td></tr>
+                  <tr><th scope="row">UI and text</th><td><code>RGBA8 · 32, or BC7</code></td><td><code>RGBA8, or ASTC 4×4</code></td><td>sRGB<small>drawn 1:1, flaws show</small></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="fig-note">Numbers are bits per pixel. <b>sRGB</b>: colour people look at, gamma-decoded when sampled. <b>Linear</b>: data, used exactly as stored.</p>
+              <figcaption><b>The data decides the format.</b> Normal maps need two precise channels, so they get BC5 rather than a colour format. Single masks get BC4 at half the size of a colour texture. HDR images get BC6H instead of a 64-bit float format. UI is often left uncompressed, because it is drawn pixel for pixel on screen where block artefacts show, and Microsoft's own guidance says so.</figcaption>
+            </figure>
             </div>
 
             <div class="step">
