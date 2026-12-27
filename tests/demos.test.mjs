@@ -349,6 +349,43 @@ for (const browserName of BROWSERS) {
     await context.close();
   });
 
+  test(`[${browserName}] tall interactives keep their numbers on screen while the controls are used`, opts, async () => {
+    const { tab, context, errors } = await open("09-2-anti-aliasing.html");
+    const demo = tab.locator('[data-demo="taa-time-machine"]');
+    const readout = demo.locator(".demo-readout");
+    await demo.scrollIntoViewIfNeeded();
+    await readout.waitFor();
+    await demo.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "instant" }));
+    const size = await demo.boundingBox();
+    assert.ok(size.height > 900, "this interactive is taller than the test's screen");
+    const box = await readout.boundingBox();
+    assert.ok(box.y > 0 && box.y + box.height <= 901, `the readout is on screen (ends at ${Math.round(box.y + box.height)})`);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
+  test(`[${browserName}] tilted square (5.3): only the affine blend is wrong, and only when tilted`, opts, async () => {
+    const { tab, context, errors } = await open("05-3-rasterization.html");
+    const demo = tab.locator('[data-demo="tilted-square"]');
+    await demo.scrollIntoViewIfNeeded();
+    const readout = demo.locator(".demo-readout");
+    const tilt = demo.locator('input[type="range"]');
+    const error = async () => /off by (\d+)%/.exec(await readout.innerText())?.[1] ?? "none";
+    const setTilt = (v) => tilt.evaluate((el, value) => { el.value = value; el.dispatchEvent(new Event("input", { bubbles: true })); }, v);
+    await setTilt(30);
+    const small = Number(await error());
+    await setTilt(70);
+    const large = Number(await error());
+    assert.ok(small > 0 && large > small, `the error grows with the tilt (${small}% then ${large}%)`);
+    await setTilt(0);
+    assert.equal(await error(), "none", "a square facing the camera has no error");
+    await setTilt(70);
+    await demo.getByRole("button", { name: "Perspective-correct" }).click();
+    assert.equal(await error(), "none", "perspective-correct blending has no error at any tilt");
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
   test(`[${browserName}] brief builder (12.2): scores, composes and copies the brief`, opts, async () => {
     const { tab, context, errors } = await open("12-2-briefing-ai.html");
     const r = await tab.evaluate(() => {

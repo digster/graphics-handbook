@@ -168,6 +168,12 @@ svg {
   display: none !important;
 }
 
+/* Hidden labels are positioned, so without this they escape the scrolling
+   table they sit in and make the whole page scroll sideways on a phone. */
+.table-wrap {
+  position: relative;
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -1670,6 +1676,26 @@ table.engines tbody th {
 .symptom .thumb {
   border-bottom: 1px solid var(--line);
   background: var(--sunken);
+}
+
+/* The drawing under an everyday comparison: small, icon-like, few words. */
+.vignette .fig-frame > svg.dg {
+  max-width: 600px;
+  margin-inline: auto;
+}
+
+/* On a phone the whole drawing stays in view, so its labels grow instead. */
+@media (max-width: 599px) {
+  .vignette .fig-frame {
+    padding: var(--sp-2);
+  }
+  .vignette svg.dg text {
+    font-size: 15px;
+  }
+  .vignette svg.dg .t-small,
+  .vignette svg.dg .t-tight {
+    font-size: 14px;
+  }
 }
 
 /* Photographs of the renderer, broken on purpose, in place of a drawing. */

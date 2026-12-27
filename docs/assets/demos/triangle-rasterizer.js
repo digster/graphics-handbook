@@ -150,15 +150,17 @@
     return out;
   }
 
+  function cell(label, value) {
+    return h("span", { class: "r" }, [h("span", { class: "label", text: label }), h("span", { class: "v", text: value })]);
+  }
+
   function init(root) {
     var state = {
       P: PRESETS.large.map(function (q) { return q.slice(); }),
       probe: [7, 7],
       fill: "blend",
       centres: true,
-      quads: false,
-      interp: "affine",
-      tilt: 62
+      quads: false
     };
     var dragging = false;
 
@@ -375,10 +377,6 @@
       return (w < 0 ? "−" : "") + Math.abs(w).toFixed(2);
     }
 
-    function cell(label, value) {
-      return h("span", { class: "r" }, [h("span", { class: "label", text: label }), h("span", { class: "v", text: value })]);
-    }
-
     function drawProbe() {
       if (!last) return;
       var px = state.probe[0];
@@ -404,10 +402,18 @@
       probe.setAttribute("aria-label", "Probe pixel " + px + ", " + py + ": " + status);
     }
 
-    /* ---------- Perspective panel ---------- */
+    drawGrid();
+    log.debug("ready");
+  }
+
+  /* ---------- Second interactive: the same blend on a tilted square ---------- */
+
+  function initSquare(root) {
+    var state = { interp: "affine", tilt: 62 };
 
     var floorHead = h("div", { class: "demo-head" }, [
-      h("span", { class: "demo-title", text: "The same blend on a tilted, textured square" }),
+      h("span", { class: "label", text: "Interactive" }),
+      h("span", { class: "demo-title", text: "Tilted square" }),
       h("span", { class: "demo-hint", text: "Two triangles share the dashed diagonal. Switch the interpolation and tilt the square." })
     ]);
     var floorControls = h("div", { class: "demo-controls" });
@@ -419,7 +425,7 @@
       min: 0, max: 72, step: 1, value: state.tilt,
       format: function (v) { return v + "°"; }
     }, function (v) { state.tilt = v; drawFloor(); }));
-    root.appendChild(floorHead);
+    root.replaceChildren(floorHead);
     root.appendChild(floorControls);
 
     var floorStage = h("div", { class: "demo-stage" });
@@ -506,10 +512,10 @@
       fsvg.setAttribute("aria-label", "A checkerboard square tilted " + state.tilt + " degrees, drawn with " + (state.interp === "correct" ? "perspective-correct" : "affine") + " interpolation. At the middle of the diagonal, affine reads 0.50 while the true value is " + correct.toFixed(2) + ".");
     }
 
-    drawGrid();
     drawFloor();
-    log.debug("ready");
+    log.debug("tilted square ready");
   }
 
   HB.demos.register("triangle-rasterizer", init);
+  HB.demos.register("tilted-square", initSquare);
 })();

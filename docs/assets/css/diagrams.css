@@ -463,6 +463,47 @@ svg.dg .stop-black { stop-color: #000000; }  /* masks only: never visible */
   font-size: var(--fs-md);
 }
 
+/* When an interactive is taller than the screen, its numbers stay in view at
+   the bottom while the controls above are used. Only where there is room. */
+@media (min-width: 900px) and (min-height: 640px) {
+  .demo > .demo-readout {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-inline: calc(-1 * var(--sp-4));
+    padding: var(--sp-3) var(--sp-4);
+    column-gap: var(--sp-4);
+    background: var(--surface);
+  }
+  .demo > .demo-readout .v {
+    font-size: 1.1rem;
+  }
+  /* Keyboard focus never lands underneath the pinned numbers. */
+  .demo :focus-visible {
+    scroll-margin-bottom: 7rem;
+  }
+  .demo > .demo-readout:last-child {
+    margin-bottom: calc(-1 * var(--sp-4));
+    border-radius: 0 0 var(--radius-l) var(--radius-l);
+  }
+  /* The gallery: the entry being read stays put while the pictures scroll. */
+  .thumb-picker-detail {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+    align-self: start;
+  }
+}
+
+.demo-details summary {
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+.demo-details[open] summary {
+  margin-bottom: var(--sp-3);
+}
+
 .demo-readout .r {
   display: grid;
   gap: 0.05rem;
