@@ -32,8 +32,10 @@ them yet.
 
 ## Structure (enforced by the tests)
 
-Copy the head, body attributes, shell containers and script tags exactly
-from the reference chapter. Then:
+Copy the head, body attributes, shell containers and script tags from the
+reference chapter and set the title, description and `data-page`. The build
+fills in the rest of the head, the reading time, cross-reference labels and
+the previous and next links. Then:
 
 1. `<header class="chapter-head">`: eyebrow `Part N · Part title`, `<h1>` with
    `<span class="ch-num">N.M</span>` then the title from `nav.js`, a one or
@@ -47,10 +49,10 @@ from the reference chapter. Then:
    | # | id | Name | What goes in it |
    | --- | --- | --- | --- |
    | 1 | `picture` | The picture | One figure that holds the whole idea. |
-   | 2 | `plain` | In plain words | The idea without jargon, an `.analogy` block (everyday comparison + the problem it solves), and a `.note[data-kind="lead"]` "Why a lead cares". |
+   | 2 | `plain` | In plain words | The idea without jargon, an `.analogy` block (everyday comparison + the problem it solves), a `figure.vignette` that draws the comparison, and a `.note[data-kind="lead"]` "Why a lead cares". |
    | 3 | `how` | How it works | Numbered `.step` blocks, each with `<h3 class="step-title" id="...">`. The mechanism, step by step, with a figure for each important idea. Optional `details.fold` for maths or code. |
    | 4 | `cost` | What it costs | Milliseconds, memory, bandwidth, people-time or money as fits the topic. Worked numbers. A `.grows` list of what makes the cost grow. |
-   | 5 | `breaks` | How it breaks | A `.symptoms` gallery: each `.symptom` has a small SVG thumbnail, a Cause and an Ask for. |
+   | 5 | `breaks` | How it breaks | A `.symptoms` gallery: each `.symptom` has a thumbnail, an `<h3>`, a Cause and an Ask for. The thumbnail is a 240 × 130 SVG, or a photograph of the courtyard with that fault switched on (`assets/img/fault/`). Describe it in words a player would use: the symptom search reads the description. |
    | 6 | `engines` | In the engines | A `table.engines` comparing Unreal Engine 5, Unity 6 and Godot 4 (add URP/HDRP columns if they differ), then a `.stamp` with the doc versions checked. |
    | 7 | `ai` | Say it to your AI | Two `.prompt` briefs (head, body, why) and a `.review-list` of questions to ask when reviewing AI work on this topic. |
    | 8 | `check` | Check yourself | `ol.quiz` with three questions and `details` answers, a "Terms introduced" `.chips` list, and a `.next-card`. |
@@ -66,9 +68,14 @@ headcount or risk; "How it breaks" is how projects and pipelines fail;
 ## Visuals
 
 The handbook is highly visual. Aim for one figure per important idea: a
-typical chapter has 8 to 12 figures, including the symptom thumbnails.
+typical chapter has 8 to 12 figures, not counting the symptom thumbnails. Give every step a
+figure, a table or an interactive.
 
-- Inline SVG only, inside `<figure>` with `<figcaption>`. Start the caption
+A figure that is mostly words is a table, a set of cards or annotated code
+(`figure.is-text` with `.fig-table`, `.fig-cards`, `.check-cols`,
+`.code-notes`). Draw only what has a shape.
+
+- Diagrams are inline SVG inside `<figure>` with `<figcaption>`. Start the caption
   with a bold one-line claim (`<b>...</b>`), then explain.
 - `<svg class="dg is-wide" viewBox="0 0 900 H" role="img" aria-label="...">`.
   The aria-label states what the picture shows, as a sentence.
@@ -81,8 +88,13 @@ typical chapter has 8 to 12 figures, including the symptom thumbnails.
   shapes use `f-surface s-strong`, `f-solid`, `f-sunken`.
 - Put `t-*` classes on each `<text>` element: on a `<g>` they do not reach
   the text inside it.
-- Text at 10.5 to 13px in the viewBox. SVG collapses spaces, so align
-  columns with separate `<text>` elements.
+- Label sizes come from the classes: 13px by default, `t-small` 12, `t-caps`
+  11, `t-head` 14. Use `t-tight` only when nothing else fits. SVG collapses
+  spaces, so align columns with separate `<text>` elements.
+- No label may touch another, leave the drawing or have a line through it. If
+  a label must sit on a line, add `t-halo` (and `on-sunken`, `on-acc-soft`...
+  for its background) and place it after the line.
+- A diagram that contains links uses `role="group"` instead of `role="img"`.
 - Ids inside `<defs>` (markers, gradients, filters, patterns) must be unique
   in the page: prefix them per figure (`pic-arr`, `lay-arr`).
 - Compute positions that encode numbers (bars to scale, angles, byte
@@ -127,8 +139,13 @@ inside a figure. Load `assets/demos/kit.js` then your script after
 - Prefer SVG built with `HB.svg.el` and diagram classes; it themes itself.
   Use a canvas only for per-pixel work; read colours with
   `HB.demos.color("ink")` and redraw on the `hb:themechange` event.
-- Controls: `HB.segmented`, `HB.slider`, checkboxes with labels. Dragging:
-  `HB.draggable` (it adds keyboard arrows).
+- Heading and numbers: `HB.demoHead(title, hint)` and `HB.readout()`.
+- Controls: `HB.segmented`, `HB.slider`, checkboxes in `.checks`. Dragging:
+  `HB.draggable` (it adds keyboard arrows). Every control must change what is
+  shown from the opening state; switch off the ones that do not apply with
+  `HB.setDisabled`.
+- Expose the arithmetic as `window.HB.<name>` and test it, especially any
+  number the chapter quotes.
 - Picking one of many drawn examples: use the thumbnail picker classes in
   `diagrams.css` (`.thumb-picker`, `.thumb-grid`, `.thumb-btn`,
   `.thumb-preview`); set only `aria-pressed` on the buttons and let the
@@ -156,7 +173,8 @@ Chapters from Part 4 onward can show the shared 3D scene and its buffers:
 Load `assets/demos/kit.js`, then `courtyard-gl.js`, `courtyard-shaders.js`
 and `courtyard.js`, in that order. Views: `final, wireframe, albedo,
 normals, depth, roughness, shadow-map, ao, lighting, no-ao, no-shadows,
-ssr, fog-off, bloom, hdr-clipped, triangles`. Use `data-views` to let the
+ssr, fog-off, bloom, hdr-clipped, triangles`, and the faults listed in `FAULTS`
+in `courtyard.js`, such as `shadow-acne`. Use `data-views` to let the
 reader switch between the views your chapter discusses (keep it to the
 relevant few), `data-orbit="on"` when moving the camera helps, and
 `data-passes="on"` only in 10.1. Each instance costs GPU time, so embed at
