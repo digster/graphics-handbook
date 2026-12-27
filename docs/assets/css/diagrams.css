@@ -721,3 +721,32 @@ svg.dg [role="button"]:focus-visible .hit-ring {
     grid-row: 2;
   }
 }
+
+/* Choice buttons under an interactive's picture: they wrap, never overflow. */
+.demo-note .review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2, 8px);
+  margin-top: var(--sp-2, 8px);
+}
+.demo-note p + p {
+  margin-top: 6px;
+}
+
+/* Drop-downs in interactives match the segmented controls beside them. */
+.demo-controls select {
+  min-height: 32px;
+  max-width: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+@media (pointer: coarse) {
+  .demo-controls select {
+    min-height: 44px;
+  }
+}

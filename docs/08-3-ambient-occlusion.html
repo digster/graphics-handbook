@@ -47,8 +47,8 @@
             <dl class="chapter-meta">
               <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a>, <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth</a>, <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 G-buffer</a></dd></div>
               <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks</a>, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
-              <div><dt>Interactive</dt><dd>Horizon explorer</dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Interactive</dt><dd>Horizon explorer, AO buffer viewer</dd></div>
             </dl>
           </header>
 
@@ -594,6 +594,12 @@
                 </div>
                 <figcaption><b>Why AO needs denoising.</b> A few <a class="term" data-term="samples-per-pixel" data-forward href="glossary.html#samples-per-pixel">samples per pixel</a> give a grainy result. A bilateral blur averages neighbours without crossing depth edges. Blending in previous frames, each computed with differently rotated samples, removes what is left. The price of that last step is ghosting when things move.</figcaption>
               </figure>
+              <figure>
+                <div class="demo" data-demo="courtyard" data-view="ao" data-views="ao,no-ao,final,ao-dirty">
+                  <p class="demo-hint">The Lantern Courtyard needs WebGL 2. Its ambient occlusion view is white where the sky is open and grey in the corners: under the crates, at the foot of the pillars and along the base of the walls.</p>
+                </div>
+                <figcaption><b>The AO buffer of a real frame.</b> It is a grey picture of corners and contacts, half the size of the screen, with no light in it at all. Compare <strong>No ambient occlusion</strong> with <strong>Final frame</strong>: the difference is small, and it should be. <strong>Over-dark AO</strong> shows the common mistake, where the effect is turned up until people notice it.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -633,13 +639,7 @@
             <div class="symptoms">
               <article class="symptom" id="symptom-dark-halos-around-objects">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character shape standing in front of a wall, with a dark blurred outline painted on the wall around it.">
-                    <defs><filter id="sy-halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>
-                    <rect class="f-surface" x="0" y="0" width="240" height="104"/>
-                    <rect class="f-sunken" x="0" y="104" width="240" height="26"/>
-                    <path class="s-shade" stroke-width="14" stroke-opacity="0.45" filter="url(#sy-halo)" d="M120,20 C138,20 140,38 136,48 C150,54 154,74 150,104 L90,104 C86,74 90,54 104,48 C100,38 102,20 120,20 Z"/>
-                    <path class="f-strong s-ink" d="M120,20 C138,20 140,38 136,48 C150,54 154,74 150,112 L90,112 C86,74 90,54 104,48 C100,38 102,20 120,20 Z"/>
-                  </svg>
+                  <img src="assets/img/fault/ao-halos.webp" width="480" height="260" loading="lazy" decoding="async" alt="A split picture. On the right, the pillar and the wall have dark outlines around them that the left half does not have.">
                 </div>
                 <h3>Dark halos around objects</h3>
                 <dl>
@@ -670,18 +670,7 @@
               </article>
               <article class="symptom" id="symptom-noise-shimmer-and-crawling-patterns">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A corner where the darkening is made of crawling grainy speckle instead of a smooth gradient.">
-                    <defs>
-                      <filter id="sy-noise" x="0" y="0" width="100%" height="100%">
-                        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="3"/>
-                        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.35"/>
-                      </filter>
-                      <linearGradient id="sy-noise-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="stop-white"/><stop offset="0.7" class="stop-black"/></linearGradient>
-                      <mask id="sy-noise-m" maskContentUnits="userSpaceOnUse"><rect x="0" y="0" width="240" height="130" fill="url(#sy-noise-g)"/></mask>
-                    </defs>
-                    <rect class="f-buf-hi" x="0" y="0" width="240" height="130"/>
-                    <g mask="url(#sy-noise-m)"><rect x="0" y="0" width="240" height="130" filter="url(#sy-noise)"/></g>
-                  </svg>
+                  <img src="assets/img/fault/ao-noise.webp" width="480" height="260" loading="lazy" decoding="async" alt="Crates and floor covered in fine grain and speckle wherever the corners should darken smoothly.">
                 </div>
                 <h3>Noise, shimmer and crawling patterns</h3>
                 <dl>
@@ -716,14 +705,7 @@
               </article>
               <article class="symptom" id="symptom-a-dirty-over-dark-look">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A sunlit patch on a floor beside a wall, smeared with a dark band where the crease meets it.">
-                    <defs><filter id="sy-dirty" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter></defs>
-                    <rect class="f-surface" x="0" y="0" width="240" height="70"/>
-                    <rect class="f-sunken" x="0" y="70" width="240" height="60"/>
-                    <polygon class="f-lit-soft" points="40,70 200,70 230,130 70,130"/>
-                    <path class="s-shade" stroke-width="22" stroke-opacity="0.55" filter="url(#sy-dirty)" d="M0,70 H240"/>
-                    <text class="t-small t-lit t-strong" x="120" y="114">sunlight</text>
-                  </svg>
+                  <img src="assets/img/fault/ao-dirty.webp" width="480" height="260" loading="lazy" decoding="async" alt="A split picture. On the right, corners and joints look dirty, smeared with soot-like darkness that the left half does not have.">
                 </div>
                 <h3>A dirty, over-dark look</h3>
                 <dl>
@@ -909,5 +891,8 @@ Every prop already has a baked AO map. We want screen-space AO only for contact 
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/horizon-explorer.js"></script>
+  <script src="assets/demos/courtyard-gl.js"></script>
+  <script src="assets/demos/courtyard-shaders.js"></script>
+  <script src="assets/demos/courtyard.js"></script>
 </body>
 </html>

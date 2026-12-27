@@ -6,6 +6,7 @@
  *   - every instance starts with no console errors and no WebGL errors
  *   - every view produces a picture with real variation (not blank), and
  *     no two views produce the same picture
+ *   - every fault ("broken on purpose") differs from the repaired frame
  *   - the pass scrubber lists the passes and shows each one's output, with
  *     real timings or the words "timing unavailable"
  *   - orbit responds to arrow keys and dragging
@@ -243,6 +244,41 @@ for (const browserName of BROWSERS) {
       hashes.set(s.hash, view);
       const readout = await demo.locator(".demo-readout").textContent();
       assert.ok(readout.includes(labels[view]), `${view}: readout names the view`);
+    }
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
+  // A fault that looks the same as the repaired frame teaches nothing, so each
+  // one is drawn both ways from the same camera and compared.
+  test(`[${browserName}] every fault renders, and looks different from the repaired frame`, async (t) => {
+    if (needsWebGL(t)) return;
+    const { tab, context, errors } = await openHarness(browser);
+    await settle(tab, "cy-views");
+    await tab.evaluate(() => {
+      const el = Object.assign(document.createElement("div"), { id: "cy-faults", className: "demo" });
+      el.dataset.bare = "on";
+      el.style.width = "360px"; // forty frames: a small picture keeps this quick
+      document.querySelector("article").prepend(el);
+      window.faultView = window.HB.courtyard.mount(el);
+    });
+    await tab.locator("#cy-faults canvas").waitFor();
+    await tab.locator("#cy-faults").scrollIntoViewIfNeeded(); // it draws only near the screen
+    assert.equal(await tab.locator("#cy-faults button").count(), 0, "a bare courtyard has no controls of its own");
+    const { faults, labels, descriptions } = await tab.evaluate(() => window.HB.courtyard);
+    assert.ok(faults.length >= 20, "at least twenty faults");
+    const show = async (fault, repaired) => {
+      const before = await frames(tab, "cy-faults");
+      await tab.evaluate(([f, r]) => window.faultView.setView(f, r), [fault, repaired]);
+      await waitForFrame(tab, "cy-faults", `${fault}:final`, before);
+      return canvasStats(tab, "cy-faults");
+    };
+    for (const fault of faults) {
+      assert.ok(labels[fault] && descriptions[fault], `${fault}: has a label and a description`);
+      const broken = await show(fault, false);
+      const fixed = await show(fault, true);
+      assert.ok(broken.stddev > MIN_STDDEV && fixed.stddev > MIN_STDDEV, `${fault}: picture looks blank`);
+      assert.notEqual(broken.hash, fixed.hash, `${fault}: broken and repaired frames are identical`);
     }
     assert.deepEqual(errors, [], "console errors");
     await context.close();

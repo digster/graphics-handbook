@@ -609,6 +609,10 @@ uniform float u_normalScale;
 uniform int u_kind;          // 0 plain, 1 paving with puddle, 2 banner, 3 stone, 4 lantern glass
 uniform float u_flicker;
 uniform vec2 u_puddle;       // puddle centre on the ground (x, z)
+// Faults (see FAULTS in courtyard.js). All zero in a correct frame.
+uniform float u_lodBias;     // reads blurrier mips, as when streaming is stuck
+uniform int u_flipGreen;     // normal map made for the other convention
+uniform int u_missing;       // no material: flat magenta
 
 in vec3 v_world;
 in vec3 v_nrm;
@@ -623,8 +627,15 @@ layout(location = 2) out vec4 o_material;
 
 void main() {
   if (u_kind == 2 && bannerCut(v_meshUv)) discard;
-  vec4 ar = texture(u_albedoRough, v_uv);
-  vec4 nh = texture(u_normalHeight, v_uv);
+  if (u_missing == 1) {
+    o_albedo = vec4(1.0, 0.0, 1.0, 1.0);
+    o_normal = vec4(normalize(v_nrm) * 0.5 + 0.5, 1.0);
+    o_material = vec4(1.0, 0.0, 0.012, 0.0);
+    return;
+  }
+  vec4 ar = texture(u_albedoRough, v_uv, u_lodBias);
+  vec4 nh = texture(u_normalHeight, v_uv, u_lodBias);
+  if (u_flipGreen == 1) nh.y = 1.0 - nh.y;
   vec3 albedo = ar.rgb * u_tint * (0.9 + 0.2 * v_variant);
   float rough = ar.a * u_roughMul;
   float emissive = 0.0;
@@ -723,6 +734,8 @@ uniform mat4 u_invProj;
 uniform mat4 u_view;
 uniform vec3 u_kernel[12];
 uniform float u_radius;
+uniform float u_power;       // contrast of the result; 1.6 in a correct frame
+uniform int u_noRange;       // fault: count occluders however far in front
 in vec2 v_uv;
 out vec4 o_ao;
 
@@ -746,10 +759,10 @@ void main() {
     vec4 c = u_proj * vec4(S, 1.0);
     vec2 suv = c.xy / c.w * 0.5 + 0.5;
     float sz = viewPos(suv, texture(u_depth, suv).r).z;
-    float range = smoothstep(0.0, 1.0, u_radius / max(abs(P.z - sz), 1e-4));
+    float range = u_noRange == 1 ? 1.0 : smoothstep(0.0, 1.0, u_radius / max(abs(P.z - sz), 1e-4));
     occ += step(S.z + 0.025, sz) * range;
   }
-  float ao = pow(1.0 - occ / 12.0, 1.6);
+  float ao = pow(1.0 - occ / 12.0, u_power);
   o_ao = vec4(ao, ao, ao, 1.0);
 }
 `);
@@ -803,6 +816,12 @@ uniform float u_shadowTexel;
 uniform int u_useShadows;
 uniform int u_useAO;
 uniform int u_directOnly;
+uniform vec3 u_shadowBias;   // normal offset, extra at grazing angles, depth bias
+uniform float u_shadowGrid;  // fault: pretend the map is this many texels wide
+uniform float u_shadowReach; // fault: no shadows beyond this distance
+uniform int u_aoOnDirect;    // fault: AO darkens the sun and the lantern too
+uniform float u_sky;         // sky light multiplier, for an overcast look
+uniform int u_badPixels;     // fault: marks the flame's hot spot as invalid
 in vec2 v_uv;
 out vec4 o_color;
 
@@ -815,16 +834,21 @@ const vec2 POISSON[12] = vec2[12](
 // bilinear 2x2 test) on a Poisson disc, rotated per pixel. The position is
 // pushed along the normal first (more at grazing angles) to avoid acne.
 float sunShadow(vec3 P, vec3 N, float NoL) {
-  vec3 p = P + N * (0.02 + 0.05 * (1.0 - NoL));
+  if (u_shadowReach > 0.0 && distance(P, u_camPos) > u_shadowReach) return 1.0;
+  vec3 p = P + N * (u_shadowBias.x + u_shadowBias.y * (1.0 - NoL));
   vec4 c = u_lightViewProj * vec4(p, 1.0);
   vec3 s = c.xyz / c.w * 0.5 + 0.5;
   if (s.x < 0.0 || s.x > 1.0 || s.y < 0.0 || s.y > 1.0 || s.z > 1.0) return 1.0;
+  if (u_shadowGrid > 0.0) {
+    // One test at the centre of a large texel: a small map without filtering.
+    return texture(u_shadow, vec3((floor(s.xy * u_shadowGrid) + 0.5) / u_shadowGrid, s.z - u_shadowBias.z));
+  }
   float a = ign(gl_FragCoord.xy) * 6.2831853;
   mat2 rot = mat2(cos(a), sin(a), -sin(a), cos(a));
   float sum = 0.0;
   for (int i = 0; i < 12; i++) {
     vec2 o = rot * POISSON[i] * u_shadowTexel * 2.5;
-    sum += texture(u_shadow, vec3(s.xy + o, s.z - 0.0006));
+    sum += texture(u_shadow, vec3(s.xy + o, s.z - u_shadowBias.z));
   }
   return sum / 12.0;
 }
@@ -859,11 +883,13 @@ void main() {
   vec3 E = u_lanternColor * win * win / (d2 + 0.05);
   col += shade(N, V, Lv * inversesqrt(d2), E, diffColor, F0, rough, 0.1 * inversesqrt(d2));
 
+  if (u_aoOnDirect == 1) col *= texture(u_ao, v_uv).r;
+
   if (u_directOnly == 0) {
     // Sky light. AO darkens it; specular occlusion (Lagarde 2014) keeps
     // creases from reflecting sky they cannot see.
     float ao = u_useAO == 1 ? texture(u_ao, v_uv).r : 1.0;
-    col += diffColor * skyAmbient(N) * ao;
+    col += diffColor * skyAmbient(N) * ao * u_sky;
     vec3 R = reflect(-V, N);
     vec3 env = mix(skyReflected(R, rough), skyAmbient(R), saturate(rough * 1.2));
     float so = saturate(pow(NoV + ao, exp2(-16.0 * rough - 1.0)) - 1.0 + ao);
@@ -871,6 +897,7 @@ void main() {
     col += env * envBRDF(F0, rough, NoV) * so * (1.0 - wet);
   }
   col += albedo * emissive;
+  if (u_badPixels == 1 && emissive > 11.0) col = vec3(50000.0);
   o_color = encodeHDR(col);
 }
 `);
@@ -911,7 +938,8 @@ void main() {
   vec3 base = decodeHDR(texture(u_hdr, v_uv));
   float wet = texture(u_material, v_uv).a;
   if (wet < 0.01) {
-    o_color = encodeHDR(u_ssrMode == 1 ? vec3(luma(base) * 0.05) : base);
+    // Alone: the rest of the scene in dim grey, so the reflection has a place.
+    o_color = encodeHDR(u_ssrMode == 1 ? vec3(luma(base) * 0.55 + 0.012) : base);
     return;
   }
   vec3 P = viewPos(v_uv);
@@ -947,14 +975,15 @@ void main() {
     }
     prev = t;
   }
-  vec3 env = skyColor(normalize(mat3(u_invView) * R));
+  // Fault (mode 2): nothing to fall back to, so rays that miss return black.
+  vec3 env = u_ssrMode == 2 ? vec3(0.0) : skyColor(normalize(mat3(u_invView) * R));
   vec3 refl = hit > 0.0 ? mix(env, decodeHDR(texture(u_hdr, hitUv)), hit) : env;
   // Water reflects 2% head-on and almost everything at grazing angles
   // (Schlick); a small floor keeps the puddle readable from above.
   float F = 0.02 + 0.98 * pow(1.0 - saturate(dot(N, V)), 5.0);
   F = mix(F, 1.0, 0.3);
   vec3 add = refl * F * wet;
-  o_color = encodeHDR(u_ssrMode == 1 ? add : base + add);
+  o_color = encodeHDR(u_ssrMode == 1 ? add * 2.2 : base + add);
 }
 `);
 
@@ -1099,15 +1128,34 @@ uniform float u_exposure;
 uniform float u_bloomStrength;
 uniform int u_useBloom;
 uniform int u_toneMode;   // 0 filmic, 1 clip
+uniform int u_encode;     // sRGB encodes applied: 1 is right, 0 and 2 are faults
+uniform float u_levels;   // fault: store this many levels, without dithering
+uniform float u_badBlock; // fault: size in pixels of the blocks NaN has spread to
 in vec2 v_uv;
 out vec4 o_color;
 void main() {
   vec3 c = decodeHDR(texture(u_hdr, v_uv)) * u_exposure;
   if (u_useBloom == 1) c += decodeHDR(texture(u_bloom, v_uv)) * u_bloomStrength;
+  if (u_badBlock > 0.0) {
+    // NaN survives every average, so bloom's smallest image turns whole
+    // blocks into NaN and the screen shows them black. Drivers disagree on
+    // what real NaN does, so lighting marks the bad pixels with a huge value
+    // and the spread is worked out here, the same everywhere.
+    vec2 size = vec2(textureSize(u_hdr, 0));
+    vec2 block = floor(v_uv * size / u_badBlock) * u_badBlock;
+    for (int i = 0; i < 100; i++) {
+      vec2 at = block + (vec2(i % 10, i / 10) + 0.5) * u_badBlock / 10.0;
+      if (texelFetch(u_hdr, ivec2(at), 0).r > 40000.0) { o_color = vec4(0.0, 0.0, 0.0, 1.0); return; }
+    }
+    c = min(c, vec3(60.0));
+  }
   vec2 q = v_uv - 0.5;
   c *= 1.0 - 0.3 * smoothstep(0.12, 0.5, dot(q, q));
   c = u_toneMode == 0 ? acesFilmic(c) : saturate(c);
-  vec3 s = linearToSrgb(c) + (ign(gl_FragCoord.xy) - 0.5) / 255.0;
+  vec3 s = u_encode == 0 ? c : linearToSrgb(c);
+  if (u_encode == 2) s = linearToSrgb(s);
+  if (u_levels > 0.0) s = floor(s * u_levels + 0.5) / u_levels;
+  else s += (ign(gl_FragCoord.xy) - 0.5) / 255.0;
   o_color = vec4(s, luma(s));
 }
 `);

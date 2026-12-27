@@ -47,8 +47,8 @@
             <dl class="chapter-meta">
               <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a>, <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a></dd></div>
               <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a>, <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="9.6" href="09-6-special-surfaces.html">9.6 Special surfaces and effects</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
-              <div><dt>Interactive</dt><dd>Transparency sorter</dd></div>
+              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Interactive</dt><dd>Transparency sorter, depth buffer viewer</dd></div>
             </dl>
           </header>
 
@@ -266,6 +266,12 @@
                 <figcaption><b>The nearest surface wins, whatever the order.</b> The depth buffer is the scene's shape as seen from the camera. Each pixel keeps only the nearest distance it has seen, so opaque objects can be drawn in any order. Drawing near things first still pays off: far fragments then fail the test, and GPUs can reject them before running the pixel shader at all, which <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a> covers.</figcaption>
               </figure>
               <p>The comparison rule is a setting. Usually it is "pass if nearer". It can also be "pass if equal", used when a second pass redraws exactly the same surfaces, or "always", used for things that must sit on top of everything, such as a debug gizmo. Together with blending and the stencil rules, these settings are part of the fixed state of a draw, which <a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a> shows is baked into a <a class="term" data-term="pso" data-forward href="glossary.html#pso">pipeline state object</a>.</p>
+              <figure>
+                <div class="demo" data-demo="courtyard" data-view="depth" data-views="depth,final,z-fighting">
+                  <p class="demo-hint">The Lantern Courtyard needs WebGL 2. Its depth view shows near surfaces dark and far surfaces light, with the sky at the far end.</p>
+                </div>
+                <figcaption><b>The depth buffer of a real frame.</b> One number per pixel: near is dark, far is light, and nothing about colour or material survives. The view uses a logarithmic scale, because the raw values bunch up near one end, which step 3 explains. <strong>Z-fighting</strong> puts a second floor a fraction of a millimetre above the first, and is the subject of step 2.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -660,14 +666,7 @@
             <div class="symptoms">
               <article class="symptom" id="symptom-flickering-stripes-on-distant-surfaces">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A road laid on terrain, where jagged stripes of terrain show through the road surface.">
-                    <defs><clipPath id="sy-zf-clip"><polygon points="70,120 170,120 140,20 100,20"/></clipPath></defs>
-                    <rect class="f-solid" x="0" y="0" width="240" height="130"/>
-                    <polygon class="f-strong" points="70,120 170,120 140,20 100,20"/>
-                    <g class="f-solid" clip-path="url(#sy-zf-clip)">
-                      <polygon points="90,30 150,40 150,46 90,38"/><polygon points="80,58 160,70 160,76 80,66"/><polygon points="70,84 170,92 170,100 70,94"/><polygon points="96,48 140,54 140,58 96,53"/><polygon points="76,106 170,112 170,116 76,113"/>
-                    </g>
-                  </svg>
+                  <img src="assets/img/fault/z-fighting.webp" width="480" height="260" loading="lazy" decoding="async" alt="A stone floor where patches of a second, red surface flicker through in jagged, striped areas.">
                 </div>
                 <h3>Flickering stripes on distant surfaces</h3>
                 <dl>
@@ -942,5 +941,8 @@ Design this with Custom Depth and the custom stencil:
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/transparency-sorter.js"></script>
+  <script src="assets/demos/courtyard-gl.js"></script>
+  <script src="assets/demos/courtyard-shaders.js"></script>
+  <script src="assets/demos/courtyard.js"></script>
 </body>
 </html>

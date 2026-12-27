@@ -1672,6 +1672,14 @@ table.engines tbody th {
   background: var(--sunken);
 }
 
+/* Photographs of the renderer, broken on purpose, in place of a drawing. */
+.symptom .thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-s, 4px);
+}
+
 .symptom .thumb svg {
   display: block;
   width: 100%;

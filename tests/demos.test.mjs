@@ -318,6 +318,37 @@ for (const browserName of BROWSERS) {
     await context.close();
   });
 
+  test(`[${browserName}] fault lab (12.4): every fault is explained, and the quiz can be won`, opts, async () => {
+    const { tab, context, errors } = await open("12-4-visual-bug-guide.html");
+    const demo = tab.locator('[data-demo="fault-lab"]');
+    await demo.scrollIntoViewIfNeeded();
+    await demo.locator("canvas").waitFor();
+    const lab = await tab.evaluate(() => ({
+      faults: window.HB.courtyard.faults,
+      notes: Object.entries(window.HB.faultLab.notes).map(([id, [ch, first]]) => ({ id, ok: !!window.HB.nav.byNum(ch) && first.length > 20 })),
+    }));
+    assert.deepEqual(lab.notes.map((n) => n.id).sort(), [...lab.faults].sort(), "each fault has a note, and each note a fault");
+    assert.deepEqual(lab.notes.filter((n) => !n.ok), [], "each note names a real chapter and a first check");
+
+    await demo.getByLabel("Fault").selectOption("z-fighting");
+    assert.match(await demo.locator(".demo-note").innerText(), /Z-fighting.*Check first:.*Explained in 5\.5/s);
+    await demo.getByRole("button", { name: "Fixed", exact: true }).click();
+    assert.equal(await demo.getByRole("button", { name: "Broken", exact: true }).getAttribute("aria-pressed"), "false");
+
+    // Quiz: four choices, the picker hidden so it cannot give the answer away.
+    await demo.getByRole("button", { name: "Quiz me" }).click();
+    assert.equal(await demo.locator("[data-answer]").count(), 4);
+    assert.ok(await demo.getByLabel("Fault").isHidden(), "the fault picker is hidden during the quiz");
+    await demo.locator(`[data-answer="${await demo.getAttribute("data-fault")}"]`).click();
+    assert.match(await demo.locator(".demo-note").innerText(), /Yes\. 1 of 1 so far/);
+    await demo.getByRole("button", { name: "Next picture" }).click();
+    const answer = await demo.getAttribute("data-fault");
+    await demo.locator(`[data-answer]:not([data-answer="${answer}"])`).first().click();
+    assert.match(await demo.locator(".demo-note").innerText(), /^Not .*1 of 2 so far/s);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
   test(`[${browserName}] brief builder (12.2): scores, composes and copies the brief`, opts, async () => {
     const { tab, context, errors } = await open("12-2-briefing-ai.html");
     const r = await tab.evaluate(() => {

@@ -108,10 +108,10 @@
               <p>While lighting a pixel, the shader transforms the pixel's world position with the light's view and projection matrices, the same ones the shadow pass used. That gives a texel coordinate in the shadow map and the pixel's own light-space depth. The <dfn class="term" data-term="shadow-test">shadow test</dfn> compares the two: if the pixel is further from the light than the stored depth, something nearer blocks it and the light's contribution is dropped. GPUs have comparison samplers that do the test in the texture unit.</p>
               <p>The Lantern Courtyard's sun works exactly this way. Its shadow map is 2048 × 2048 texels of 24-bit depth, rendered from an orthographic camera fitted around the courtyard.</p>
               <figure>
-                <div class="demo" data-demo="courtyard" data-view="shadow-map" data-views="final,shadow-map,no-shadows">
+                <div class="demo" data-demo="courtyard" data-view="shadow-map" data-views="final,shadow-map,no-shadows,shadow-acne,peter-panning,blocky-shadows">
                   <p class="demo-hint">The Lantern Courtyard needs WebGL 2. Its shadow map view shows the scene's depth seen from the low sun, dark near the light and light far away: the arch, the crates, the lantern post and the wall appear as the sun sees them.</p>
                 </div>
-                <figcaption><b>The courtyard seen from the sun.</b> This is the sun's shadow map, shown as a picture: depth from the light, dark where surfaces are near the sun and light where they are far. You are looking along the sunlight, so the arch, crates and lantern post appear from the sun's side, and everything they hide from it is not in the map at all. Switch to Final to see the shadows it produces, and to No shadows to see the frame without the test.</figcaption>
+                <figcaption><b>The courtyard seen from the sun.</b> This is the sun's shadow map, shown as a picture: depth from the light, dark where surfaces are near the sun and light where they are far. You are looking along the sunlight, so the arch, crates and lantern post appear from the sun's side, and everything they hide from it is not in the map at all. Switch to Final to see the shadows it produces, and to No shadows to see the frame without the test. The three broken versions are the subject of the next steps: too little bias, too much, and too few texels.</figcaption>
               </figure>
             </div>
 
@@ -241,7 +241,7 @@
             <div class="symptoms">
               <article class="symptom" id="symptom-stripes-on-lit-surfaces">
                 <div class="thumb">
-<svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A brightly lit floor covered in thin diagonal stripes of false shadow."><defs><clipPath id="th7-c1"><polygon points="0,130 240,130 200,40 40,40"/></clipPath></defs><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><polygon class="f-buf-hi s-strong" points="0,130 240,130 200,40 40,40"/><g clip-path="url(#th7-c1)"><polygon class="f-buf-lo" points="18,120 23,120 63,40 58,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="31,120 36,120 76,40 71,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="44,120 49,120 89,40 84,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="57,120 62,120 102,40 97,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="70,120 75,120 115,40 110,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="83,120 88,120 128,40 123,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="96,120 101,120 141,40 136,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="109,120 114,120 154,40 149,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="122,120 127,120 167,40 162,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="135,120 140,120 180,40 175,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="148,120 153,120 193,40 188,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="161,120 166,120 206,40 201,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="174,120 179,120 219,40 214,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="187,120 192,120 232,40 227,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="200,120 205,120 245,40 240,40" fill-opacity="0.75"/><polygon class="f-buf-lo" points="213,120 218,120 258,40 253,40" fill-opacity="0.75"/></g></svg>
+                  <img src="assets/img/fault/shadow-acne.webp" width="480" height="260" loading="lazy" decoding="async" alt="A sunlit stone floor covered in thin, regular stripes of false shadow.">
                 </div>
                 <h3>Stripes on lit surfaces</h3>
                 <dl>
@@ -251,7 +251,7 @@
               </article>
               <article class="symptom" id="symptom-objects-that-float">
                 <div class="thumb">
-<svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A post standing on a lit floor whose shadow starts some distance from its foot, so the post seems to float."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><polygon class="f-buf-hi s-strong" points="0,130 240,130 220,60 20,60"/><rect class="f-surface s-strong" x="84" y="22" width="12" height="80"/><polygon class="f-buf-lo" points="118,104 210,118 214,110 120,98" fill-opacity="0.85"/><line class="s-pix w2" x1="96" y1="102" x2="118" y2="102"/><text class="t-small t-pix t-strong mid" x="107" y="124">gap</text></svg>
+                  <img src="assets/img/fault/peter-panning.webp" width="480" height="260" loading="lazy" decoding="async" alt="Crates on a stone floor whose shadows start a short distance away from them, so the crates seem to float.">
                 </div>
                 <h3>Objects that float</h3>
                 <dl>
@@ -261,7 +261,7 @@
               </article>
               <article class="symptom" id="symptom-blocky-stair-stepped-shadow-edges">
                 <div class="thumb">
-<svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A shadow edge made of large square steps instead of a straight line."><rect class="f-buf-hi s-strong" x="0" y="0" width="240" height="130" rx="4"/><path class="f-buf-lo" d="M30,110 L60,110 L60,96 L90,96 L90,82 L120,82 L120,68 L150,68 L150,54 L180,54 L180,40 L210,40 L210,26 L210,110 L210,124 L30,124 Z" fill-opacity="0.85"/><line class="s-acc w2 dash" x1="30" y1="110" x2="210" y2="26"/></svg>
+                  <img src="assets/img/fault/blocky-shadows.webp" width="480" height="260" loading="lazy" decoding="async" alt="The edge of a shadow across the floor runs in large, blocky stair-steps.">
                 </div>
                 <h3>Blocky, stair-stepped shadow edges</h3>
                 <dl>

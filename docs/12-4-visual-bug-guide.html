@@ -47,8 +47,8 @@
             <dl class="chapter-meta">
               <div><dt>Builds on</dt><dd><a class="xref" data-ch="7.4" href="07-4-shadow-maps.html">7.4 Shadow maps</a>, <a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3 Ambient occlusion: SSAO to GTAO</a>, <a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a>, <a class="xref" data-ch="11.5" href="11-5-profilers-settings.html">11.5 Profilers and the settings menu</a>, <a class="xref" data-ch="12.2" href="12-2-briefing-ai.html">12.2 Briefing AI on graphics work</a>, <a class="xref" data-ch="12.3" href="12-3-reviewing-ai-code.html">12.3 Reviewing AI-written graphics code</a></dd></div>
               <div><dt>Leads to</dt><dd><a class="xref" data-ch="12.5" href="12-5-decision-guides.html">12.5 Decision guides</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
-              <div><dt>Interactive</dt><dd>Symptom gallery</dd></div>
+              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Interactive</dt><dd>Symptom gallery, fault lab</dd></div>
             </dl>
           </header>
 
@@ -141,7 +141,18 @@
             </div>
 
             <div class="step">
-              <h3 class="step-title" id="views"><span class="step-num">5</span> Isolate it with debug views</h3>
+              <h3 class="step-title" id="fault-lab"><span class="step-num">5</span> Train your eye: one scene, broken on purpose</h3>
+              <p>Drawings teach the names. Recognition comes from seeing the real thing, next to the same picture without the fault. The fault lab makes twenty mistakes in the Lantern Courtyard's renderer, one at a time: it removes the <a class="term" data-term="shadow-bias" href="glossary.html#shadow-bias">shadow bias</a>, skips an sRGB conversion, flips a normal map. Nothing is painted on. Browse them first, then let it quiz you.</p>
+              <figure>
+                <div class="demo" data-demo="fault-lab">
+                  <p class="demo-hint">The fault lab needs JavaScript and WebGL 2. It shows a small stone courtyard rendered with one real mistake at a time, such as shadow acne, z-fighting or a missing material, beside the correct picture.</p>
+                </div>
+                <figcaption><b>Fault lab.</b> Flip between <strong>Broken</strong> and <strong>Fixed</strong>: the camera and the light stay the same, so whatever changes is the fault. In the quiz, the wrong answers come from the same family, because those are the ones people mix up.</figcaption>
+              </figure>
+            </div>
+
+            <div class="step">
+              <h3 class="step-title" id="views"><span class="step-num">6</span> Isolate it with debug views</h3>
               <p>A finished frame mixes everything: textures, light, shadows, reflections, fog and post-processing. Debug views separate them. If a bug is still there with lighting alone, it is not a texture problem; if it disappears in the unlit view, it is not a material problem. Switching views is the quickest test there is, and it needs no tools beyond the editor.</p>
               <figure>
                 <div class="demo" data-demo="courtyard" data-view="final" data-views="final,lighting,albedo,normals,depth,no-shadows,no-ao">
@@ -172,7 +183,7 @@
             </div>
 
             <div class="step">
-              <h3 class="step-title" id="evidence"><span class="step-num">6</span> Capture the evidence</h3>
+              <h3 class="step-title" id="evidence"><span class="step-num">7</span> Capture the evidence</h3>
               <p>A good visual bug report carries six pieces of <a class="term" data-term="evidence" href="glossary.html#evidence">evidence</a>, each proving something the others cannot. Together with <a class="term" data-term="reproduction-steps" href="glossary.html#reproduction-steps">reproduction steps</a>, they let a colleague or an AI agent see the bug without being in the room, test a fix, and know when it is done.</p>
               <figure class="is-text">
               <div class="table-wrap">
@@ -195,7 +206,7 @@
             </div>
 
             <div class="step">
-              <h3 class="step-title" id="regression"><span class="step-num">7</span> Golden images and screenshot comparison</h3>
+              <h3 class="step-title" id="regression"><span class="step-num">8</span> Golden images and screenshot comparison</h3>
               <p>A <dfn class="term" data-term="visual-regression">visual regression</dfn> is a change that makes something look wrong that looked right before. The way to catch them automatically is a <dfn class="term" data-term="screenshot-comparison">screenshot comparison</dfn>: render a fixed scene from fixed cameras with fixed settings, and compare each image with a <dfn class="term" data-term="golden-image">golden image</dfn>, an approved screenshot stored with the project. Unreal's Screenshot Comparison tool and Unity's Graphics Test Framework both work this way.</p>
               <figure>
                 <div class="fig-frame">
@@ -208,7 +219,7 @@
             </div>
 
             <div class="step">
-              <h3 class="step-title" id="bisect"><span class="step-num">8</span> Find the change: bisection</h3>
+              <h3 class="step-title" id="bisect"><span class="step-num">9</span> Find the change: bisection</h3>
               <p>When a bug appeared "at some point", the fastest route to its cause is usually the change that introduced it. <dfn class="term" data-term="bisection">Bisection</dfn> finds it by testing the build halfway between a known good one and a known bad one, keeping the half that still contains the bug, and repeating. <a class="term" data-term="version-control" href="glossary.html#version-control">Version control</a> tools automate the bookkeeping; Git's version is <code>git bisect</code>.</p>
               <figure>
                 <div class="fig-frame">
@@ -469,6 +480,7 @@ Deliver the test, the numbers from the ten runs, and the images for review.</pre
   <script src="assets/demos/courtyard-gl.js"></script>
   <script src="assets/demos/courtyard-shaders.js"></script>
   <script src="assets/demos/courtyard.js"></script>
+  <script src="assets/demos/fault-lab.js"></script>
   <script src="assets/demos/symptom-gallery.js"></script>
 </body>
 </html>

@@ -47,8 +47,8 @@
             <dl class="chapter-meta">
               <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.1" href="04-1-meshes.html">4.1 Meshes</a>, <a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a>, <a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a></dd></div>
               <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5 PBR materials</a>, <a class="xref" data-ch="7.2" href="07-2-shading-models.html">7.2 Shading models</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
-              <div><dt>Interactive</dt><dd>Normal map light</dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Interactive</dt><dd>Normal map light, courtyard normals viewer</dd></div>
             </dl>
           </header>
 
@@ -736,6 +736,12 @@
                 </div>
                 <figcaption><b>A flipped green channel turns bumps into dents, but only under vertical light.</b> That is why the bug survives reviews: under a sideways light the map looks correct. Every engine has a switch that inverts green on import, so the fix is a setting, not a re-bake.</figcaption>
               </figure>
+              <figure>
+                <div class="demo" data-demo="courtyard" data-view="flipped-normals" data-views="normals,final,flipped-normals">
+                  <p class="demo-hint">The Lantern Courtyard needs WebGL 2. Its normals view colours each surface by the direction it faces, with the joints between paving stones visible as thin lines of other colours.</p>
+                </div>
+                <figcaption><b>The same mistake on real paving.</b> With the green channel flipped, the low sun seems to come from the wrong side: joints stand up and stones sink. <strong>Normals</strong> shows the directions the lighting reads, after the normal map has been turned into <a class="term" data-term="world-space" href="glossary.html#world-space">world space</a>. Bright green means facing up.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -1146,12 +1152,7 @@
             <div class="symptoms">
               <article class="symptom" id="symptom-bumps-look-like-dents-under-overhead-light">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three studs lit from above but shaded dark on top and bright underneath, so they look like dents.">
-                    <defs><linearGradient id="sy-dent" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="stop-buf-hi"/><stop offset="1" class="stop-buf-lo"/></linearGradient></defs>
-                    <rect class="f-buf-hi" x="0" y="0" width="240" height="130"/><rect class="f-buf-lo" fill-opacity="0.35" x="0" y="0" width="240" height="130"/>
-                    <circle cx="50" cy="70" r="28" fill="url(#sy-dent)"/><circle cx="120" cy="70" r="28" fill="url(#sy-dent)"/><circle cx="190" cy="70" r="28" fill="url(#sy-dent)"/>
-                    <path class="s-lit w2 round" d="M120,8 V28 M114,22 L120,28 L126,22"/>
-                  </svg>
+                  <img src="assets/img/fault/flipped-normals.webp" width="480" height="260" loading="lazy" decoding="async" alt="A split picture of paving. On the left the joints sink between the stones; on the right the light comes from the wrong side and they look raised.">
                 </div>
                 <h3>Bumps look like dents under overhead light</h3>
                 <dl>
@@ -1418,5 +1419,8 @@ For each option: describe what it will and will not show (parallax, cobbles hidi
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/normal-map-light.js"></script>
+  <script src="assets/demos/courtyard-gl.js"></script>
+  <script src="assets/demos/courtyard-shaders.js"></script>
+  <script src="assets/demos/courtyard.js"></script>
 </body>
 </html>

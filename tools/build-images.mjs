@@ -7,6 +7,9 @@
  *   docs/assets/img/social-card.jpg      link preview (1200 x 630)
  *   docs/assets/img/favicon-32.png       from favicon.svg
  *   docs/assets/img/apple-touch-icon.png from favicon.svg
+ *   docs/assets/img/fault/*.webp         the renderer broken on purpose, for
+ *                                        the symptom cards
+ *   docs/assets/img/pass/*.webp          the image after each pass, for 10.1
  *
  * Needs a browser (Playwright). The output is committed; run this only after
  * changing the scene, the renderer or the icon. Renders differ slightly
@@ -103,8 +106,112 @@ function save(name, bytes) {
   log.info(`${name}  ${(bytes.length / 1024).toFixed(0)} KB`);
 }
 
+/**
+ * Pictures of the courtyard's faults. `split` puts the correct frame on the
+ * left of a slanted line and the broken one on the right, for faults that
+ * only show by comparison. `crop` is x, y and width as fractions of the
+ * frame; the height follows from the cards' shape.
+ */
+const CARD = { width: 480, height: 260 };
+const FAULTS = {
+  "shadow-acne": { crop: [0.3, 0.3, 0.68] },
+  "peter-panning": { crop: [0.28, 0.08, 0.6] },
+  "blocky-shadows": { crop: [0.06, 0.1, 0.78] },
+  "shadow-cutoff": { split: true },
+  "ao-halos": { split: true, crop: [0.12, 0, 0.8] },
+  "ao-noise": { crop: [0.22, 0.28, 0.42] },
+  "ao-dirty": { split: true, crop: [0.1, 0.1, 0.72] },
+  "flipped-normals": { split: true, crop: [0.1, 0.3, 0.7] },
+  "blurry-textures": { split: true },
+  "no-mips": { crop: [0.12, 0.42, 0.62] },
+  "missing-material": { crop: [0.1, 0.36, 0.62] },
+  "inside-out": { crop: [0.24, 0.24, 0.62] },
+  "z-fighting": { crop: [0.12, 0.3, 0.88] },
+  "washed-out": { split: true },
+  "too-dark": { split: true },
+  banding: { crop: [0, 0, 0.9] },
+  "bloom-heavy": { split: true },
+  nan: { crop: [0.2, 0.05, 0.6] },
+  "black-reflections": { crop: [0.12, 0.38, 0.62] },
+  "no-aa": { crop: [0.18, 0.06, 0.42] },
+};
+
+/** Draws a card picture from one or two captures. */
+async function card(page, broken, fixed, [x, y, w] = [0, 0, 1]) {
+  const url = await page.evaluate(async ({ broken, fixed, x, y, w, width, height }) => {
+    const canvas = Object.assign(document.createElement("canvas"), { width, height });
+    const g = canvas.getContext("2d");
+    const load = async (src) => { const img = new Image(); img.src = src; await img.decode(); return img; };
+    const draw = (img) => {
+      const sw = img.width * w;
+      const sh = (sw * height) / width;
+      g.drawImage(img, img.width * x, Math.min(img.height * y, img.height - sh), sw, sh, 0, 0, width, height);
+    };
+    draw(await load(broken));
+    if (fixed) {
+      const slant = height * 0.12;
+      g.save();
+      g.beginPath();
+      g.moveTo(0, 0); g.lineTo(width / 2 + slant, 0); g.lineTo(width / 2 - slant, height); g.lineTo(0, height);
+      g.clip();
+      draw(await load(fixed));
+      g.restore();
+      g.strokeStyle = "rgba(255,255,255,0.9)";
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(width / 2 + slant, 0); g.lineTo(width / 2 - slant, height);
+      g.stroke();
+    }
+    return canvas.toDataURL("image/webp", 0.82);
+  }, { broken, fixed, x, y, w, ...CARD });
+  return Buffer.from(url.split(",")[1], "base64");
+}
+
+const dataUrl = (png) => `data:image/png;base64,${png.toString("base64")}`;
+
+async function faults(page) {
+  await page.evaluate(() => {
+    const el = Object.assign(document.createElement("div"), { id: "faults", className: "demo" });
+    el.dataset.bare = "on";
+    document.querySelector("article").prepend(el);
+    window.faultView = window.HB.courtyard.mount(el);
+  });
+  const canvas = page.locator("#faults canvas");
+  const shoot = async (id, repaired) => {
+    await page.evaluate(([v, r]) => window.faultView.setView(v, r), [id, repaired]);
+    await page.waitForTimeout(400);
+    return dataUrl(await canvas.screenshot());
+  };
+  for (const id of await page.evaluate(() => window.HB.courtyard.faults)) {
+    const { split, crop } = FAULTS[id];
+    save(`fault/${id}.webp`, await card(page, await shoot(id, false), split ? await shoot(id, true) : null, crop));
+  }
+}
+
+/** The picture after each pass, from the harness's pass scrubber. */
+async function passes(page) {
+  const demo = page.locator("#cy-passes");
+  const ids = await page.evaluate(() => window.HB.courtyard.passes);
+  for (const [i, id] of ids.entries()) {
+    await demo.locator('input[type="range"]').evaluate((el, v) => {
+      el.value = v;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }, i + 1);
+    await page.waitForTimeout(400);
+    const url = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: 720, height: 405 });
+      canvas.getContext("2d").drawImage(img, 0, 0, 720, 405);
+      return canvas.toDataURL("image/webp", 0.82);
+    }, dataUrl(await demo.locator("canvas").screenshot()));
+    save(`pass/${id}.webp`, Buffer.from(url.split(",")[1], "base64"));
+  }
+}
+
 const browser = await chromium.launch();
-mkdirSync(IMG, { recursive: true });
+for (const dir of ["", "fault", "pass"]) mkdirSync(join(IMG, dir), { recursive: true });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
 await page.goto(HARNESS);
 await page.waitForSelector("#cy-views[data-demo-ready] canvas");
@@ -115,4 +222,6 @@ save("hero.webp", await sliced(page, slices, 1600, 900));
 save("social-card.jpg", await sliced(page, slices, 1200, 630, { type: "image/jpeg", title: true }));
 save("favicon-32.png", await icon(browser, 32));
 save("apple-touch-icon.png", await icon(browser, 180));
+await faults(page);
+await passes(page);
 await browser.close();

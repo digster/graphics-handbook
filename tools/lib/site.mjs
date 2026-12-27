@@ -161,7 +161,9 @@ export function symptomsIn(html) {
       title: textOf((body.match(/<h3>([\s\S]*?)<\/h3>/) || ["", ""])[1]),
       cause: textOf(dds[0] || ""),
       ask: textOf(dds[1] || ""),
-      looks: textOf(attr(svg.slice(0, svg.indexOf(">") + 1), "aria-label") || ""),
+      // A thumbnail is a drawing (described by aria-label) or a photograph of
+      // the courtyard renderer with a fault switched on (described by alt).
+      looks: textOf(attr(svg.slice(0, svg.indexOf(">") + 1), "aria-label") || attr((body.match(/<img[^>]*>/) || [""])[0], "alt") || ""),
       thumb: (body.match(/<div class="thumb">([\s\S]*?)<\/div>/) || ["", ""])[1].trim(),
     };
   });
