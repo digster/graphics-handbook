@@ -76,3 +76,9 @@ Which section of the work order is the missing topics from the content gaps from
 ### 15
 
 I did not exactly say chapters at the end. What I had meant to say was the first part of the feedback and the chapters and the diagrams feedback which we got at the end. you can still carry the work in the order you think the best.
+
+## 2026-12-27
+
+### 16
+
+Open pull request
