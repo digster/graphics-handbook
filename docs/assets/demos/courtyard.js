@@ -10,6 +10,7 @@
  *   data-views   optional comma list: adds buttons to switch among them
  *   data-passes  "on": the frame-anatomy scrubber (passes, outputs, timings)
  *   data-orbit   "on": drag or arrow keys orbit the camera
+ *   data-bare    "on": the picture alone, no heading, controls or readout
  * Scripts, in order: kit.js, courtyard-gl.js, courtyard-shaders.js, courtyard.js.
  *
  * The scene: a stone courtyard at dusk with an arch, a banner moving in the
@@ -58,8 +59,72 @@
     { id: "hdr-clipped", label: "No tone map", desc: "No tone mapping: every value above 1 clips to flat white." },
     { id: "triangles", label: "Triangles", desc: "Each draw call in its own colour, with its triangle edges. The four crates are one instanced draw." }
   ];
+  /*
+   * Faults: the finished frame with one real mistake made on purpose. Each is
+   * a view like any other, so chapters and the fault lab can show it, and
+   * tools/build-images.mjs photographs them for the symptom cards.
+   *   set   what differs from a correct frame; see DEFAULTS for the names
+   *   look  framing that makes the fault easy to see: a camera, a brighter or
+   *         dimmer sun or sky, larger pixels. It also applies when the same view is
+   *         shown repaired, so the two can be compared.
+   */
+  var DEFAULTS = {
+    bias: [0.02, 0.05, 0.0006], slope: [1.5, 3], grid: 0, reach: 0,
+    aoRadius: 0.6, aoPower: 1.6, aoNoRange: 0, aoBlur: true, aoOnDirect: 0,
+    lodBias: 0, noMips: false, flipGreen: 0, missing: null, insideOut: null, zfight: null,
+    badBlock: 0, blackMisses: false, bloom: null, encode: 1, levels: 0, fxaa: true
+  };
+  var CRATE_SHADOW = { target: [-2.1, 0.25, 0.7], dist: 4.4, yaw: 0.25, pitch: 0.5 };
+  var PAVING_LOW = { target: [0, 0.5, -1], dist: 9.5, yaw: 0.15, pitch: 0.07 };
+  var FAULTS = [
+    { id: "shadow-acne", label: "Shadow acne", desc: "No shadow bias: lit surfaces fail the shadow test against themselves, in stripes.",
+      set: { bias: [0, 0, 0], slope: [0, 0], grid: 300 }, look: { sun: 3.4, cam: { target: [0.2, 0.7, 0.6], dist: 6.2, yaw: 0.1, pitch: 0.42 } } },
+    { id: "peter-panning", label: "Peter-panning", desc: "Far too much shadow bias: shadows start some distance from what casts them, so things seem to float.",
+      set: { bias: [0.02, 0.05, 0.034] }, look: { sun: 3.4, cam: CRATE_SHADOW } },
+    { id: "blocky-shadows", label: "Blocky shadows", desc: "A shadow map with too few texels for the area it covers, and no filtering.",
+      set: { grid: 100, bias: [0.04, 0.08, 0.004] }, look: { sun: 3.4, cam: CRATE_SHADOW } },
+    { id: "shadow-cutoff", label: "Shadows cut off", desc: "The shadow distance ends inside the scene: everything further away is lit as if nothing blocked the sun.",
+      set: { reach: 7.4 }, look: { sun: 3.4, cam: { target: [0, 0.6, 0.2], dist: 8, yaw: 0.3, pitch: 0.4 } } },
+    { id: "ao-halos", label: "Dark AO halos", desc: "Ambient occlusion with no range check: objects darken whatever is far behind them.",
+      set: { aoNoRange: 1, aoRadius: 1.4, aoPower: 4.5 }, look: { sun: 0.4, sky: 3, cam: { target: [0.4, 0.8, -1.6], dist: 6.2, yaw: 0.3, pitch: 0.55 } } },
+    { id: "ao-noise", label: "Noisy AO", desc: "Ambient occlusion without its blur: the few samples per pixel show as grain.",
+      set: { aoBlur: false, aoRadius: 0.9, aoPower: 3.5 }, look: { sun: 0.3, sky: 3, cam: { target: [-2.4, 0.7, -0.6], dist: 4.6, yaw: 0.4, pitch: 0.24 } } },
+    { id: "ao-dirty", label: "Over-dark AO", desc: "Ambient occlusion set too strong and applied to the sun and the lantern as well as to sky light.",
+      set: { aoRadius: 1.4, aoPower: 5, aoOnDirect: 1 }, look: { sun: 1.8 } },
+    { id: "flipped-normals", label: "Flipped normal map", desc: "The normal maps' green channel follows the other convention, so joints look raised and stones look sunken.",
+      set: { flipGreen: 1 }, look: { sun: 3, cam: { target: [0.3, 0.1, 2.2], dist: 3.4, yaw: 0.35, pitch: 0.5 } } },
+    { id: "blurry-textures", label: "Blurry textures", desc: "Only small mips are loaded, as when texture streaming cannot keep up.", set: { lodBias: 5 } },
+    { id: "no-mips", label: "No mipmaps", desc: "Textures without mipmaps: distant paving turns into sparkling noise.",
+      set: { noMips: true, fxaa: false }, look: { sun: 2.4, pixels: 0.5, cam: PAVING_LOW } },
+    { id: "missing-material", label: "Missing material", desc: "The crates' material failed to load or compile, so the engine draws them in flat magenta.", set: { missing: "crates" } },
+    { id: "inside-out", label: "Inside-out mesh", desc: "The crates' triangles wind the wrong way, so the faces towards the camera are culled and you see in.",
+      set: { insideOut: "crates" }, look: { sun: 2, cam: { target: [-2.9, 0.7, -0.1], dist: 4, yaw: 0.35, pitch: 0.34 } } },
+    { id: "z-fighting", label: "Z-fighting", desc: "A second surface lies almost exactly on the paving, and depth precision cannot decide which is in front.", set: { zfight: "ground" }, look: { sun: 1.6 } },
+    { id: "washed-out", label: "Washed-out colour", desc: "The sRGB curve applied twice: dark tones lift and the whole picture goes milky.", set: { encode: 2 } },
+    { id: "too-dark", label: "Colour too dark", desc: "The sRGB curve never applied: linear light sent straight to the screen, crushed and harsh.", set: { encode: 0 } },
+    { id: "banding", label: "Colour banding", desc: "Too few levels and no dithering: the sky breaks into steps.", set: { levels: 18 }, look: { cam: { target: [-1.5, 2.6, -2], dist: 9, yaw: 0.5, pitch: 0.04 } } },
+    { id: "bloom-heavy", label: "Too much bloom", desc: "Bloom threshold far too low and strength too high: ordinary surfaces glow and detail drowns.", set: { bloom: { threshold: 0.35, strength: 0.9 } } },
+    { id: "nan", label: "Black squares", desc: "One bright spot computes an invalid value (NaN), and bloom spreads it into growing black squares.",
+      set: { badBlock: 72, bloom: { threshold: 2.5, strength: 0 } }, look: { cam: { target: [1.9, 1.9, 0.4], dist: 5, yaw: 0.42, pitch: 0.1 } } },
+    { id: "black-reflections", label: "Reflections with holes", desc: "Screen-space reflections with nothing to fall back to: rays that leave the screen return black.",
+      set: { blackMisses: true }, look: { cam: { target: [0.7, 0.4, 0.8], dist: 5.6, yaw: 0.35, pitch: 0.24 } } },
+    { id: "no-aa", label: "Jagged edges", desc: "No anti-aliasing: every edge is a staircase, and thin lines break up.",
+      set: { fxaa: false }, look: { pixels: 0.4, cam: { target: [1.6, 2.5, -0.3], dist: 5.4, yaw: 0.5, pitch: 0.02 } } }
+  ];
+
   var VIEW_BY_ID = {};
-  VIEWS.forEach(function (v) { VIEW_BY_ID[v.id] = v; });
+  VIEWS.concat(FAULTS).forEach(function (v) { VIEW_BY_ID[v.id] = v; });
+
+  /* The settings for a view: the defaults, with a fault's changes on top. */
+  function settingsFor(view, repaired) {
+    var out = {};
+    var set = (!repaired && (VIEW_BY_ID[view] || {}).set) || {};
+    Object.keys(DEFAULTS).forEach(function (k) { out[k] = k in set ? set[k] : DEFAULTS[k]; });
+    var look = (VIEW_BY_ID[view] || {}).look || {};
+    out.sun = look.sun || 1;
+    out.sky = look.sky || 1;
+    return out;
+  }
 
   /* With more than four views, buttons are grouped so each row stays short. */
   var VIEW_GROUPS = [
@@ -68,7 +133,8 @@
     { label: "Depth and shadow", ids: ["depth", "shadow-map", "ao"] },
     { label: "Light", ids: ["lighting", "ssr"] },
     { label: "Switched off", ids: ["no-ao", "no-shadows", "fog-off"] },
-    { label: "Geometry", ids: ["wireframe", "triangles"] }
+    { label: "Geometry", ids: ["wireframe", "triangles"] },
+    { label: "Broken on purpose", ids: FAULTS.map(function (f) { return f.id; }) }
   ];
 
   var PASSES = {
@@ -88,8 +154,13 @@
   // For tests and chapter authors: the ids the embedding attributes accept.
   HB.courtyard = {
     views: VIEWS.map(function (v) { return v.id; }),
+    faults: FAULTS.map(function (v) { return v.id; }),
     passes: FULL_FRAME.slice(),
-    labels: VIEWS.reduce(function (acc, v) { acc[v.id] = v.label; return acc; }, {})
+    labels: VIEWS.concat(FAULTS).reduce(function (acc, v) { acc[v.id] = v.label; return acc; }, {}),
+    descriptions: VIEWS.concat(FAULTS).reduce(function (acc, v) { acc[v.id] = v.desc; return acc; }, {}),
+    /* Starts a renderer in an element and returns { setView }. For
+       interactives that wrap the courtyard. */
+    mount: function (root) { return init(root); }
   };
 
   var CK = HB.courtyardKit;
@@ -100,8 +171,8 @@
    * AO pass, a G-buffer view stops after the G-buffer.
    * display: what the last step ("final") draws to the canvas.
    */
-  function planFor(view) {
-    var flags = { shadows: true, ao: true, direct: false, ssr: true, fog: true, bloom: true, tone: "filmic", ssrOnly: false };
+  function planFor(view, repaired) {
+    var flags = { shadows: true, ao: true, direct: false, ssr: true, fog: true, bloom: true, tone: "filmic", ssrOnly: false, set: settingsFor(view, repaired) };
     switch (view) {
       case "albedo": case "normals": case "roughness": case "depth":
         return { passes: ["gbuffer", "final"], flags: flags, display: view };
@@ -503,7 +574,7 @@
 
   var VM = null; // view modes, filled once the shader library is known
 
-  Renderer.prototype.passShadow = function (f) {
+  Renderer.prototype.passShadow = function (f, flags) {
     var gl = this.gl;
     var p = this.programs.shadow;
     this.target(this.fbo.shadow);
@@ -511,7 +582,7 @@
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LESS);
     gl.enable(gl.POLYGON_OFFSET_FILL);
-    gl.polygonOffset(1.5, 3);
+    gl.polygonOffset(flags.set.slope[0], flags.set.slope[1]);
     gl.useProgram(p.prog);
     CK.setUniforms(gl, p, { u_viewProj: this.lightViewProj, u_time: f.time });
     this.drawScene(p, f, null, "tri");
@@ -520,8 +591,9 @@
     return { mode: VM.SHADOW, tex: this.t.shadow };
   };
 
-  Renderer.prototype.passGbuffer = function (f) {
+  Renderer.prototype.passGbuffer = function (f, flags) {
     var gl = this.gl;
+    var set = flags.set;
     var p = this.programs.gbuffer;
     this.target(this.fbo.gbuffer);
     gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
@@ -532,19 +604,56 @@
     gl.depthFunc(gl.LESS);
     gl.enable(gl.CULL_FACE);
     gl.useProgram(p.prog);
-    CK.setUniforms(gl, p, { u_viewProj: f.viewProj, u_time: f.time, u_flicker: f.flicker, u_puddle: PUDDLE });
-    this.drawScene(p, f, null, "tri");
+    CK.setUniforms(gl, p, {
+      u_viewProj: f.viewProj, u_time: f.time, u_flicker: f.flicker, u_puddle: PUDDLE,
+      u_lodBias: set.lodBias, u_flipGreen: set.flipGreen, u_missing: 0
+    });
+    if (set.noMips) this.setMips(false);
+    this.drawScene(p, f, function (def) {
+      if (set.missing) CK.setUniforms(gl, p, { u_missing: def.name === set.missing ? 1 : 0 });
+      if (set.insideOut) gl.cullFace(def.name === set.insideOut ? gl.FRONT : gl.BACK);
+    }, "tri");
+    gl.cullFace(gl.BACK);
+    if (set.zfight) this.drawCoplanar(p, f, set.zfight);
+    if (set.noMips) this.setMips(true);
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.DEPTH_TEST);
     return { mode: VM.MOSAIC };
   };
 
-  Renderer.prototype.passAO = function (f) {
+  /* Fault helpers. Turning mipmaps off changes how the material textures are
+     sampled, so it is put back straight after the pass. */
+  Renderer.prototype.setMips = function (on) {
+    var gl = this.gl;
+    Object.keys(this.materials).forEach(function (k) {
+      [this.materials[k].albedo, this.materials[k].normal].forEach(function (t) {
+        gl.bindTexture(gl.TEXTURE_2D, t.tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, on ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST);
+      }, this);
+    }, this);
+  };
+
+  /* Draws one mesh again a hair's breadth away in another colour. Which copy
+     wins each pixel then depends on depth rounding: real z-fighting. */
+  Renderer.prototype.drawCoplanar = function (p, f, name) {
+    var gl = this.gl;
+    // Column by column: height rises by 0.02 mm per metre along x.
+    var shifted = CK.mat4.multiply(f.viewProj, [1, 0.00002, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    var all = this.draws;
+    this.draws = all.filter(function (d) { return d.def.name === name; });
+    CK.setUniforms(gl, p, { u_viewProj: shifted });
+    this.drawScene(p, f, function () { CK.setUniforms(gl, p, { u_tint: [1.6, 0.5, 0.35], u_kind: 0 }); }, "tri");
+    this.draws = all;
+  };
+
+  Renderer.prototype.passAO = function (f, flags) {
+    var set = flags.set;
     var t = this.t;
     var s = this.size;
     var nearFar = [NEAR, FAR];
     this.fullscreen("ssao", this.fbo.aoA, { u_depth: t.depth, u_normal: t.normal },
-      { u_proj: f.proj, u_invProj: f.invProj, u_view: f.view, u_kernel: this.kernel, u_radius: 0.6 });
+      { u_proj: f.proj, u_invProj: f.invProj, u_view: f.view, u_kernel: this.kernel, u_radius: set.aoRadius, u_power: set.aoPower, u_noRange: set.aoNoRange });
+    if (!set.aoBlur) return { mode: VM.AO, tex: t.aoA };
     this.fullscreen("blur", this.fbo.aoB, { u_src: t.aoA, u_depth: t.depth }, { u_step: [1 / s.hw, 0], u_nearFar: nearFar });
     this.fullscreen("blur", this.fbo.aoA, { u_src: t.aoB, u_depth: t.depth }, { u_step: [0, 1 / s.hh], u_nearFar: nearFar });
     return { mode: VM.AO, tex: t.aoA };
@@ -556,9 +665,11 @@
       { u_albedo: t.albedo, u_normal: t.normal, u_material: t.material, u_depth: t.depth, u_ao: t.aoA, u_shadow: t.shadow },
       {
         u_invViewProj: f.invViewProj, u_lightViewProj: this.lightViewProj, u_camPos: f.eye,
-        u_sunDir: SUN_DIR, u_sunColor: SUN_COLOR, u_lanternPos: LANTERN.pos, u_lanternColor: f.lantern,
-        u_lanternRange: LANTERN.range, u_shadowTexel: this.shadowTexel,
-        u_useShadows: flags.shadows ? 1 : 0, u_useAO: flags.ao ? 1 : 0, u_directOnly: flags.direct ? 1 : 0
+        u_sunDir: SUN_DIR, u_sunColor: SUN_COLOR.map(function (c) { return c * flags.set.sun; }),
+        u_lanternPos: LANTERN.pos, u_lanternColor: f.lantern, u_lanternRange: LANTERN.range, u_shadowTexel: this.shadowTexel,
+        u_useShadows: flags.shadows ? 1 : 0, u_useAO: flags.ao ? 1 : 0, u_directOnly: flags.direct ? 1 : 0,
+        u_shadowBias: flags.set.bias, u_shadowGrid: flags.set.grid, u_shadowReach: flags.set.reach,
+        u_aoOnDirect: flags.set.aoOnDirect, u_sky: flags.set.sky, u_badPixels: flags.set.badBlock ? 1 : 0
       });
     this.hdr = t.lit;
     return { mode: VM.HDR, tex: t.lit };
@@ -568,7 +679,7 @@
     var t = this.t;
     this.fullscreen("ssr", this.fbo.ssr,
       { u_hdr: this.hdr, u_depth: t.depth, u_normal: t.normal, u_material: t.material },
-      { u_proj: f.proj, u_invProj: f.invProj, u_view: f.view, u_invView: f.invView, u_ssrMode: flags.ssrOnly ? 1 : 0, u_sunDir: SUN_DIR, u_sunColor: SUN_COLOR });
+      { u_proj: f.proj, u_invProj: f.invProj, u_view: f.view, u_invView: f.invView, u_ssrMode: flags.ssrOnly ? 1 : flags.set.blackMisses ? 2 : 0, u_sunDir: SUN_DIR, u_sunColor: SUN_COLOR });
     this.hdr = t.ssr;
     return { mode: VM.HDR, tex: t.ssr };
   };
@@ -581,12 +692,13 @@
     return { mode: VM.HDR, tex: t.fog };
   };
 
-  Renderer.prototype.passBloom = function () {
+  Renderer.prototype.passBloom = function (flags) {
+    var bloom = flags.set.bloom || BLOOM;
     var down = this.bloomDown;
     var up = this.bloomUp;
     var s = this.size;
     this.fullscreen("bloomPre", down[0].f, { u_src: this.hdr },
-      { u_texel: [1 / s.w, 1 / s.h], u_exposure: EXPOSURE, u_threshold: BLOOM.threshold });
+      { u_texel: [1 / s.w, 1 / s.h], u_exposure: EXPOSURE, u_threshold: bloom.threshold });
     for (var i = 1; i < down.length; i++) {
       var src = down[i - 1].t;
       this.fullscreen("bloomDown", down[i].f, { u_src: src }, { u_texel: [1 / src.w, 1 / src.h] });
@@ -603,7 +715,8 @@
   Renderer.prototype.passTonemap = function (f, flags) {
     var t = this.t;
     this.fullscreen("tonemap", this.fbo.ldr, { u_hdr: this.hdr, u_bloom: this.bloom || this.hdr }, {
-      u_exposure: EXPOSURE, u_bloomStrength: BLOOM.strength,
+      u_exposure: EXPOSURE, u_bloomStrength: (flags.set.bloom || BLOOM).strength,
+      u_encode: flags.set.encode, u_levels: flags.set.levels, u_badBlock: flags.set.badBlock,
       u_useBloom: flags.bloom && this.bloom ? 1 : 0, u_toneMode: flags.tone === "clip" ? 1 : 0
     });
     return { mode: VM.LDR, tex: t.ldr };
@@ -674,7 +787,7 @@
       case "hdr": return { mode: VM.HDR, tex: t.lit };
       case "ssr": return { mode: VM.HDR, tex: t.ssr };
       case "bloom": return { mode: VM.BLOOM, tex: this.bloom };
-      default: return { mode: "fxaa" };
+      default: return plan.flags.set.fxaa ? { mode: "fxaa" } : { mode: VM.LDR, tex: t.ldr };
     }
   };
 
@@ -685,7 +798,7 @@
    * and the step actually shown.
    */
   Renderer.prototype.render = function (o) {
-    var plan = planFor(o.view);
+    var plan = planFor(o.view, o.repaired);
     var f = this.frameState(o);
     var outputs = {};
     this.drawCalls = 0;
@@ -708,13 +821,13 @@
 
   Renderer.prototype.runPass = function (id, f, plan) {
     switch (id) {
-      case "shadow": return this.passShadow(f);
-      case "gbuffer": return this.passGbuffer(f);
-      case "ao": return this.passAO(f);
+      case "shadow": return this.passShadow(f, plan.flags);
+      case "gbuffer": return this.passGbuffer(f, plan.flags);
+      case "ao": return this.passAO(f, plan.flags);
       case "lighting": return this.passLighting(f, plan.flags);
       case "ssr": return this.passSSR(f, plan.flags);
       case "fog": return this.passFog(f);
-      case "bloom": return this.passBloom();
+      case "bloom": return this.passBloom(plan.flags);
       case "tonemap": return this.passTonemap(f, plan.flags);
       case "geometry": return this.passGeometry(f, plan.flags, plan.geometry);
     }
@@ -818,7 +931,7 @@
   }
 
   function readOptions(root) {
-    var known = HB.courtyard.views;
+    var known = HB.courtyard.views.concat(HB.courtyard.faults);
     var view = (root.getAttribute("data-view") || "final").trim();
     if (known.indexOf(view) < 0) {
       log.warn("unknown data-view, using final:", view);
@@ -834,6 +947,7 @@
     return {
       view: view,
       views: views.length > 1 ? views : [],
+      bare: root.getAttribute("data-bare") === "on",
       passes: root.getAttribute("data-passes") === "on",
       orbit: root.getAttribute("data-orbit") === "on"
     };
@@ -902,6 +1016,8 @@
       view: opts.view,
       step: "final",
       camera: { target: CAMERA.target, dist: CAMERA.dist, yaw: CAMERA.yaw, pitch: CAMERA.pitch, fov: CAMERA.fov },
+      pixels: 1,     // render scale; faults about edges use large pixels
+      repaired: false,
       time: STILL_TIME,
       animate: !reduced,
       frames: 0,
@@ -951,6 +1067,8 @@
       Object.keys(cells).filter(function (k) { return cells[k]; }).map(function (k) { return cells[k].node; })));
     var note = h("p", { class: "demo-hint" });
     root.appendChild(note);
+    // Bare: only the picture, for interactives that bring their own controls.
+    if (opts.bare) root.replaceChildren(canvas);
     if (opts.orbit) attachOrbit(canvas, state.camera, request);
     describe();
 
@@ -1036,9 +1154,21 @@
     }
 
     /* -- State changes -- */
-    function setView(v) {
+    /* repaired: show a fault's view with the fault put right. */
+    /* camera: { target, dist, yaw, pitch }, for pictures from a chosen place. */
+    function setView(v, repaired, camera) {
+      var look = Object.assign({}, (VIEW_BY_ID[v] || {}).look, camera ? { cam: camera } : null);
+      var hadLook = (VIEW_BY_ID[state.view] || {}).look;
+      if (look.cam || hadLook) {
+        var cam = look.cam || CAMERA;
+        ["target", "dist", "yaw", "pitch"].forEach(function (k) { state.camera[k] = cam[k]; });
+      }
+      canvas.style.imageRendering = look.pixels ? "pixelated" : "";
+      state.pixels = look.pixels || 1;
+      state.repaired = Boolean(repaired);
       state.view = v;
-      state.plan = planFor(v);
+      state.plan = planFor(v, repaired);
+      if (renderer && renderer.size) resize();
       state.step = "final";
       buildPasses();
       describe();
@@ -1152,7 +1282,7 @@
       resize();
       var flicker = state.animate ? 1 + 0.05 * Math.sin(state.time * 7.3) + 0.03 * Math.sin(state.time * 13.1 + 1) : 1;
       try {
-        var out = renderer.render({ view: state.view, step: state.step, camera: state.camera, time: state.time, flicker: flicker });
+        var out = renderer.render({ view: state.view, repaired: state.repaired, step: state.step, camera: state.camera, time: state.time, flicker: flicker });
         state.lastDrawCalls = renderer.drawCalls;
         state.frames++;
         root.setAttribute("data-rendered", state.view + ":" + out.step);
@@ -1168,7 +1298,7 @@
     function resize() {
       var css = canvas.clientWidth || root.clientWidth || 640;
       var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      var w = Math.max(160, Math.min(960, Math.round(css * dpr)));
+      var w = Math.max(160, Math.min(960, Math.round(css * dpr * (state.pixels || 1))));
       var hgt = Math.round((w * 9) / 16);
       if (renderer.size && renderer.size.w === w && renderer.size.h === hgt) return;
       canvas.width = w;
@@ -1237,6 +1367,7 @@
       visible = true;
       start();
     }
+    return { setView: setView };
   }
 
   /* ---------- Orbit ---------- */

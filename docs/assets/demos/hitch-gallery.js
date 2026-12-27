@@ -241,7 +241,7 @@
     }
 
     var stage = h("div", { class: "demo-stage" });
-    var svg = svgEl("svg", { class: "dg is-wide", viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Frame-time graph of a 60-second session" });
+    var svg = svgEl("svg", { class: "dg is-wide", viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": "Frame-time graph of a 60-second session" });
     stage.appendChild(svg);
     root.appendChild(stage);
 
@@ -322,7 +322,7 @@
         rowEnd[row] = x;
         var cy = row === 0 ? 30 : 49;
         var on = sel === "all" || sel === ev.type;
-        var g = svgEl("g", { role: "button", tabindex: "0", "aria-label": t.label + " at " + fmt1(ev.start / 1000) + " s, worst frame " + Math.round(ev.peak) + " ms" }, svg);
+        var g = svgEl("g", { role: "button", tabindex: "0", "aria-label": (TYPES.indexOf(t) + 1) + ", " + t.label + " at " + fmt1(ev.start / 1000) + " s, worst frame " + Math.round(ev.peak) + " ms" }, svg);
         svgEl("circle", { cx: x.toFixed(1), cy: cy, r: 8.5, class: "hit-ring f-surface " + (on ? "s-pix" : "s-line") }, g);
         svgEl("text", { x: x.toFixed(1), y: cy + 4, class: "t-small t-strong mid" + (on ? " t-pix" : " t-muted"), text: String(TYPES.indexOf(t) + 1) }, g);
         svgEl("title", { text: t.label }, g);

@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>2.1 Anatomy of an engine · Graphics Handbook</title>
   <meta name="description" content="What a game engine is made of: the runtime and the editor, the renderer, physics, animation, audio, scripting, the asset system, the RHI and the platform layer, and where changes are cheap or risky.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/02-1-engine-anatomy.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="2.1 Anatomy of an engine">
+  <meta property="og:description" content="What a game engine is made of: the runtime and the editor, the renderer, physics, animation, audio, scripting, the asset system, the RHI and the platform layer, and where changes are cheap or risky.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/02-1-engine-anatomy.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">2.1</span> Anatomy of an engine</h1>
             <p class="lead">An engine is a stack of systems, each owning one job: drawing, simulating, animating, playing sound, loading content. Knowing where each one sits tells you who should change it, what a change can break, and which parts end up in the game players install.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.1">0.1 The whole journey on one page</a>, <a class="xref" data-ch="1.3">1.3 The content pipeline</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="2.2">2.2 The game loop and threads</a>, <a class="xref" data-ch="2.3">2.3 Scenes, objects and components</a>, <a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.1" href="00-1-whole-journey.html">0.1 The whole journey on one page</a>, <a class="xref" data-ch="1.3" href="01-3-content-pipeline.html">1.3 The content pipeline</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="2.2" href="02-2-game-loop-threads.html">2.2 The game loop and threads</a>, <a class="xref" data-ch="2.3" href="02-3-scenes-objects.html">2.3 Scenes, objects and components</a>, <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
             </dl>
           </header>
 
@@ -171,6 +185,12 @@
                 <p>Splitting that work into layers with clear jobs lets specialists own each one, lets most of the team work high up the stack, and lets the same game run on very different hardware.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 200" role="img" aria-label="Cross-section of a theatre. Actors on the stage are gameplay code. Lights and rigging above are engine systems. Wiring under the floor is the platform layer. A workshop next door is the editor."><rect class="f-surface s-strong" x="120" y="18" width="220" height="136" rx="0"/><line class="s-strong" x1="120" y1="44" x2="340" y2="44"/><polygon class="f-lit-soft s-lit" points="146,44 136,62 156,62"/><polygon class="f-lit-soft s-lit" points="188,44 178,62 198,62"/><polygon class="f-lit-soft s-lit" points="230,44 220,62 240,62"/><polygon class="f-lit-soft s-lit" points="272,44 262,62 282,62"/><polygon class="f-lit-soft s-lit" points="314,44 304,62 324,62"/><circle class="f-acc" cx="196" cy="100" r="5.4"/><path class="f-acc" d="M188.8,124 v-10.8 a7.2,6.6 0 0 1 14.4,0 v10.8 z"/><circle class="f-acc" cx="230" cy="100" r="5.4"/><path class="f-acc" d="M222.8,124 v-10.8 a7.2,6.6 0 0 1 14.4,0 v10.8 z"/><circle class="f-acc" cx="264" cy="100" r="5.4"/><path class="f-acc" d="M256.8,124 v-10.8 a7.2,6.6 0 0 1 14.4,0 v10.8 z"/><line class="s-ink w2" x1="120" y1="126" x2="340" y2="126"/><path class="s-geo w2" d="M132,140 h50 v-8 h40 v12 h50 v-8 h56"/><rect class="f-sunken s-strong" x="20" y="70" width="86" height="84" rx="0"/><line class="s-ink w2" x1="34" y1="126" x2="92" y2="126"/><line class="s-ink" x1="42" y1="126" x2="42" y2="150"/><line class="s-ink" x1="84" y1="126" x2="84" y2="150"/><polygon class="f-pix-soft s-pix" points="48,124 64,96 80,124"/><line class="s-ink w2" x1="10" y1="154" x2="345" y2="154"/><text class="t-small t-muted" x="354" y="38">lights, rigging</text><text class="t-strong t-small" x="354" y="54">engine systems</text><text class="t-small t-muted" x="354" y="94">script, actors</text><text class="t-strong t-small t-acc" x="354" y="110">gameplay code</text><text class="t-small t-muted" x="354" y="134">wiring</text><text class="t-strong t-small" x="354" y="150">platform layer</text><text class="mid t-small t-muted" x="63" y="173">the workshop</text><text class="mid t-strong t-small" x="63" y="189">editor</text></svg>
+              </div>
+              <figcaption><b>What the audience never sees.</b> The play is the small part in the middle. Everything around it exists to put it on stage.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Most scope, risk and hiring questions map onto these layers. A change high in the stack, such as a script or a level, touches one feature. A change low in the stack, such as the renderer's internals or the RHI, touches every frame on every platform and needs a specialist to review it. When someone, or an AI, proposes a change, the first question to ask is which layer it touches.</p>
@@ -184,7 +204,7 @@
 
             <div class="step">
               <h3 class="step-title" id="layers"><span class="step-num">1</span> The layers, top to bottom</h3>
-              <p>At the top is your game: levels, characters, rules and the code that ties them together. Most of that code is written in the <dfn class="term" data-term="scripting-layer">scripting layer</dfn>, a language chosen so that gameplay programmers and designers can work quickly: Blueprints in Unreal, C# in Unity, GDScript in Godot. It calls into a gameplay framework, the engine's model of a world full of objects with components, which <a class="xref" data-ch="2.3">2.3 Scenes, objects and components</a> covers.</p>
+              <p>At the top is your game: levels, characters, rules and the code that ties them together. Most of that code is written in the <dfn class="term" data-term="scripting-layer">scripting layer</dfn>, a language chosen so that gameplay programmers and designers can work quickly: Blueprints in Unreal, C# in Unity, GDScript in Godot. It calls into a gameplay framework, the engine's model of a world full of objects with components, which <a class="xref" data-ch="2.3" href="02-3-scenes-objects.html">2.3 Scenes, objects and components</a> covers.</p>
               <p>Below that are the engine systems. Besides the renderer there is a <dfn class="term" data-term="physics-engine">physics engine</dfn> that moves bodies and resolves collisions, an <dfn class="term" data-term="animation-system">animation system</dfn> that poses skeletons and blends motions, and an <dfn class="term" data-term="audio-engine">audio engine</dfn> that mixes sounds and places them in 3D. Most engines also have systems for input, UI and networking.</p>
               <p>Under the systems are shared services. The core provides memory, maths, logging and a way to spread work across <a class="term" data-term="cpu" data-forward href="glossary.html#cpu">CPU</a> cores. The <dfn class="term" data-term="asset-system">asset system</dfn> finds, loads and unloads content, so the renderer can ask for "the rock mesh" without knowing which file or package it lives in. At the bottom, the <dfn class="term" data-term="platform-layer">platform layer</dfn> wraps each operating system's way of opening windows, reading controllers, reading files, keeping time and starting threads.</p>
               <div class="table-wrap">
@@ -269,7 +289,7 @@
             <div class="step">
               <h3 class="step-title" id="runtime-editor"><span class="step-num">2</span> The runtime and the editor</h3>
               <p>The editor is a large application built on top of the runtime. Its viewport draws your level with the same renderer the game uses. Its play button runs the game inside the editor. Around that it adds everything needed to make content: importers that turn source files from tools such as Blender or Photoshop into engine assets, material and animation editors, profilers and the build tools.</p>
-              <p>None of that ships. When you build the game, the engine cooks the content into formats the target platform reads quickly, compiles your code for that platform, and leaves the editor's code and the source files behind. <a class="xref" data-ch="1.3">1.3 The content pipeline</a> covers the cooking step in detail. Engines enforce the split in code: Unreal marks each code module as Runtime or Editor, Unity keeps scripts in folders named <code>Editor</code> out of player builds, and Godot exports games with a separate engine binary that has no editor in it.</p>
+              <p>None of that ships. When you build the game, the engine cooks the content into formats the target platform reads quickly, compiles your code for that platform, and leaves the editor's code and the source files behind. <a class="xref" data-ch="1.3" href="01-3-content-pipeline.html">1.3 The content pipeline</a> covers the cooking step in detail. Engines enforce the split in code: Unreal marks each code module as Runtime or Editor, Unity keeps scripts in folders named <code>Editor</code> out of player builds, and Godot exports games with a separate engine binary that has no editor in it.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 300" role="img" aria-label="Left, the editor build on the team's machines holds editor tools, importers and the asset database, the runtime systems, the game's code and the source files. An arrow labelled cook and package leads right to the shipped game on players' machines, which holds only the runtime systems, the compiled game code and cooked content. Editor tools, importers and source files are left behind.">
@@ -366,7 +386,7 @@
                     <circle class="f-surface s-muted" cx="410" cy="190" r="4.5"/>
                     <circle class="f-surface s-muted" cx="250" cy="168" r="4.5"/>
                     <text class="t-head t-acc" x="252" y="222">3,000 visible</text>
-                    <text class="t-small t-muted" x="252" y="240">outside the view or hidden: dropped</text>
+                    <text class="t-tight t-small t-muted" x="252" y="240">outside the view or hidden: dropped</text>
 
                     <line class="s-ink w15" x1="434" y1="147" x2="456" y2="147" marker-end="url(#ir-arr)"/>
 
@@ -415,7 +435,7 @@
 
             <div class="step">
               <h3 class="step-title" id="rhi"><span class="step-num">4</span> The RHI and the platform layer</h3>
-              <p>A PC game may run on <a class="term" data-term="directx-12" data-forward href="glossary.html#directx-12">DirectX 12</a> or Vulkan, a Mac or iPhone build uses Metal, and each console has its own graphics API. These APIs do the same jobs with different names, rules and quirks. <a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a> explains what they are. Writing the renderer once for each would multiply the work.</p>
+              <p>A PC game may run on <a class="term" data-term="directx-12" data-forward href="glossary.html#directx-12">DirectX 12</a> or Vulkan, a Mac or iPhone build uses Metal, and each console has its own graphics API. These APIs do the same jobs with different names, rules and quirks. <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a> explains what they are. Writing the renderer once for each would multiply the work.</p>
               <p>So engines put an adapter in between. The <dfn class="term" data-term="rhi">RHI</dfn>, Unreal's name for its render hardware interface, gives the renderer one set of commands: create a buffer, set up a pipeline, draw, submit. Each platform has a backend that translates those commands into its own API. Godot calls the same layer RenderingDevice. Unity does not expose its layer by name, but you see it in Player settings, where each platform has a list of graphics APIs to choose from.</p>
               <p>The platform layer is the same idea for everything else: one interface for windows, controllers, files, clocks and threads, with a backend per operating system. Together these two adapters are why one project can build for Windows, consoles and phones.</p>
               <figure>
@@ -513,7 +533,7 @@
                     <rect class="s-line dash" x="662" y="56" width="196" height="22" rx="3"/>
                     <text class="t-small t-muted" x="670" y="71">no runtime part</text>
                     <rect class="f-surface s-strong dash" x="662" y="82" width="196" height="22" rx="3"/>
-                    <text class="t-small" x="670" y="97">editor module: validators, importers</text>
+                    <text class="t-tight t-small" x="670" y="97">editor module: validators, importers</text>
                     <rect class="f-surface s-strong" x="650" y="148" width="220" height="82" rx="6"/>
                     <text class="t-strong" x="662" y="166">Dialogue system</text>
                     <rect class="f-acc-soft s-acc" x="662" y="174" width="196" height="22" rx="3"/>
@@ -586,53 +606,21 @@
           <section class="beat" id="cost" data-beat="cost">
             <h2 class="beat-title"><span class="beat-num">4</span> What it costs</h2>
             <p>The big cost decision is how much of the engine you own. There are three broad options. You can use an off-the-shelf engine as it comes, take a licensed engine's source and change it, or build your own. Each moves cost from licence fees and limits into people and time.</p>
-            <figure>
-              <div class="fig-frame">
-                <svg class="dg is-wide" viewBox="0 0 900 290" role="img" aria-label="A comparison of three options on five rows, scored with up to five dots. Use as is: control 2, time before content work scales 1, cost of each upgrade 1, engine programmers needed 1, work per new platform 1. Modify the source: control 4, time 2, upgrade cost 4, engine programmers 3, new platform 2. Build your own: control 5, time 5, upgrade cost not applicable because you are the upstream, engine programmers 5, new platform 5.">
-                  <text class="t-head mid" x="440" y="30">Use as is</text>
-                  <text class="t-small t-muted mid" x="440" y="46">off-the-shelf engine</text>
-                  <text class="t-head mid" x="620" y="30">Modify the source</text>
-                  <text class="t-small t-muted mid" x="620" y="46">licensed engine, your changes</text>
-                  <text class="t-head mid" x="800" y="30">Build your own</text>
-                  <text class="t-small t-muted mid" x="800" y="46">custom engine</text>
-                  <line class="s-line" x1="20" y1="62" x2="880" y2="62"/>
-
-                  <text class="t-strong" x="20" y="92">Control over rendering</text>
-                  <text class="t-strong" x="20" y="128">Time before content work scales</text>
-                  <text class="t-strong" x="20" y="164">Cost of each engine upgrade</text>
-                  <text class="t-strong" x="20" y="200">Engine programmers needed</text>
-                  <text class="t-strong" x="20" y="236">Work for each new platform</text>
-
-                  <!-- dots: five per cell, 18 px apart, centred on the column -->
-                  <g>
-                    <circle class="f-acc" cx="404" cy="88" r="6"/><circle class="f-acc" cx="422" cy="88" r="6"/><circle class="s-strong" cx="440" cy="88" r="6"/><circle class="s-strong" cx="458" cy="88" r="6"/><circle class="s-strong" cx="476" cy="88" r="6"/>
-                    <circle class="f-acc" cx="584" cy="88" r="6"/><circle class="f-acc" cx="602" cy="88" r="6"/><circle class="f-acc" cx="620" cy="88" r="6"/><circle class="f-acc" cx="638" cy="88" r="6"/><circle class="s-strong" cx="656" cy="88" r="6"/>
-                    <circle class="f-acc" cx="764" cy="88" r="6"/><circle class="f-acc" cx="782" cy="88" r="6"/><circle class="f-acc" cx="800" cy="88" r="6"/><circle class="f-acc" cx="818" cy="88" r="6"/><circle class="f-acc" cx="836" cy="88" r="6"/>
-                  </g>
-                  <g>
-                    <circle class="f-acc" cx="404" cy="124" r="6"/><circle class="s-strong" cx="422" cy="124" r="6"/><circle class="s-strong" cx="440" cy="124" r="6"/><circle class="s-strong" cx="458" cy="124" r="6"/><circle class="s-strong" cx="476" cy="124" r="6"/>
-                    <circle class="f-acc" cx="584" cy="124" r="6"/><circle class="f-acc" cx="602" cy="124" r="6"/><circle class="s-strong" cx="620" cy="124" r="6"/><circle class="s-strong" cx="638" cy="124" r="6"/><circle class="s-strong" cx="656" cy="124" r="6"/>
-                    <circle class="f-acc" cx="764" cy="124" r="6"/><circle class="f-acc" cx="782" cy="124" r="6"/><circle class="f-acc" cx="800" cy="124" r="6"/><circle class="f-acc" cx="818" cy="124" r="6"/><circle class="f-acc" cx="836" cy="124" r="6"/>
-                  </g>
-                  <g>
-                    <circle class="f-acc" cx="404" cy="160" r="6"/><circle class="s-strong" cx="422" cy="160" r="6"/><circle class="s-strong" cx="440" cy="160" r="6"/><circle class="s-strong" cx="458" cy="160" r="6"/><circle class="s-strong" cx="476" cy="160" r="6"/>
-                    <circle class="f-acc" cx="584" cy="160" r="6"/><circle class="f-acc" cx="602" cy="160" r="6"/><circle class="f-acc" cx="620" cy="160" r="6"/><circle class="f-acc" cx="638" cy="160" r="6"/><circle class="s-strong" cx="656" cy="160" r="6"/>
-                  </g>
-                  <text class="t-small t-muted mid" x="800" y="164">no upstream: you are it</text>
-                  <g>
-                    <circle class="f-acc" cx="404" cy="196" r="6"/><circle class="s-strong" cx="422" cy="196" r="6"/><circle class="s-strong" cx="440" cy="196" r="6"/><circle class="s-strong" cx="458" cy="196" r="6"/><circle class="s-strong" cx="476" cy="196" r="6"/>
-                    <circle class="f-acc" cx="584" cy="196" r="6"/><circle class="f-acc" cx="602" cy="196" r="6"/><circle class="f-acc" cx="620" cy="196" r="6"/><circle class="s-strong" cx="638" cy="196" r="6"/><circle class="s-strong" cx="656" cy="196" r="6"/>
-                    <circle class="f-acc" cx="764" cy="196" r="6"/><circle class="f-acc" cx="782" cy="196" r="6"/><circle class="f-acc" cx="800" cy="196" r="6"/><circle class="f-acc" cx="818" cy="196" r="6"/><circle class="f-acc" cx="836" cy="196" r="6"/>
-                  </g>
-                  <g>
-                    <circle class="f-acc" cx="404" cy="232" r="6"/><circle class="s-strong" cx="422" cy="232" r="6"/><circle class="s-strong" cx="440" cy="232" r="6"/><circle class="s-strong" cx="458" cy="232" r="6"/><circle class="s-strong" cx="476" cy="232" r="6"/>
-                    <circle class="f-acc" cx="584" cy="232" r="6"/><circle class="f-acc" cx="602" cy="232" r="6"/><circle class="s-strong" cx="620" cy="232" r="6"/><circle class="s-strong" cx="638" cy="232" r="6"/><circle class="s-strong" cx="656" cy="232" r="6"/>
-                    <circle class="f-acc" cx="764" cy="232" r="6"/><circle class="f-acc" cx="782" cy="232" r="6"/><circle class="f-acc" cx="800" cy="232" r="6"/><circle class="f-acc" cx="818" cy="232" r="6"/><circle class="f-acc" cx="836" cy="232" r="6"/>
-                  </g>
-                  <line class="s-line" x1="20" y1="252" x2="880" y2="252"/>
-                  <text class="t-small t-muted" x="20" y="276">A rough relative scale: five dots is the most. Real costs depend on the team, the game and the engine.</text>
-                </svg>
+            <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table">
+                  <caption>What owning more of the engine costs</caption>
+                  <thead><tr><td></td><th scope="col">Use as is<small>off-the-shelf engine</small></th><th scope="col">Modify the source<small>licensed engine, your changes</small></th><th scope="col">Build your own<small>custom engine</small></th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Control over rendering</th><td><span class="dots" role="img" aria-label="2 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></td><td><span class="dots" role="img" aria-label="4 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot"></span></span></td><td><span class="dots" role="img" aria-label="5 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span></span></td></tr>
+                  <tr><th scope="row">Time before content work scales</th><td><span class="dots" role="img" aria-label="1 of 5"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></td><td><span class="dots" role="img" aria-label="2 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></td><td><span class="dots" role="img" aria-label="5 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span></span></td></tr>
+                  <tr><th scope="row">Cost of each engine upgrade</th><td><span class="dots" role="img" aria-label="1 of 5"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></td><td><span class="dots" role="img" aria-label="4 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot"></span></span></td><td>no upstream: you are it</td></tr>
+                  <tr><th scope="row">Engine programmers needed</th><td><span class="dots" role="img" aria-label="1 of 5"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></td><td><span class="dots" role="img" aria-label="3 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span></span></td><td><span class="dots" role="img" aria-label="5 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span></span></td></tr>
+                  <tr><th scope="row">Work for each new platform</th><td><span class="dots" role="img" aria-label="1 of 5"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></td><td><span class="dots" role="img" aria-label="2 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></td><td><span class="dots" role="img" aria-label="5 of 5"><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span><span class="dot is-on"></span></span></td></tr>
+                  </tbody>
+                </table>
               </div>
+              <p class="fig-note">A rough relative scale: five dots is the most. Real costs depend on the team, the game and the engine.</p>
               <figcaption><b>Owning more of the engine buys control with people and time.</b> Modifying a licensed engine is the middle path, and its hidden cost is the upgrade: every change you made has to be carried into every new engine release. A <a class="term" data-term="custom-engine" data-forward href="glossary.html#custom-engine">custom engine</a> has no such merge, but every feature, tool and platform port is yours to build.</figcaption>
             </figure>
             <p>Here is how the upgrade cost adds up. Say your team has changed 50 files in the engine's renderer and you take two engine releases a year. If merging and retesting those changes takes one engine programmer three weeks per release, that is six weeks a year spent standing still. Move half of those changes into a plugin that uses the engine's public interfaces and that time roughly halves, because the plugin only breaks when those interfaces change.</p>
@@ -664,7 +652,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Engine-structure problems rarely look like graphics bugs. They show up as builds that differ from the editor, platforms that disagree and upgrades that stall.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-works-in-the-editor-broken-in-the-build">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two screens side by side. The editor screen shows a crate. The build screen shows only a dashed empty outline where the crate should be.">
                     <rect class="f-surface s-strong" x="12" y="18" width="102" height="94" rx="4"/>
@@ -677,13 +665,13 @@
                     <text class="t-strong t-pix mid" x="177" y="81">?</text>
                   </svg>
                 </div>
-                <h4>Works in the editor, broken in the build</h4>
+                <h3>Works in the editor, broken in the build</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Code or content that only exists in the editor: editor-only code called from game code, or an asset loaded by name that the cook never included.</dd></div>
                   <div><dt>Ask for</dt><dd>A packaged build tested automatically on every change, and a search for game code that references editor-only modules or loads assets by path.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-fine-on-one-platform-wrong-on-another">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="The same sphere on two screens. On the DirectX 12 screen it is shaded normally. On the Vulkan screen it is cut by jagged rose-coloured streaks.">
                     <rect class="f-surface s-strong" x="12" y="18" width="102" height="94" rx="4"/>
@@ -697,13 +685,13 @@
                     <polygon class="f-pix-soft s-pix" points="154,80 204,74 202,86 152,92"/>
                   </svg>
                 </div>
-                <h4>Fine on one platform, wrong on another</h4>
+                <h3>Fine on one platform, wrong on another</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A difference between RHI backends or drivers, or code that bypassed the RHI and relies on one graphics API's behaviour.</dd></div>
                   <div><dt>Ask for</dt><dd>Captures from both platforms of the same frame, a check for platform-specific code paths, and every target graphics API in automated tests.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-an-engine-upgrade-stalls-the-project">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A plug labelled plugin version 5.8 that does not fit a socket labelled engine 5.9, with a rose cross between them.">
                     <rect class="f-surface s-strong" x="24" y="44" width="80" height="44" rx="4"/>
@@ -718,13 +706,13 @@
                     <path class="s-pix w3 round" d="M128,56 L142,76 M142,56 L128,76"/>
                   </svg>
                 </div>
-                <h4>An engine upgrade stalls the project</h4>
+                <h3>An engine upgrade stalls the project</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Local changes to engine source conflict with the new release, or a plugin has not been updated for it.</dd></div>
                   <div><dt>Ask for</dt><dd>A list of every engine modification and plugin with its version, and the upgrade done on a branch with automated tests before anyone else moves.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-systems-out-of-step">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character standing on the ground with a dashed rose copy of it shifted to one side, its feet sliding across the floor.">
                     <line class="s-strong w2" x1="20" y1="110" x2="220" y2="110"/>
@@ -735,13 +723,13 @@
                     <path class="s-pix w15" d="M112,118 H150"/>
                   </svg>
                 </div>
-                <h4>Systems out of step</h4>
+                <h3>Systems out of step</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Two systems write the same object in the wrong order, for example animation posing a character after physics has moved it, so feet slide or ragdolls pop.</dd></div>
                   <div><dt>Ask for</dt><dd>The order in which each system updates that object every frame, and which system owns its position.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-bloated-build">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A bar showing a build's size, where the game itself takes a small part and unused plugins and test content take a much larger rose part.">
                     <text class="t-small t-muted" x="16" y="34">build size</text>
@@ -752,14 +740,14 @@
                     <text class="t-small t-muted" x="16" y="98">download and install time grow</text>
                   </svg>
                 </div>
-                <h4>A bloated build</h4>
+                <h3>A bloated build</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Plugins and modules left enabled that the game does not use, or test content referenced from something that ships, so the cook pulls it in.</dd></div>
                   <div><dt>Ask for</dt><dd>A size report per module and per asset folder for the packaged build, and a review of every enabled plugin.</dd></div>
                 </dl>
               </article>
             </div>
-            <p>For performance problems, the layer map is also the first step of profiling. Every engine's profiler groups time by system, so the question becomes "which box is slow?" before anyone opens the code. <a class="xref" data-ch="2.2">2.2 The game loop and threads</a> shows how those boxes share each frame.</p>
+            <p>For performance problems, the layer map is also the first step of profiling. Every engine's profiler groups time by system, so the question becomes "which box is slow?" before anyone opens the code. <a class="xref" data-ch="2.2" href="02-2-game-loop-threads.html">2.2 The game loop and threads</a> shows how those boxes share each frame.</p>
           </section>
 
           <!-- ============ 6. In the engines ============ -->
@@ -768,7 +756,7 @@
             <p>All three engines have the same layers. They differ in what they call them, which languages you use at the top, and how much of the bottom you can see.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Scripting</th>
@@ -815,7 +803,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp" id="engine-stamp">Names checked against the documentation for Unreal Engine 5.9 preview (5.8 was the current release), Unity 6.6 and Godot 4.7 in November 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
+            <p class="stamp" id="engine-stamp">Names checked against the documentation for Unreal Engine 5.9, then in preview, Unity 6.6 and Godot 4.7 in November 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
           </section>
 
           <!-- ============ 7. Say it to your AI ============ -->
@@ -823,7 +811,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about engine work say which layer the change belongs in, and which layers it must not touch. Without that, an AI will often reach for the engine's internals because that is where the most direct fix is. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when adding a gameplay feature</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8, Blueprint and C++ project, shipping on PC and PlayStation 5.
 Feature: a grenade that damages objects within 5 m, knocks back physics bodies, plays a sound and spawns a smoke effect.
@@ -841,7 +829,7 @@ Deliver: the classes or Blueprints you add, which engine systems each one calls,
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Decision</span><span class="use-when">Use when someone proposes changing the engine</span></div>
               <pre class="prompt-body">We use Unity 6.6 with URP on PC and Android. A programmer proposes editing the engine package to change how shadows are culled, to fix a performance problem in our forest levels.
 
@@ -900,7 +888,7 @@ Deliver: the classes or Blueprints you add, which engine systems each one calls,
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="2.2"></a> follows these systems through one frame: which thread runs them, how the CPU and GPU overlap, and where input latency comes from.</p>
+              <p><a class="xref" data-ch="2.2" href="02-2-game-loop-threads.html">2.2 The game loop and threads</a> follows these systems through one frame: which thread runs them, how the CPU and GPU overlap, and where input latency comes from.</p>
             </div>
           </section>
 
@@ -921,7 +909,7 @@ Deliver: the classes or Blueprints you add, which engine systems each one calls,
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="01-4-platforms.html" rel="prev"><span class="dir">Previous</span><span class="title">1.4 Platforms and what they change</span></a><a href="02-2-game-loop-threads.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">2.2 The game loop and threads</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -931,7 +919,6 @@ Deliver: the classes or Blueprints you add, which engine systems each one calls,
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

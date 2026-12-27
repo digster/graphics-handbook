@@ -160,7 +160,12 @@
     controls.appendChild(HB.segmented("Output merger", [
       { value: false, label: "Replace" },
       { value: true, label: "Blend 50%" }
-    ], state.blend, function (v) { state.blend = v; render(); }));
+    ], state.blend, function (v) {
+      state.blend = v;
+      // Only the last stage shows the difference, so go and look at it.
+      if (state.stage < STAGES.length - 1) stageSeg.querySelectorAll("button")[STAGES.length - 1].click();
+      else render();
+    }));
     root.appendChild(controls);
 
     /* Explanation beside the picture on wide screens. */

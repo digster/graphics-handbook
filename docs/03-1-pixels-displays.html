@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>3.1 Pixels and displays · Graphics Handbook</title>
   <meta name="description" content="How a frame becomes a picture: pixels, framebuffers, resolution, refresh rate, scan-out, swap chains, tearing, vsync and variable refresh rate, what they cost and how they break.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/03-1-pixels-displays.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="3.1 Pixels and displays">
+  <meta property="og:description" content="How a frame becomes a picture: pixels, framebuffers, resolution, refresh rate, scan-out, swap chains, tearing, vsync and variable refresh rate, what they cost and how they break.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/03-1-pixels-displays.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">3.1</span> Pixels and displays</h1>
             <p class="lead">A game draws each frame into a grid of pixels in memory, and the screen reads that grid out row by row, many times a second. The game and the screen run on separate clocks, and how they hand frames to each other decides whether motion looks smooth, torn or jerky.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.2">0.2 What a frame is</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="3.2">3.2 Colour done right</a>, <a class="xref" data-ch="9.3">9.3 Upscaling and frame generation</a>, <a class="xref" data-ch="11.1">11.1 Frame budgets</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.2" href="00-2-what-a-frame-is.html">0.2 What a frame is</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a>, <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a>, <a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Tearing simulator</dd></div>
             </dl>
@@ -113,6 +127,12 @@
                 <p>Modern screens can also do the waiting themselves: they hold off refreshing until the next frame arrives. That removes both problems inside a range of speeds.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="A departures board being redrawn from the top. The upper rows show the new times, the lower rows still show the old ones, and a line marks where the update has reached."><rect class="f-ink" x="60" y="14" width="240" height="140" rx="6"/><rect class="f-acc" x="72" y="26" width="216" height="19" rx="2"/><text class="t-mono t-small t-on-acc" x="82" y="40">10:04</text><text class="end t-small t-on-acc" x="276" y="40">platform 2</text><rect class="f-acc" x="72" y="51" width="216" height="19" rx="2"/><text class="t-mono t-small t-on-acc" x="82" y="65">10:09</text><text class="end t-small t-on-acc" x="276" y="65">platform 1</text><rect class="f-acc" x="72" y="76" width="216" height="19" rx="2"/><text class="t-mono t-small t-on-acc" x="82" y="90">10:15</text><text class="end t-small t-on-acc" x="276" y="90">platform 4</text><rect class="f-muted" x="72" y="101" width="216" height="19" rx="2"/><text class="t-mono t-small t-on-acc" x="82" y="115">09:52</text><text class="end t-small t-on-acc" x="276" y="115">platform 3</text><rect class="f-muted" x="72" y="126" width="216" height="19" rx="2"/><text class="t-mono t-small t-on-acc" x="82" y="140">09:58</text><text class="end t-small t-on-acc" x="276" y="140">platform 1</text><line class="s-pix w2 dash" x1="48" y1="99" x2="322" y2="99"/><text class="t-strong t-pix" x="330" y="103">the tear</text><path class="s-acc" d="M314,28 h8 v64 h-8"/><text class="t-strong t-acc" x="330" y="56">new frame</text><text class="t-small t-muted" x="330" y="72">already drawn</text><path class="s-muted" d="M314,106 h8 v40 h-8"/><text class="t-strong" x="330" y="124">old frame</text><text class="t-small t-muted" x="330" y="140">not yet replaced</text></svg>
+              </div>
+              <figcaption><b>A new sheet, handed over too early.</b> The rows already drawn and the rows still to come belong to different moments. On a screen, that line is a tear.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Resolution is the biggest single lever on GPU cost: 4K has four times the pixels of 1080p, and most of a frame's GPU time is spent per pixel. The handover settings (vsync, frame caps, variable refresh) decide how a given frame rate feels, and they are among the first options players look for in a settings menu. "It stutters" and "it tears" are two different bugs with two different fixes, and you need to tell them apart in a playtest report.</p>
@@ -126,7 +146,7 @@
 
             <div class="step">
               <h3 class="step-title" id="pixels-framebuffer"><span class="step-num">1</span> Pixels and the framebuffer</h3>
-              <p>Look closely at a screen and each pixel is three small lights, red, green and blue, each set to a brightness. Mixing the three makes every colour the screen can show. <a class="xref" data-ch="3.2">3.2 Colour done right</a> covers what those numbers mean; here they are just bytes.</p>
+              <p>Look closely at a screen and each pixel is three small lights, red, green and blue, each set to a brightness. Mixing the three makes every colour the screen can show. <a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a> covers what those numbers mean; here they are just bytes.</p>
               <p>The <a class="term" data-term="gpu" data-forward href="glossary.html#gpu">GPU</a> writes a frame into a framebuffer in its own memory, <a class="term" data-term="vram" data-forward href="glossary.html#vram">VRAM</a>. The most common layout stores each pixel in 4 bytes: one each for red, green and blue, and one spare channel called alpha. Pixels follow each other along a row, and rows follow each other down the image, so the framebuffer is simply the picture as a long list.</p>
               <figure>
                 <div class="fig-frame">
@@ -387,7 +407,7 @@
                 </div>
                 <figcaption><b>Resolution grows by area.</b> The rectangles and bars are to scale. Going from 1080p to 1440p adds 78% more pixels; going to 4K adds 300%. That is why a game that runs well at 1080p can struggle at 4K on the same GPU.</figcaption>
               </figure>
-              <p>The resolution the game renders at does not have to match the screen. Many games render at a lower <a class="term" data-term="internal-resolution" data-forward href="glossary.html#internal-resolution">internal resolution</a> and scale the result up, which <a class="xref" data-ch="9.3">9.3 Upscaling and frame generation</a> covers. The screen's own pixel count, its native resolution, is fixed: anything else is stretched to fit, and stretching softens the picture.</p>
+              <p>The resolution the game renders at does not have to match the screen. Many games render at a lower <a class="term" data-term="internal-resolution" data-forward href="glossary.html#internal-resolution">internal resolution</a> and scale the result up, which <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a> covers. The screen's own pixel count, its native resolution, is fixed: anything else is stretched to fit, and stretching softens the picture.</p>
             </div>
 
             <div class="step">
@@ -583,7 +603,7 @@
 <text class="t-small t-muted" x="20" y="176">locked to 30 fps</text>
 <text class="t-small t-muted end" x="184" y="147">GPU</text>
 <text class="t-small t-muted end" x="184" y="177">display</text>
-<g clip-path="url(#vs-clip)"><rect class="f-solid s-strong" x="190" y="132" width="130.4" height="20" rx="2"/><text class="t-mono t-small" x="195" y="146">f3</text><line class="s-lit w2 dash" x1="321.4" y1="142" x2="387.1" y2="142"/><rect class="f-solid s-strong" x="387.1" y="132" width="130.4" height="20" rx="2"/><text class="t-mono t-small" x="392.1" y="146">f4</text><line class="s-lit w2 dash" x1="518.6" y1="142" x2="584.3" y2="142"/><rect class="f-solid s-strong" x="584.3" y="132" width="130.4" height="20" rx="2"/><text class="t-mono t-small" x="589.3" y="146">f5</text><line class="s-lit w2 dash" x1="715.7" y1="142" x2="781.4" y2="142"/><rect class="f-solid s-strong" x="781.4" y="132" width="130.4" height="20" rx="2"/><text class="t-mono t-small" x="786.4" y="146">f6</text><line class="s-lit w2 dash" x1="912.9" y1="142" x2="978.6" y2="142"/><rect class="f-acc-soft s-acc" x="190" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small" x="195" y="176">f2</text><rect class="f-pix-soft s-pix" x="288.6" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small t-pix" x="293.6" y="176">f2 again</text><rect class="f-acc-soft s-acc" x="387.1" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small" x="392.1" y="176">f3</text><rect class="f-pix-soft s-pix" x="485.7" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small t-pix" x="490.7" y="176">f3 again</text><rect class="f-acc-soft s-acc" x="584.3" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small" x="589.3" y="176">f4</text><rect class="f-pix-soft s-pix" x="682.9" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small t-pix" x="687.9" y="176">f4 again</text><rect class="f-acc-soft s-acc" x="781.4" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small" x="786.4" y="176">f5</text><rect class="f-pix-soft s-pix" x="880" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small t-pix" x="885" y="176">f5 again</text></g>
+<g clip-path="url(#vs-clip)"><rect class="f-solid s-strong" x="190" y="132" width="130.4" height="20" rx="2"/><text class="t-mono t-small" x="195" y="146">f3</text><line class="s-lit w2 dash" x1="321.4" y1="142" x2="387.1" y2="142"/><rect class="f-solid s-strong" x="387.1" y="132" width="130.4" height="20" rx="2"/><text class="t-mono t-small" x="392.1" y="146">f4</text><line class="s-lit w2 dash" x1="518.6" y1="142" x2="584.3" y2="142"/><rect class="f-solid s-strong" x="584.3" y="132" width="130.4" height="20" rx="2"/><text class="t-mono t-small" x="589.3" y="146">f5</text><line class="s-lit w2 dash" x1="715.7" y1="142" x2="781.4" y2="142"/><rect class="f-solid s-strong" x="781.4" y="132" width="130.4" height="20" rx="2"/><text class="t-mono t-small" x="786.4" y="146">f6</text><line class="s-lit w2 dash" x1="912.9" y1="142" x2="978.6" y2="142"/><rect class="f-acc-soft s-acc" x="190" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small" x="195" y="176">f2</text><rect class="f-pix-soft s-pix" x="288.6" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small t-pix" x="293.6" y="176">f2 again</text><rect class="f-acc-soft s-acc" x="387.1" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small" x="392.1" y="176">f3</text><rect class="f-pix-soft s-pix" x="485.7" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small t-pix" x="490.7" y="176">f3 again</text><rect class="f-acc-soft s-acc" x="584.3" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small" x="589.3" y="176">f4</text><rect class="f-pix-soft s-pix" x="682.9" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small t-pix" x="687.9" y="176">f4 again</text><rect class="f-acc-soft s-acc" x="781.4" y="162" width="90.7" height="20" rx="2"/><text class="t-mono t-small" x="786.4" y="176">f5</text><rect class="f-pix-soft s-pix" x="880" y="162" width="90.7" height="20" rx="2"/><text class="t-tight t-mono t-small t-pix" x="885" y="176">f5 again</text></g>
 <text class="t-head" x="20" y="238">Vsync on, 3 buffers</text>
 <text class="t-small t-muted" x="20" y="254">GPU draws ahead: frames</text>
 <text class="t-small t-muted" x="20" y="268">held 1 or 2 refreshes</text>
@@ -605,7 +625,7 @@
 <line class="s-muted" x1="781.4" y1="308" x2="781.4" y2="313"/>
 <text class="t-mono t-small t-muted mid" x="781.4" y="324">100 ms</text>
 <line class="s-muted" x1="880" y1="308" x2="880" y2="313"/>
-<text class="t-mono t-small t-muted mid" x="880" y="324">116.7 ms</text>
+<text class="t-mono t-small t-muted end" x="898" y="324">116.7 ms</text>
 </svg>
                 </div>
                 <figcaption><b>Three ways to show the same 45 fps game.</b> Without vsync the GPU never waits but most refreshes tear. With vsync and two buffers each frame stays up for exactly two refreshes: even, but only 30 fps. With three buffers the GPU never idles, but frames stay up for 16.7 or 33.3 ms in a repeating pattern (rose blocks are repeats), which the eye reads as stutter. Dashed amber lines are finished frames waiting for a blank.</figcaption>
@@ -639,7 +659,7 @@
 <text class="t-small t-muted" x="20" y="268">70 Hz refresh (LFC)</text>
 <text class="t-small t-muted end" x="184" y="239">GPU</text>
 <text class="t-small t-muted end" x="184" y="269">display</text>
-<g clip-path="url(#vr-clip)"><rect class="f-solid s-strong" x="37.2" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="42.2" y="238">f1</text><rect class="f-solid s-strong" x="201.5" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="206.5" y="238">f2</text><rect class="f-solid s-strong" x="365.8" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="370.8" y="238">f3</text><rect class="f-solid s-strong" x="530.1" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="535.1" y="238">f4</text><rect class="f-solid s-strong" x="694.4" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="699.4" y="238">f5</text><rect class="f-solid s-strong" x="858.6" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="863.6" y="238">f6</text><rect class="f-acc-soft s-acc" x="201.5" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="206.5" y="268">f1</text><rect class="f-acc-soft s-acc" x="283.6" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="288.6" y="268">again</text><rect class="f-acc-soft s-acc" x="365.8" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="370.8" y="268">f2</text><rect class="f-acc-soft s-acc" x="447.9" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="452.9" y="268">again</text><rect class="f-acc-soft s-acc" x="530.1" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="535.1" y="268">f3</text><rect class="f-acc-soft s-acc" x="612.2" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="617.2" y="268">again</text><rect class="f-acc-soft s-acc" x="694.4" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="699.4" y="268">f4</text><rect class="f-acc-soft s-acc" x="776.5" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="781.5" y="268">again</text><rect class="f-acc-soft s-acc" x="858.6" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="863.6" y="268">f5</text><rect class="f-acc-soft s-acc" x="940.8" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="945.8" y="268">again</text><rect class="f-acc-soft s-acc" x="1022.9" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="1027.9" y="268">f6</text><rect class="f-acc-soft s-acc" x="1105.1" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="1110.1" y="268">again</text></g>
+<g clip-path="url(#vr-clip)"><rect class="f-solid s-strong" x="37.2" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="42.2" y="238">f1</text><rect class="f-solid s-strong" x="201.5" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="206.5" y="238">f2</text><rect class="f-solid s-strong" x="365.8" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="370.8" y="238">f3</text><rect class="f-solid s-strong" x="530.1" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="535.1" y="238">f4</text><rect class="f-solid s-strong" x="694.4" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="699.4" y="238">f5</text><rect class="f-solid s-strong" x="858.6" y="224" width="163.3" height="20" rx="2"/><text class="t-mono t-small" x="863.6" y="238">f6</text><rect class="f-acc-soft s-acc" x="201.5" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="206.5" y="268">f1</text><rect class="f-acc-soft s-acc" x="283.6" y="254" width="36.7" height="20" rx="2"/><text class="t-tight t-mono t-small" x="288.6" y="268">again</text><rect class="f-acc-soft s-acc" x="365.8" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="370.8" y="268">f2</text><rect class="f-acc-soft s-acc" x="447.9" y="254" width="36.7" height="20" rx="2"/><text class="t-tight t-mono t-small" x="452.9" y="268">again</text><rect class="f-acc-soft s-acc" x="530.1" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="535.1" y="268">f3</text><rect class="f-acc-soft s-acc" x="612.2" y="254" width="36.7" height="20" rx="2"/><text class="t-tight t-mono t-small" x="617.2" y="268">again</text><rect class="f-acc-soft s-acc" x="694.4" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="699.4" y="268">f4</text><rect class="f-acc-soft s-acc" x="776.5" y="254" width="36.7" height="20" rx="2"/><text class="t-tight t-mono t-small" x="781.5" y="268">again</text><rect class="f-acc-soft s-acc" x="858.6" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="863.6" y="268">f5</text><rect class="f-acc-soft s-acc" x="940.8" y="254" width="36.7" height="20" rx="2"/><text class="t-tight t-mono t-small" x="945.8" y="268">again</text><rect class="f-acc-soft s-acc" x="1022.9" y="254" width="36.7" height="20" rx="2"/><text class="t-mono t-small" x="1027.9" y="268">f6</text><rect class="f-acc-soft s-acc" x="1105.1" y="254" width="36.7" height="20" rx="2"/><text class="t-tight t-mono t-small" x="1110.1" y="268">again</text></g>
 <line class="s-muted" x1="190" y1="308" x2="190" y2="313"/>
 <text class="t-mono t-small t-muted mid" x="190" y="324">0 ms</text>
 <line class="s-muted" x1="305" y1="308" x2="305" y2="313"/>
@@ -653,7 +673,7 @@
 <line class="s-muted" x1="765" y1="308" x2="765" y2="313"/>
 <text class="t-mono t-small t-muted mid" x="765" y="324">100 ms</text>
 <line class="s-muted" x1="880" y1="308" x2="880" y2="313"/>
-<text class="t-mono t-small t-muted mid" x="880" y="324">120 ms</text>
+<text class="t-tight t-mono t-small t-muted mid" x="880" y="324">120 ms</text>
 </svg>
                 </div>
                 <figcaption><b>VRR keeps the rhythm of the game.</b> On a fixed 60 Hz screen a 50 fps game holds one frame in five for two refreshes. On a VRR screen the refresh follows the frames, so every frame stays up for the same 20 ms. Below the panel's range, frames are repeated evenly, which keeps motion steady.</figcaption>
@@ -711,22 +731,22 @@
 <rect class="f-solid s-strong" x="150" y="48" width="80" height="28"/>
 <rect class="f-acc-soft s-acc" x="230" y="48" width="53.3" height="28"/>
 <rect class="f-surface" x="287.3" y="53" width="113.6" height="18" rx="3"/>
-<text class="t-mono t-small" x="291.3" y="66">6.7 ms · 150 fps</text>
+<text class="t-tight t-mono t-small" x="291.3" y="66">6.7 ms · 150 fps</text>
 <text class="t-head" x="20" y="110">1080p</text>
 <rect class="f-solid s-strong" x="150" y="92" width="80" height="28"/>
 <rect class="f-acc-soft s-acc" x="230" y="92" width="120" height="28"/>
 <rect class="f-surface" x="354" y="97" width="120.2" height="18" rx="3"/>
-<text class="t-mono t-small" x="358" y="110">10.0 ms · 100 fps</text>
+<text class="t-tight t-mono t-small" x="358" y="110">10.0 ms · 100 fps</text>
 <text class="t-head" x="20" y="154">1440p</text>
 <rect class="f-solid s-strong" x="150" y="136" width="80" height="28"/>
 <rect class="f-acc-soft s-acc" x="230" y="136" width="213.3" height="28"/>
 <rect class="f-surface" x="447.3" y="141" width="113.6" height="18" rx="3"/>
-<text class="t-mono t-small" x="451.3" y="154">14.7 ms · 68 fps</text>
+<text class="t-tight t-mono t-small" x="451.3" y="154">14.7 ms · 68 fps</text>
 <text class="t-head" x="20" y="198">4K</text>
 <rect class="f-solid s-strong" x="150" y="180" width="80" height="28"/>
 <rect class="f-acc-soft s-acc" x="230" y="180" width="480" height="28"/>
 <rect class="f-surface" x="714" y="185" width="113.6" height="18" rx="3"/>
-<text class="t-mono t-small" x="718" y="198">28.0 ms · 35 fps</text>
+<text class="t-tight t-mono t-small" x="718" y="198">28.0 ms · 35 fps</text>
 </svg>
               </div>
               <figcaption><b>Resolution multiplies only the per-pixel part of a frame.</b> In this example frame, 4 ms of work does not depend on resolution and 6 ms at 1080p does. 1440p still fits a 60 fps budget. 4K needs 28 ms, far over it; on a 60 Hz screen with vsync that becomes 30 fps. Real frames split differently, which is why profiling at the target resolution matters.</figcaption>
@@ -750,7 +770,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Display problems are easy to describe badly. "It feels choppy" can mean any of the five below. Ask for a video, or a <a class="term" data-term="frame-time-graph" data-forward href="glossary.html#frame-time-graph">frame-time graph</a>, and match it to a picture.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-torn-picture">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A screen showing a vertical pillar that is broken at two horizontal lines, each piece shifted sideways.">
                     <rect class="f-sunken s-strong" x="30" y="10" width="180" height="110"/>
@@ -761,13 +781,13 @@
                     <line class="s-pix w2" x1="30" y1="88" x2="210" y2="88"/>
                   </svg>
                 </div>
-                <h4>Torn picture</h4>
+                <h3>Torn picture</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Vsync is off, or VRR is not active, so frames swap while the display is reading rows. Worst on fast sideways camera pans.</dd></div>
                   <div><dt>Ask for</dt><dd>Vsync and VRR options in the settings menu, a check that VRR actually engages in borderless mode, and a frame cap just under the refresh rate for VRR players.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-stutter-at-a-decent-frame-rate">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A ball moving across the screen drawn at successive positions; the gaps between positions are uneven, with one position drawn twice.">
                     <line class="s-line" x1="20" y1="96" x2="220" y2="96"/>
@@ -781,13 +801,13 @@
                     <text class="t-small t-muted mid" x="120" y="118">16.7 · 16.7 · 33.3 · 16.7 ms</text>
                   </svg>
                 </div>
-                <h4>Stutter at a decent frame rate</h4>
+                <h3>Stutter at a decent frame rate</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Vsync on a fixed-refresh screen with a frame rate that does not divide the refresh rate, such as 45 to 55 fps at 60 Hz. Frames stay up for one or two refreshes unevenly. Uneven frame times from the game itself look the same.</dd></div>
                   <div><dt>Ask for</dt><dd>A frame-time graph, not an average fps number. Then a cap at 30 or 60, a lighter preset, <a class="term" data-term="dynamic-resolution" data-forward href="glossary.html#dynamic-resolution">dynamic resolution</a>, or VRR support.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-stuck-at-exactly-30-or-20">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-time graph that sits flat at 33 milliseconds, well below a dashed 60 fps target line and far above the game's real 22 millisecond frame time.">
                     <line class="s-strong" x1="30" y1="112" x2="220" y2="112"/>
@@ -800,13 +820,13 @@
                     <text class="t-small t-muted" x="122" y="60">GPU: 22 ms</text>
                   </svg>
                 </div>
-                <h4>Stuck at exactly 30 (or 20)</h4>
+                <h3>Stuck at exactly 30 (or 20)</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Double-buffered vsync. The GPU could manage 45 fps but has to wait for every swap, so a frame that misses one refresh waits for the next.</dd></div>
                   <div><dt>Ask for</dt><dd>The swap chain's buffer count and present mode, GPU time per frame from a profiler, and whether a third buffer or VRR is acceptable for this platform.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-sluggish-floaty-controls">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A button press on the left and the screen reacting on the right, with three queued frames between them on a timeline.">
                     <circle class="f-acc" cx="34" cy="60" r="14"/>
@@ -820,13 +840,13 @@
                     <text class="t-small t-pix mid" x="124" y="30">frames queued ahead</text>
                   </svg>
                 </div>
-                <h4>Sluggish, floaty controls</h4>
+                <h3>Sluggish, floaty controls</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too many frames between input and screen: vsync waits plus a deep queue of finished frames, often from triple buffering with a GPU faster than the refresh rate.</dd></div>
                   <div><dt>Ask for</dt><dd>A latency measurement, the queue depth (for example Unity's <code>maxQueuedFrames</code> or Godot's <code>frame_queue_size</code>), and a frame cap slightly below the refresh rate.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-soft-or-blocky-image">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A diagonal edge drawn with large blocky pixels that have been smeared, next to the same edge drawn crisply.">
                     <defs><filter id="sy-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
@@ -838,7 +858,7 @@
                     <text class="t-small t-muted mid" x="180" y="126">native</text>
                   </svg>
                 </div>
-                <h4>Soft or blocky image</h4>
+                <h3>Soft or blocky image</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The game outputs a resolution other than the screen's native one and the screen stretches it, or the render scale is below 100% without a good upscaler.</dd></div>
                   <div><dt>Ask for</dt><dd>The output resolution against the panel's native resolution, the render scale, and whether the interface is drawn at native resolution.</dd></div>
@@ -854,7 +874,7 @@
             <p>Every engine manages the swap chain for you. What you set are the rules: vsync, frame caps, buffer counts and resolutions, usually from a settings menu backed by these calls.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Vsync</th>
@@ -901,7 +921,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about display behaviour name the engine, the platforms and the screens players use, and describe what is seen in time, not just "it feels bad". Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when building the display settings menu</span></div>
               <pre class="prompt-body">Engine: Godot 4.7, Forward+. Platforms: Windows PC and Steam Deck.
 We need a Display settings screen with: window mode, output resolution, render scale, vsync (off / on / adaptive), and a frame rate cap.
@@ -917,7 +937,7 @@ We need a Display settings screen with: window mode, output resolution, render s
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when motion stutters at a good frame rate</span></div>
               <pre class="prompt-body">Unreal Engine 5, Windows, DirectX 12. Players on 60 Hz monitors report stutter when panning the camera, even though the fps counter shows 48 to 55. Players on 144 Hz VRR monitors do not report it. Vsync is on.
 
@@ -974,7 +994,7 @@ Explain the likely cause in terms of refresh rate, frame time and how long each 
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="3.2"></a> looks inside the numbers each pixel holds, and why doing maths on them directly gives the wrong colours.</p>
+              <p><a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a> looks inside the numbers each pixel holds, and why doing maths on them directly gives the wrong colours.</p>
             </div>
           </section>
 
@@ -992,7 +1012,7 @@ Explain the likely cause in terms of refresh rate, frame time and how long each 
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="02-4-engine-landscape.html" rel="prev"><span class="dir">Previous</span><span class="title">2.4 The engine landscape</span></a><a href="03-2-colour.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">3.2 Colour done right</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -1002,7 +1022,6 @@ Explain the likely cause in terms of refresh rate, frame time and how long each 
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/tearing-simulator.js"></script>

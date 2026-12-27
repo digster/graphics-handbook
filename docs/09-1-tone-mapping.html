@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>9.1 HDR, exposure and tone mapping · Graphics Handbook</title>
   <meta name="description" content="How a renderer turns scene light into screen values: scene-referred and display-referred values, exposure and EV, auto-exposure and the luminance histogram, tone curves from Reinhard to ACES and AgX, colour grading, LUTs and white balance.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/09-1-tone-mapping.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="9.1 HDR, exposure and tone mapping">
+  <meta property="og:description" content="How a renderer turns scene light into screen values: scene-referred and display-referred values, exposure and EV, auto-exposure and the luminance histogram, tone curves from Reinhard to ACES and AgX, colour grading, LUTs and white balance.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/09-1-tone-mapping.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">9.1</span> HDR, exposure and tone mapping</h1>
             <p class="lead">A lit frame holds light from almost nothing to thousands of times brighter than a screen's white. Exposure decides which of that light becomes the middle of the picture; a tone curve squeezes the rest onto the screen without flat white highlights or black shadows; grading then sets the look. These three steps decide how every lighting decision in the game finally appears.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.2">3.2 Colour done right</a>, <a class="xref" data-ch="7.1">7.1 Lights</a>, <a class="xref" data-ch="8.1">8.1 Direct and indirect light</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.2">9.2 Anti-aliasing</a>, <a class="xref" data-ch="9.4">9.4 Camera effects</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a>, <a class="xref" data-ch="7.1" href="07-1-lights.html">7.1 Lights</a>, <a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a>, <a class="xref" data-ch="9.4" href="09-4-camera-effects.html">9.4 Camera effects</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Tone curve lab</dd></div>
             </dl>
           </header>
@@ -64,24 +78,22 @@
                   </g>
                   <text class="t-small mid" x="109.8" y="54">inside the arch</text>
                   <text class="t-small mid" x="277.2" y="54">wall in shade</text>
-                  <text class="t-small end" x="485" y="54">sunlit wall</text>
+                  <text class="t-halo t-small end" x="485" y="54">sunlit wall</text>
                   <text class="t-small" x="572" y="54">sky</text>
                   <text class="t-small mid" x="747.6" y="54">lantern flame</text>
 
                   <g class="s-acc" stroke-opacity="0.5">
                     <line x1="109.8" y1="76" x2="171.4" y2="170"/><line x1="277.2" y1="76" x2="368.8" y2="170"/><line x1="491.4" y1="76" x2="840" y2="170"/><line x1="565.3" y1="76" x2="840" y2="170"/><line x1="747.6" y1="76" x2="840" y2="170"/>
                   </g>
-                  <text class="t-caps" x="60" y="164">NO TONE MAP · EVERYTHING ABOVE 1 CLIPS</text>
-                  <rect x="60" y="172" width="780" height="22" fill="url(#pic-scr)"/>
+                                    <rect x="60" y="172" width="780" height="22" fill="url(#pic-scr)"/>
                   <rect class="s-strong" x="60" y="172" width="780" height="22"/>
                   <g class="f-acc"><circle cx="171.4" cy="183" r="5"/><circle cx="368.8" cy="183" r="5"/></g>
                   <circle class="f-pix" cx="840" cy="183" r="7"/>
-                  <text class="t-small t-pix t-strong end" x="830" y="212">sunlit wall, sky and flame: all the same white</text>
-
+                  
                   <g class="s-acc" stroke-opacity="0.5">
                     <path d="M109.8,76 C109.8,130 107.5,200 107.5,262"/><path d="M277.2,76 C277.2,140 350.5,200 350.5,262"/><path d="M491.4,76 C491.4,150 781.1,210 781.1,262"/><path d="M565.3,76 C565.3,150 819.5,210 819.5,262"/><path d="M747.6,76 C747.6,150 840,210 840,262"/>
                   </g>
-                  <text class="t-caps" x="60" y="256">WITH A TONE CURVE (ACES FIT)</text>
+                  <text class="t-halo t-caps" x="60" y="256">WITH A TONE CURVE (ACES FIT)</text>
                   <rect x="60" y="264" width="780" height="22" fill="url(#pic-scr)"/>
                   <rect class="s-strong" x="60" y="264" width="780" height="22"/>
                   <g class="f-acc"><circle cx="107.5" cy="275" r="5"/><circle cx="350.5" cy="275" r="5"/><circle cx="781.1" cy="275" r="5"/><circle cx="819.5" cy="275" r="5"/><circle cx="840" cy="275" r="5"/></g>
@@ -89,6 +101,8 @@
                   <text class="t-small t-acc t-strong end" x="840" y="306">white</text>
                   <text class="t-small" x="420" y="306">the bright parts get their own values; only the flame reaches white</text>
                   <text class="t-small t-muted" x="60" y="330">Screen bars run from black to white in stored values. Scene values from the tone curve lab in step 6, at exposure 0.</text>
+                  <text class="t-halo t-small t-pix t-strong end" x="830" y="212">sunlit wall, sky and flame: all the same white</text>
+                  <text class="t-halo t-caps" x="60" y="164">NO TONE MAP · EVERYTHING ABOVE 1 CLIPS</text>
                 </svg>
               </div>
               <figcaption><b>The scene has more light than the screen has values.</b> These five parts of one sunny scene span more than 10 stops, a factor of nearly 2,000. Cut off at the screen's white, three of them become the same flat white. A tone curve gives up a little contrast in the bright parts so every part keeps a value of its own.</figcaption>
@@ -110,6 +124,12 @@
                 <p>Real light spans a range far larger than any screen. Without exposure, every light value set in physical units (7.1) would come out black or white. Without a tone curve, skies, lamps, fire and sunlit walls all clip to the same flat white, and colourful bright things change colour as one channel hits its limit before the others.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="Three photographs of the same room with a window. In the first the room is clear and the window is solid white. In the second the garden is clear and the room is black. In the third the room is clear and the garden shows faintly."><rect class="f-lit-soft s-ink w15" x="20" y="14" width="128" height="110" rx="0"/><rect class="f-buf-hi s-ink w2" x="60" y="30" width="48" height="50" rx="0"/><rect class="f-geo-soft s-ink" x="32" y="94" width="30" height="28" rx="1"/><rect class="f-pix-soft s-ink" x="112" y="84" width="24" height="38" rx="1"/><rect class="f-buf-lo s-ink w15" x="176" y="14" width="128" height="110" rx="0"/><rect class="f-acc-soft s-muted w2" x="216" y="30" width="48" height="50" rx="0"/><g opacity="1"><path class="f-geo" d="M217,79 v-14 q12,-10 24,0 t22,-4 v18 z"/><circle class="f-geo" cx="250" cy="53" r="9"/></g><rect class="f-shade" x="188" y="94" width="30" height="28" rx="1"/><rect class="f-shade" x="268" y="84" width="24" height="38" rx="1"/><rect class="f-lit-soft s-ink w15" x="332" y="14" width="128" height="110" rx="0"/><rect class="f-buf-hi s-ink w2" x="372" y="30" width="48" height="50" rx="0"/><g opacity="0.38"><path class="f-geo" d="M373,79 v-14 q12,-10 24,0 t22,-4 v18 z"/><circle class="f-geo" cx="406" cy="53" r="9"/></g><rect class="f-geo-soft s-ink" x="344" y="94" width="30" height="28" rx="1"/><rect class="f-pix-soft s-ink" x="424" y="84" width="24" height="38" rx="1"/><text class="mid t-small t-muted" x="84" y="146">expose for the room</text><text class="mid t-strong t-small" x="84" y="164">clipped highlights</text><text class="mid t-small t-muted" x="240" y="146">expose for the view</text><text class="mid t-strong t-small" x="240" y="164">crushed shadows</text><text class="mid t-small t-muted" x="396" y="146">film&#x27;s soft shoulder</text><text class="mid t-strong t-small" x="396" y="164">a tone curve</text></svg>
+              </div>
+              <figcaption><b>Expose for the room, or for the view.</b> Film fades into white instead of stopping, so a hint of the garden survives.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>The tone mapper and exposure set are where art direction meets physics. Changing either late changes how every level, light and material looks, so artists will retune everything they have lit. Choose the tone curve and exposure approach in pre-production, lock them for lookdev, and treat a change as a project-wide decision.</p>
@@ -152,11 +172,11 @@
                     </g>
                     <text class="t-small" x="120" y="96">night sky</text>
                     <text class="t-small end" x="358" y="40">sunrise or sunset scene</text>
-                    <text class="t-small end" x="439" y="68">overcast scene</text>
-                    <text class="t-small end" x="487" y="96">sunlit scene</text>
+                    <text class="t-tight t-small end" x="439" y="68">overcast scene</text>
+                    <text class="t-halo t-small end" x="487" y="96">sunlit scene</text>
                     <text class="t-small" x="512" y="40">clear sky, noon</text>
                     <text class="t-small" x="574" y="68">frosted bulb</text>
-                    <text class="t-small" x="611" y="96">sun at horizon</text>
+                    <text class="t-halo t-small" x="611" y="96">sun at horizon</text>
                     <text class="t-small" x="671" y="40">lamp filament</text>
                     <text class="t-small end" x="795" y="68">sun at noon</text>
 
@@ -598,7 +618,7 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Exposure and tone mapping bugs rarely crash; they make whole levels look wrong, and artists then compensate light by light. Learn to spot these.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-flat-white-skies-and-windows">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A window in a dark wall showing a completely flat white rectangle with no detail of the view outside.">
                     <rect class="f-buf-lo" x="0" y="0" width="240" height="130"/>
@@ -607,13 +627,13 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
                     <text class="t-small t-on-buf-dark mid" x="120" y="122">all one value</text>
                   </svg>
                 </div>
-                <h4>Flat white skies and windows</h4>
+                <h3>Flat white skies and windows</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>No tone curve, a curve that clips early, or exposure set for a dark interior while a bright exterior is in view.</dd></div>
                   <div><dt>Ask for</dt><dd>The tone mapper and exposure settings, a capture with clipped pixels highlighted, and local exposure or tighter metering where interiors and exteriors meet.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-fire-neon-and-skin-change-colour-as-they-brighten">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A campfire whose flames are pale yellow and white in the middle, with orange only at the very edges.">
                     <defs><filter id="sy-fire" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>
@@ -625,13 +645,13 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
                     <text class="t-small t-on-buf-dark" x="170" y="54">turns yellow</text>
                   </svg>
                 </div>
-                <h4>Fire, neon and skin change colour as they brighten</h4>
+                <h3>Fire, neon and skin change colour as they brighten</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A tone curve applied per channel: the strongest channel reaches the shoulder first, so the hue drifts towards yellow or the secondary colours before white.</dd></div>
                   <div><dt>Ask for</dt><dd>A side-by-side with a hue-preserving option (AgX, a neutral mode, or the engine's hue-preservation settings) on test ramps of saturated colours.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-exposure-pumping">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A brightness graph swinging up and down as the camera pans past a bright lamp.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -641,42 +661,27 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
                     <text class="t-small t-muted" x="12" y="118">pan past lamps: the image pumps</text>
                   </svg>
                 </div>
-                <h4>Exposure pumping</h4>
+                <h3>Exposure pumping</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Auto-exposure reacts too fast, or meters on a few bright pixels such as lamps or effects, so brightness swings as the camera moves.</dd></div>
                   <div><dt>Ask for</dt><dd>Slower adaptation, histogram percentages that ignore the brightest pixels, minimum and maximum exposure limits, and a metering mask.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-grey-washed-out-image">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two copies of the same scene: the left with deep shadows and strong colour, the right grey and washed out.">
-                    <rect class="f-buf-lo" x="10" y="20" width="100" height="90"/>
-                    <rect class="f-paint-red" x="20" y="60" width="30" height="40"/>
-                    <rect class="f-paint-sky" x="60" y="30" width="40" height="30"/>
-                    <rect class="f-buf-lo" x="130" y="20" width="100" height="90"/>
-                    <rect class="f-paint-red" x="140" y="60" width="30" height="40"/>
-                    <rect class="f-paint-sky" x="180" y="30" width="40" height="30"/>
-                    <rect class="f-buf-hi" fill-opacity="0.45" x="130" y="20" width="100" height="90"/>
-                    <text class="t-small t-muted mid" x="60" y="124">intended</text>
-                    <text class="t-small t-pix t-strong mid" x="180" y="124">grey and flat</text>
-                  </svg>
+                  <img src="assets/img/fault/washed-out.webp" width="480" height="260" loading="lazy" decoding="async" alt="A split picture. The left half has deep shadows and rich colour; the right half is pale and milky.">
                 </div>
-                <h4>A grey, washed-out image</h4>
+                <h3>A grey, washed-out image</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Tone mapping applied twice, a LUT built for a different stage or colour space, a gamma step applied twice, or HDR output fed an SDR curve.</dd></div>
                   <div><dt>Ask for</dt><dd>The order of post-processing stages, which colour space each LUT was authored in, and a capture of the frame before and after the final pass.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-crushed-murky-shadows">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark corridor where everything in the shadows has become solid black, with a crate barely visible.">
-                    <rect class="f-buf-lo" x="0" y="0" width="240" height="130"/>
-                    <polygon class="f-buf-hi" fill-opacity="0.18" points="150,0 240,0 240,130 190,130"/>
-                    <rect class="s-strong" x="40" y="70" width="50" height="40" stroke-opacity="0.35"/>
-                    <text class="t-small t-on-buf-dark" x="20" y="30">crate? door? lost</text>
-                  </svg>
+                  <img src="assets/img/fault/too-dark.webp" width="480" height="260" loading="lazy" decoding="async" alt="A split picture. The left half is balanced; the right half is crushed almost to black.">
                 </div>
-                <h4>Crushed, murky shadows</h4>
+                <h3>Crushed, murky shadows</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A high-contrast curve's toe plus a low exposure, or grading contrast pushed after the curve, so many dark values end at the same black.</dd></div>
                   <div><dt>Ask for</dt><dd>The curve's toe settings, exposure compensation for dark areas, and a check on several screens at the brightness players will use.</dd></div>
@@ -692,11 +697,11 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
             <p>All four pipelines expose exposure, a tone mapper and grading, but URP has no automatic exposure, and only Godot offers AgX as a built-in mode.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Tone mapper</th>
-                    <td>The Filmic tonemapper, described as matching the ACES standard. Post Process Volume: Slope 0.88, Toe 0.55, Shoulder 0.26, Black Clip 0, White Clip 0.04 by default.</td>
+                    <td>The Filmic tonemapper, described as matching the ACES standard; since 5.9 a project setting picks the default <strong>Tone Curve</strong>. Post Process Volume: Slope 0.88, Toe 0.55, Shoulder 0.26, Black Clip 0, White Clip 0.04 by default.</td>
                     <td><strong>Tonemapping</strong> override, Mode: None, Neutral or ACES.</td>
                     <td><strong>Tonemapping</strong> override, Mode: None, Neutral, ACES, Custom (toe, shoulder and gamma controls) or External (your own lookup texture).</td>
                     <td>Environment, Tonemap <strong>Mode</strong>: Linear (default, clips), Reinhard, Filmic, ACES or AgX. <strong>White</strong>; AgX has its own <strong>AgX White</strong> (16.29) and <strong>AgX Contrast</strong> (1.25).</td>
@@ -747,7 +752,7 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Tone mapping briefs need the engine and pipeline, the current tone mapper and exposure mode, whether HDR output is supported, and reference images. Ask for test scenes and ramps, not just settings.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing the tone mapping setup in pre-production</span></div>
               <pre class="prompt-body">Godot 4.7, Forward+, physical light units on. Stylised but grounded fantasy look; day-night cycle; lots of fire, magic effects and coloured lights. PC, with HDR output wanted later.
 
@@ -762,7 +767,7 @@ aces_narkowicz(x) = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.1
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when brightness swings or highlights clip</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Lumen. Auto Exposure Histogram, default speeds, Exposure Compensation 0.5.
 1. Walking through the market, brightness pumps every time a lantern string enters the view.
@@ -823,7 +828,7 @@ For each, explain the cause in terms of metering (Low and High Percent, metering
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="9.2"></a> deals with the jagged edges and shimmer that remain in the frame, and the temporal techniques most games now use to remove them.</p>
+              <p><a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a> deals with the jagged edges and shimmer that remain in the frame, and the temporal techniques most games now use to remove them.</p>
             </div>
           </section>
 
@@ -838,11 +843,12 @@ For each, explain the cause in terms of metering (Low and High Percent, metering
               <li>Unreal Engine 5.8 documentation: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/auto-exposure-in-unreal-engine?application_version=5.8">Auto Exposure</a>, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/color-grading-and-the-filmic-tonemapper-in-unreal-engine?application_version=5.8">Color Grading and the Filmic Tonemapper</a> and <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-lookup-tables-for-color-grading-in-unreal-engine?application_version=5.8">Using Lookup Tables for Color Grading</a>.</li>
               <li>Unity 6.6 documentation: URP <a href="https://docs.unity.com/en-us/engine/6000.6/manual/post-processing-and-full-screen-effects/urp/effect-list/tonemapping">Tonemapping</a>, <a href="https://docs.unity.com/en-us/engine/6000.6/manual/post-processing-and-full-screen-effects/urp/effect-list/color-adjustments">Color Adjustments</a>, <a href="https://docs.unity.com/en-us/engine/current/manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset">URP Asset</a> and <a href="https://docs.unity.com/en-us/engine/6000.6/manual/render-pipelines/choose-a-render-pipeline/feature-comparison">Render pipeline feature comparison</a>; HDRP 17.6 <a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.6/manual/reference-override-exposure.html">Exposure override</a>, <a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.6/manual/Post-Processing-Tonemapping.html">Tonemapping</a> and <a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.6/manual/Physical-Light-Units.html">Physical light units</a>.</li>
               <li>Godot 4.7 documentation: <a href="https://docs.godotengine.org/en/4.7/classes/class_environment.html">Environment</a>, <a href="https://docs.godotengine.org/en/4.7/classes/class_cameraattributes.html">CameraAttributes</a> and <a href="https://docs.godotengine.org/en/4.7/classes/class_cameraattributespractical.html">CameraAttributesPractical</a>.</li>
+              <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes">Unreal Engine 5.9 release notes</a>, Epic Games.</li>
             </ul>
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="08-7-path-tracing.html" rel="prev"><span class="dir">Previous</span><span class="title">8.7 Path tracing and denoising</span></a><a href="09-2-anti-aliasing.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">9.2 Anti-aliasing</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -852,7 +858,6 @@ For each, explain the cause in terms of metering (Low and High Percent, metering
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/courtyard-gl.js"></script>

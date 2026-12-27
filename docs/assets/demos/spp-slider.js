@@ -130,8 +130,8 @@
     }
 
     // Block: slab test, entered from outside.
-    var t0 = 1e-4, t1 = H.t, n0 = 0, inv, ta, tb, tmp, na;
-    inv = 1 / dx; ta = (BLOCK.x0 - ox) * inv; tb = (BLOCK.x1 - ox) * inv; na = 0;
+    var t0 = 1e-4, t1 = H.t, n0 = 0, inv, ta, tb, tmp;
+    inv = 1 / dx; ta = (BLOCK.x0 - ox) * inv; tb = (BLOCK.x1 - ox) * inv;
     if (ta > tb) { tmp = ta; ta = tb; tb = tmp; }
     if (ta > t0) { t0 = ta; n0 = 1; }
     if (tb < t1) t1 = tb;

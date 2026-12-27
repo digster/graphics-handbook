@@ -149,3 +149,46 @@ related area.
   gave the old colours in WebKit, and a check that compared two such stale
   readings passed for the wrong reason. Capture the expected looks from a
   settled state, then poll until each element reaches its own.
+
+## Diagrams and layout measured in a browser
+
+- **SVG has no layout, so labels collide silently.** Raising the label size
+  exposed 354 labels that no longer fitted. `tests/diagrams.test.mjs` now
+  measures every label. Drawings made of words were the worst; as HTML they
+  wrap, and nobody has to place anything.
+- **Count figures without the interactives.** Demo scripts add their own
+  `<svg class="dg">`, so "the fifth diagram on the page" is a different one
+  before and after scripts run. Filter `.demo svg` first.
+- **`diagrams.css` sets the fill of every label.** A `fill` attribute on a
+  `<text>` loses to it. The HUD checker drew its white subtitle in dark ink
+  while measuring white. Set the colour in `style`, and test the colour that
+  is drawn, not only the one that is computed.
+- **Hidden labels escape a scrolling table.** `.visually-hidden` is absolutely
+  positioned, so without `position: relative` on the scroll box it widened the
+  whole page on a phone.
+- **Wait two frames after resizing the window** before reading sizes. Media
+  queries apply a moment after `setViewportSize`.
+- **Nested grids do not break across printed pages.** Text overlapped at page
+  ends until chapters switched to block layout for print.
+
+## Interactives
+
+- **Try every control from the opening state.** Four interactives had a
+  control that did nothing there: right in theory, broken to a reader. The
+  controls suite now checks all of them.
+- **WebGL draws only near the screen.** The courtyard pauses when it is off
+  screen, so a test that adds one has to scroll to it or wait for ever.
+- **Real NaN behaves differently per driver.** The "black squares" fault marks
+  bad pixels with a huge value and works out the spread itself, so it looks the
+  same everywhere.
+- **Dither patterns are PNG, not WebP.** A two-colour dithered picture was 82
+  KB as WebP and 24 KB as PNG.
+
+## Engine facts
+
+- **Look for the newest release note on the day you write.** The neural shading
+  API left preview in the same month as this pass, and one report from three
+  months earlier still called it a preview.
+- **`tools/engine-versions.json` and `npm run check:stamps`** show which
+  chapters were checked against an older release. Older is not wrong: update a
+  stamp only after checking the chapter.

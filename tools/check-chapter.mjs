@@ -46,10 +46,10 @@ for (const suite of suites) {
   const keep = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (/^not ok /.test(line)) {
+    if (/^\s*not ok /.test(line)) {
       keep.push(line);
       for (let j = i + 1; j < Math.min(i + 40, lines.length); j++) {
-        if (/^(ok|not ok) /.test(lines[j])) break;
+        if (/^\s*(ok|not ok) /.test(lines[j])) break;
         if (/^\s+at /.test(lines[j]) || /^\s+(duration_ms|type|location|failureType|code|name|stack|operator):/.test(lines[j])) continue;
         if (/^\s+\S/.test(lines[j]) && !/^\s+---$/.test(lines[j]) && !/^\s+\.\.\.$/.test(lines[j])) keep.push(lines[j]);
       }

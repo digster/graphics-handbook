@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>7.6 Reflections and image-based lighting · Graphics Handbook</title>
   <meta name="description" content="How games fake reflections: environment maps and image-based lighting, reflection probes, prefiltering and the split-sum approximation, box projection, screen-space and planar reflections, ray-traced reflections, fallbacks, costs and failures.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/07-6-reflections-ibl.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="7.6 Reflections and image-based lighting">
+  <meta property="og:description" content="How games fake reflections: environment maps and image-based lighting, reflection probes, prefiltering and the split-sum approximation, box projection, screen-space and planar reflections, ray-traced reflections, fallbacks, costs and failures.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/07-6-reflections-ibl.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">7.6</span> Reflections and image-based lighting</h1>
             <p class="lead">A shiny surface shows what is around it. Working out exactly what it should show means tracing rays through the scene, so real-time renderers cheat: they photograph the surroundings in advance, reuse the picture already on screen, or draw the scene a second time. Each cheat sees some things and misses others, and the same photographs also light every surface softly.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="6.5">6.5 PBR materials</a>, <a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="6.1">6.1 Textures and UVs</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.1">8.1 Direct and indirect light</a>, <a class="xref" data-ch="8.4">8.4 Screen-space tricks</a>, <a class="xref" data-ch="8.6">8.6 Ray tracing</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5 PBR materials</a>, <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a>, <a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks</a>, <a class="xref" data-ch="8.6" href="08-6-ray-tracing.html">8.6 Ray tracing</a></dd></div>
               <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Lantern Courtyard reflections view</dd></div>
             </dl>
@@ -93,9 +107,9 @@
 <circle class="f-acc" cx="274.5" cy="123.5" r="4"/>
 <circle class="f-geo" cx="191" cy="216" r="4"/><text class="t-small" x="201" y="220">lantern: right</text>
 <circle class="f-surface s-pix w2" cx="191" cy="234" r="4"/><text class="t-small" x="201" y="238">crate: wrong</text>
-<text class="t-small t-muted" x="187" y="262">the same cubemap, ray hits a box</text>
-<text class="t-small t-muted" x="187" y="278">static unless re-captured</text>
-<text class="t-small t-strong" x="187" y="294">cost: a box test + lookup</text>
+<text class="t-tight t-small t-muted" x="187" y="262">the same cubemap, ray hits a box</text>
+<text class="t-tight t-small t-muted" x="187" y="278">static unless re-captured</text>
+<text class="t-tight t-small t-strong" x="187" y="294">cost: a box test + lookup</text>
 </g>
 <g>
 <rect class="f-sunken" x="362" y="34" width="172" height="164" rx="4"/>
@@ -116,9 +130,9 @@
 <circle class="f-geo" cx="482" cy="144.4" r="3.5"/>
 <circle class="f-surface s-pix w2" cx="370" cy="216" r="4"/><text class="t-small" x="380" y="220">lantern: missed</text>
 <circle class="f-geo" cx="370" cy="234" r="4"/><text class="t-small" x="380" y="238">crate: right</text>
-<text class="t-small t-muted" x="366" y="262">marches the depth buffer</text>
-<text class="t-small t-muted" x="366" y="278">live, but on-screen only</text>
-<text class="t-small t-strong" x="366" y="294">cost: a march per pixel</text>
+<text class="t-tight t-small t-muted" x="366" y="262">marches the depth buffer</text>
+<text class="t-tight t-small t-muted" x="366" y="278">live, but on-screen only</text>
+<text class="t-tight t-small t-strong" x="366" y="294">cost: a march per pixel</text>
 </g>
 <g>
 <rect class="f-sunken" x="541" y="34" width="172" height="164" rx="4"/>
@@ -133,7 +147,7 @@
 <line class="s-muted dash" x1="554.6" y1="182.4" x2="600.8" y2="152"/>
 <line class="s-muted dash" x1="554.6" y1="182.4" x2="639.7" y2="152"/>
 <circle class="f-surface s-ink w15" cx="554.6" cy="182.4" r="3.5"/>
-<text class="t-small t-muted" x="562.6" y="186.4">mirrored camera</text>
+<text class="t-tight t-small t-muted" x="562.6" y="186.4">mirrored camera</text>
 <line class="s-muted" x1="554.6" y1="121.6" x2="600.8" y2="152"/>
 <line class="s-acc w15" x1="600.8" y1="152" x2="699" y2="87.4"/>
 <circle class="f-geo" cx="699" cy="87.4" r="3.5"/>
@@ -191,6 +205,12 @@
                 <p>Captured pictures turn it into one or two texture lookups per pixel, and the screen-space search reuses work the frame has already done.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="Three cars. Around the first stands the real street. The second has a panoramic photograph wrapped around it. The third reflects a frame of film from the main camera, and part of its paint is empty."><rect class="f-geo-soft s-geo" x="20" y="34" width="18" height="60" rx="0"/><rect class="f-geo-soft s-geo" x="42" y="26" width="18" height="68" rx="0"/><rect class="f-geo-soft s-geo" x="64" y="18" width="18" height="76" rx="0"/><rect class="f-geo-soft s-geo" x="86" y="34" width="18" height="60" rx="0"/><rect class="f-geo-soft s-geo" x="108" y="26" width="18" height="68" rx="0"/><rect class="f-geo-soft s-geo" x="130" y="18" width="18" height="76" rx="0"/><path class="f-ink" d="M26,120 v-14 l18,-4 18,-16 h42 l18,16 20,4 v14 z"/><circle class="f-muted" cx="52" cy="121" r="9"/><circle class="f-muted" cx="118" cy="121" r="9"/><path class="s-geo w3" d="M50,104 h66"/><path class="f-lit-soft s-lit w15" d="M176,36 Q240,8 304,36 V84 Q240,58 176,84 z"/><rect class="f-lit" x="190" y="40" width="12" height="22" rx="0"/><rect class="f-lit" x="216" y="33" width="12" height="22" rx="0"/><rect class="f-lit" x="242" y="33" width="12" height="22" rx="0"/><rect class="f-lit" x="268" y="40" width="12" height="22" rx="0"/><path class="f-ink" d="M182,120 v-14 l18,-4 18,-16 h42 l18,16 20,4 v14 z"/><circle class="f-muted" cx="208" cy="121" r="9"/><circle class="f-muted" cx="274" cy="121" r="9"/><path class="s-lit w3" d="M206,104 h66"/><rect class="f-surface s-acc w15" x="348" y="18" width="96" height="54" rx="2"/><rect class="f-acc-soft s-acc" x="356" y="36" width="14" height="30" rx="0"/><rect class="f-acc-soft s-acc" x="378" y="28" width="14" height="38" rx="0"/><rect class="f-acc-soft s-acc" x="400" y="36" width="14" height="30" rx="0"/><rect class="f-acc-soft s-acc" x="422" y="28" width="14" height="38" rx="0"/><path class="f-ink" d="M338,120 v-14 l18,-4 18,-16 h42 l18,16 20,4 v14 z"/><circle class="f-muted" cx="364" cy="121" r="9"/><circle class="f-muted" cx="430" cy="121" r="9"/><path class="s-acc w3" d="M362,104 h34"/><path class="s-pix w2 dash" d="M402,104 h30"/><text class="mid t-small t-muted" x="84" y="150">film the real street</text><text class="mid t-strong t-small" x="84" y="167">ray tracing</text><text class="mid t-small t-muted" x="240" y="150">paste in a panorama</text><text class="mid t-strong t-small" x="240" y="167">reflection probe</text><text class="mid t-small t-muted" x="396" y="150">reuse the footage</text><text class="mid t-strong t-small" x="396" y="167">screen space</text></svg>
+              </div>
+              <figcaption><b>Three ways to put a street in the paintwork.</b> Exact and expensive, right from one spot, or limited to what the camera already saw.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Reflections carry the look of wet streets, cars, glass, water and metal, and their faults are easy to spot: reflections that vanish at the edge of the screen, interiors that glow with reflected sky, reflections that slide as the camera moves. Probes need placing and rebuilding, which is level-design time; planar reflections can double the cost of a frame; ray-traced reflections need hardware many players lack. Choosing the mix per platform is as much a production decision as a rendering one.</p>
@@ -270,7 +290,7 @@
                     <polygon class="f-pix" fill-opacity="0.12" points="190,154 80,264 300,264"/>
                     <path class="s-muted dash" d="M190,154 L80,44 M190,154 L300,44 M190,154 L80,264 M190,154 L300,264"/>
                     <circle class="f-acc" cx="190" cy="154" r="6"/>
-                    <text class="t-small t-strong" x="200" y="150">capture point</text>
+                    <text class="t-tight t-small t-strong" x="200" y="150">capture point</text>
                     <text class="t-small mid" x="310" y="158">+X</text>
                     <text class="t-small mid" x="68" y="158">−X</text>
                     <text class="t-small mid" x="190" y="68">+Z</text>
@@ -310,6 +330,12 @@
                 <li><strong>Resolution.</strong> Unreal captures every probe at one shared resolution, 128 by default, set in the project settings, with at most 341 captures enabled at once.</li>
               </ul>
               <p>A probe is still captured at one point. It shows the room as seen from that point, so reflections near the probe look right and reflections far from it slide, and anything that moves after the capture is not in it at all.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 216" role="img" aria-label="A floor plan with a brick room and a green courtyard joined by a doorway. Each has a probe with a box of influence. In the doorway the boxes overlap and the two captures are blended."><path class="s-ink w3" d="M330,84 V20 H40 V190 H330 V132"/><path class="s-geo w3" d="M330,20 H660 V190 H330"/><rect class="f-pix-soft s-pix dash" x="48" y="28" width="312" height="154" rx="0"/><rect class="f-geo-soft s-geo dash" x="304" y="28" width="348" height="154" opacity=".75"/><circle class="f-surface s-pix w2" cx="180" cy="105" r="15"/><line class="s-pix w15" x1="198" y1="105" x2="209" y2="105"/><polygon class="f-pix" points="216,105 209,108.5 209,101.5"/><line class="s-pix w15" x1="189" y1="120.6" x2="194.5" y2="130.1"/><polygon class="f-pix" points="198,136.2 191.5,131.9 197.5,128.4"/><line class="s-pix w15" x1="171" y1="120.6" x2="165.5" y2="130.1"/><polygon class="f-pix" points="162,136.2 162.5,128.4 168.5,131.9"/><line class="s-pix w15" x1="162" y1="105" x2="151" y2="105"/><polygon class="f-pix" points="144,105 151,101.5 151,108.5"/><line class="s-pix w15" x1="171" y1="89.4" x2="165.5" y2="79.9"/><polygon class="f-pix" points="162,73.8 168.5,78.1 162.5,81.6"/><line class="s-pix w15" x1="189" y1="89.4" x2="194.5" y2="79.9"/><polygon class="f-pix" points="198,73.8 197.5,81.6 191.5,78.1"/><circle class="f-surface s-geo w2" cx="500" cy="105" r="15"/><line class="s-geo w15" x1="518" y1="105" x2="529" y2="105"/><polygon class="f-geo" points="536,105 529,108.5 529,101.5"/><line class="s-geo w15" x1="509" y1="120.6" x2="514.5" y2="130.1"/><polygon class="f-geo" points="518,136.2 511.5,131.9 517.5,128.4"/><line class="s-geo w15" x1="491" y1="120.6" x2="485.5" y2="130.1"/><polygon class="f-geo" points="482,136.2 482.5,128.4 488.5,131.9"/><line class="s-geo w15" x1="482" y1="105" x2="471" y2="105"/><polygon class="f-geo" points="464,105 471,101.5 471,108.5"/><line class="s-geo w15" x1="491" y1="89.4" x2="485.5" y2="79.9"/><polygon class="f-geo" points="482,73.8 488.5,78.1 482.5,81.6"/><line class="s-geo w15" x1="509" y1="89.4" x2="514.5" y2="79.9"/><polygon class="f-geo" points="518,73.8 517.5,81.6 511.5,78.1"/><text class="mid t-strong" x="180" y="56">brick room</text><text class="mid t-strong" x="500" y="56">courtyard</text><text class="mid t-small t-strong" x="332" y="105">blended</text><text class="mid t-small t-strong" x="332" y="121">here</text><text class="mid t-small t-pix" x="180" y="168">reflects bricks</text><text class="mid t-small t-geo" x="500" y="168">reflects trees and sky</text><text class="mid t-small t-muted" x="350" y="208">dashed: each probe&#x27;s area of influence</text></svg>
+                </div>
+                <figcaption><b>Each area reflects its own surroundings.</b> A capture is exact only at the spot where it was taken. Everywhere else inside its box, the reflection is a good guess.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -379,7 +405,7 @@
                 </div>
                 <figcaption><b>Blur once, ahead of time, then read once per pixel.</b> Each smaller mip stores the environment averaged over a wider cone, so a rough material reads a small, blurry mip and a smooth one the sharp mip 0. Unreal's documentation notes that sharp and rough reflections cost about the same to render because of this. The diffuse version, on the right, averages a whole half-sphere and keeps almost no detail.</figcaption>
               </figure>
-              <p>Prefiltering hides a problem: the right blur also depends on the viewing angle and on the material's <a class="term" data-term="brdf" href="glossary.html#brdf">BRDF</a>, which one map cannot store for every case. Brian Karis's 2013 notes for <a class="term" data-term="unreal-engine" href="glossary.html#unreal-engine">Unreal Engine</a> 4 describe the <dfn class="term" data-term="split-sum">split-sum approximation</dfn> most engines now use. It splits the reflection into two parts that can each be precomputed: the prefiltered environment map, and a small 2D table, indexed by roughness and viewing angle, that gives a scale and a bias for the material's base reflectance, <a class="term" data-term="f0" href="glossary.html#f0">F0</a>. Multiply the two and the result is close to the full calculation. The material sphere in <a class="xref" data-ch="6.5">6.5</a> uses exactly this for its ambient light.</p>
+              <p>Prefiltering hides a problem: the right blur also depends on the viewing angle and on the material's <a class="term" data-term="brdf" href="glossary.html#brdf">BRDF</a>, which one map cannot store for every case. Brian Karis's 2013 notes for <a class="term" data-term="unreal-engine" href="glossary.html#unreal-engine">Unreal Engine</a> 4 describe the <dfn class="term" data-term="split-sum">split-sum approximation</dfn> most engines now use. It splits the reflection into two parts that can each be precomputed: the prefiltered environment map, and a small 2D table, indexed by roughness and viewing angle, that gives a scale and a bias for the material's base reflectance, <a class="term" data-term="f0" href="glossary.html#f0">F0</a>. Multiply the two and the result is close to the full calculation. The material sphere in <a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5</a> uses exactly this for its ambient light.</p>
               <details class="fold">
                 <summary><span class="fold-kind">Maths</span> The split sum in one line</summary>
                 <div class="fold-body">
@@ -446,7 +472,7 @@
 <text class="t-small t-pix" x="638.4" y="34">hidden behind the banner:</text>
 <text class="t-small t-pix" x="638.4" y="48">empty or solid?</text>
 <line class="s-muted dash" x1="43.2" y1="159.6" x2="830.4" y2="57.2"/>
-<text class="t-small t-muted" x="318.4" y="115.8">top edge of the screen</text>
+<text class="t-halo t-small t-muted" x="318.4" y="115.8">top edge of the screen</text>
 <circle class="f-ink" cx="43.2" cy="159.6" r="4.5"/><text class="t-small" x="39.2" y="149.6">camera</text>
 <line class="s-muted" x1="43.2" y1="159.6" x2="522.6" y2="262"/>
 <line class="s-acc w15" x1="522.6" y1="262" x2="729.1" y2="217.9"/>
@@ -462,7 +488,7 @@
 <circle class="f-geo" cx="830.4" cy="96.4" r="4"/>
 <text class="t-small t-geo end" x="822.4" y="88.4">really the wall</text>
 <circle class="f-acc" cx="380.4" cy="249.6" r="2.6"/><circle class="f-acc" cx="416.7" cy="237.3" r="2.6"/><circle class="f-acc" cx="453.1" cy="224.9" r="2.6"/><circle class="f-acc" cx="489.4" cy="212.5" r="2.6"/><circle class="f-acc" cx="525.8" cy="200.1" r="2.6"/><circle class="f-acc" cx="562.1" cy="187.8" r="2.6"/><circle class="f-acc" cx="598.5" cy="175.4" r="2.6"/><circle class="f-acc" cx="634.8" cy="163" r="2.6"/><circle class="f-acc" cx="671.2" cy="150.6" r="2.6"/><circle class="f-surface s-pix w2" cx="707.5" cy="138.3" r="5"/>
-<text class="t-small t-strong" x="701.5" y="124.3">3 · reports the banner</text>
+<text class="t-halo on-pix-soft t-small t-strong" x="701.5" y="124.3">3 · reports the banner</text>
 </svg>
                 </div>
                 <figcaption><b>The depth buffer is a picture, not a scene.</b> Ray 1 finds a real surface. Ray 2 leaves the screen, where there is no data at all. Ray 3 steps into the space hidden behind the banner; the depth buffer records only the banner's front, so the march cannot know the space behind it is empty and reports a hit. Engines guess a thickness behind each surface; HDRP exposes it as Object Thickness. Computed from the drawn geometry.</figcaption>
@@ -474,18 +500,30 @@
                 </div>
                 <figcaption><b>The courtyard's puddle, reflections only.</b> This view shows what SSR contributes on its own. The puddle picks up a pillar of the arch and the foot of the red banner because they are on screen; where reflected rays climb out of the top of the frame, it shows the sky's deep blue instead. Switch to Final to see the reflections mixed into the frame by the Fresnel effect.</figcaption>
               </figure>
-              <p>Production SSR adds three things. A depth pyramid, the same <a class="term" data-term="hi-z" href="glossary.html#hi-z">Hi-Z</a> chain <a class="term" data-term="occlusion-culling" href="glossary.html#occlusion-culling">occlusion culling</a> uses (4.4), lets the march skip empty space in big jumps. Rough surfaces read a blurred copy of the colour: HDRP's SSR reads a colour buffer with a blurred mip chain from the previous frame. And many implementations jitter rays and accumulate them over frames, which reduces <a class="term" data-term="noise" data-forward href="glossary.html#noise">noise</a> at the risk of <a class="term" data-term="ghosting" data-forward href="glossary.html#ghosting">ghosting</a>. McGuire and Mara's 2014 paper gives a production-proven tracer that ran ripply water reflections in 2 ms at 1080p on a 2012 laptop <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a>. Chapter <a class="xref" data-ch="8.4">8.4</a> takes SSR's blind spots further.</p>
+              <p>Production SSR adds three things. A depth pyramid, the same <a class="term" data-term="hi-z" href="glossary.html#hi-z">Hi-Z</a> chain <a class="term" data-term="occlusion-culling" href="glossary.html#occlusion-culling">occlusion culling</a> uses (4.4), lets the march skip empty space in big jumps. Rough surfaces read a blurred copy of the colour: HDRP's SSR reads a colour buffer with a blurred mip chain from the previous frame. And many implementations jitter rays and accumulate them over frames, which reduces <a class="term" data-term="noise" data-forward href="glossary.html#noise">noise</a> at the risk of <a class="term" data-term="ghosting" data-forward href="glossary.html#ghosting">ghosting</a>. McGuire and Mara's 2014 paper gives a production-proven tracer that ran ripply water reflections in 2 ms at 1080p on a 2012 laptop <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a>. Chapter <a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4</a> takes SSR's blind spots further.</p>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="planar"><span class="step-num">7</span> Planar reflections: render it twice</h3>
               <p>For a flat mirror, water surface or polished floor, the exact reflection is the scene seen from a camera mirrored below the plane. <dfn class="term" data-term="planar-reflection">Planar reflections</dfn> render exactly that view into a texture, clipped at the plane so nothing below it draws, and the reflective surface reads it at each pixel's screen position. Everything is right: off-screen objects, moving ones, correct parallax. The catch is that the scene is drawn a second time.</p>
               <p>Epic's documentation is blunt: budget about half your <a class="term" data-term="frame-time" href="glossary.html#frame-time">frame time</a> for a planar reflection, because the level renders again. Their examples measured about 23 ms extra in the Kite demo and about 1.67 ms in a mobile-oriented map; scene complexity, not screen resolution, drives the cost. Planar reflections only suit surfaces that are close to flat, one plane per render, and are usually limited to one or two visible at a time.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 220" role="img" aria-label="Side view of a pond with a tree on the far bank. The real camera above looks at the water. A mirrored camera, the same distance below the surface, sees the tree upright, and everything below the surface is clipped away."><line class="s-acc w3" x1="20" y1="112" x2="700" y2="112"/><rect class="f-acc-soft" x="20" y="114" width="680" height="92" rx="0"/><rect class="f-ink" x="596" y="56" width="8" height="56" rx="0"/><circle class="f-geo-soft s-geo w15" cx="600" cy="42" r="24"/><rect class="f-ink" x="70" y="34" width="28" height="20" rx="3"/><polygon class="f-ink" points="98,44 112,36 112,52"/><g opacity=".75"><rect class="f-acc" x="70" y="170" width="28" height="20" rx="3"/><polygon class="f-acc" points="98,180 112,172 112,188"/></g><line class="s-ink w15" x1="114" y1="46" x2="300" y2="112"/><line class="s-ink w15 dash" x1="300" y1="112" x2="580" y2="38"/><line class="s-acc w15" x1="114" y1="178" x2="300" y2="112"/><line class="s-acc w15" x1="300" y1="112" x2="576" y2="44"/><line class="s-muted dash" x1="84" y1="58" x2="84" y2="108"/><line class="s-muted dash" x1="84" y1="116" x2="84" y2="166"/><text class="t-small t-muted" x="92" y="88">same height</text><text class="t-small t-muted" x="92" y="140">same depth</text><text class="t-strong" x="120" y="32">the camera</text><text class="t-strong t-acc" x="120" y="204">the mirrored camera</text><text class="t-small t-acc" x="330" y="134">water surface: nothing below it is drawn</text><text class="t-small t-muted" x="636" y="46">tree</text></svg>
+                </div>
+                <figcaption><b>The view from under the mirror.</b> The mirrored camera sees everything the real one would see in the reflection, off-screen or not. The price is a second full render.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="ray-traced"><span class="step-num">8</span> Ray-traced reflections</h3>
-              <p>Hardware <a class="term" data-term="ray-tracing" data-forward href="glossary.html#ray-tracing">ray tracing</a> (<a class="xref" data-ch="8.6">8.6</a>) answers the reflection question directly by tracing each reflected ray against the scene's real geometry, on screen or not. What it hits still has to be lit, which is costly, so systems simplify there. Unreal's <a class="term" data-term="lumen" data-forward href="glossary.html#lumen">Lumen</a>, on by default in new Unreal Engine 5 projects, traces against the screen first and falls back to tracing a simplified scene when that fails; its hit lighting comes from a cached representation of the surfaces by default, with full hit lighting as a more expensive option. Lumen uses dedicated reflection rays only below a roughness threshold, Max Roughness To Trace. HDRP's ray-traced reflections fall back to reflection probes and the sky when a ray misses, by default both.</p>
+              <p>Hardware <a class="term" data-term="ray-tracing" data-forward href="glossary.html#ray-tracing">ray tracing</a> (<a class="xref" data-ch="8.6" href="08-6-ray-tracing.html">8.6</a>) answers the reflection question directly by tracing each reflected ray against the scene's real geometry, on screen or not. What it hits still has to be lit, which is costly, so systems simplify there. Unreal's <a class="term" data-term="lumen" data-forward href="glossary.html#lumen">Lumen</a>, on by default in new Unreal Engine 5 projects, traces against the screen first and falls back to tracing a simplified scene when that fails; its hit lighting comes from a cached representation of the surfaces by default, with full hit lighting as a more expensive option. Lumen uses dedicated reflection rays only below a roughness threshold, Max Roughness To Trace. HDRP's ray-traced reflections fall back to reflection probes and the sky when a ray misses, by default both.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 206" role="img" aria-label="Three reflected rays leave a shiny floor. One hits a wall the camera can see. One hits a statue behind the camera. One hits nothing and reads the sky."><line class="s-ink w2" x1="20" y1="164" x2="700" y2="164"/><rect class="f-ink" x="300" y="54" width="28" height="20" rx="3"/><polygon class="f-ink" points="328,64 342,56 342,72"/><line class="s-line dash" x1="342" y1="64" x2="690" y2="20"/><line class="s-line dash" x1="342" y1="64" x2="560" y2="164"/><rect class="f-lit-soft s-lit w15" x="664" y="40" width="16" height="124" rx="0"/><circle class="f-geo" cx="96" cy="104" r="14"/><rect class="f-geo" x="84" y="118" width="24" height="46" rx="2"/><line class="s-muted" x1="340" y1="72" x2="520" y2="164"/><line class="s-lit w2" x1="520" y1="164" x2="655.8" y2="95.2"/><polygon class="f-lit" points="662,92 657.3,98.3 654.2,92"/><circle class="f-ink" cx="520" cy="164" r="4"/><line class="s-muted" x1="330" y1="72" x2="250" y2="164"/><line class="s-geo w2" x1="250" y1="164" x2="118.6" y2="114.5"/><polygon class="f-geo" points="112,112 119.8,111.2 117.3,117.7"/><circle class="f-ink" cx="250" cy="164" r="4"/><line class="s-muted" x1="340" y1="72" x2="430" y2="164"/><line class="s-acc w2" x1="430" y1="164" x2="468.2" y2="20.8"/><polygon class="f-acc" points="470,14 471.6,21.7 464.8,19.9"/><circle class="f-ink" cx="430" cy="164" r="4"/><text class="mid t-small t-lit" x="612" y="184">on screen: reuse the picture</text><text class="mid t-small t-geo" x="120" y="184">off screen: found, then lit</text><text class="end t-small t-acc" x="452" y="24">a miss: probe or sky</text><text class="mid t-small t-muted" x="314" y="46">camera</text></svg>
+                </div>
+                <figcaption><b>Follow the reflected ray and ask what it hits.</b> On-screen hits can reuse the picture. Off-screen hits are found too, but have to be lit from a cache or from scratch. A miss falls back to a probe or the sky.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -572,7 +610,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Reflection bugs are easy to see and usually point at one method in the chain.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-reflections-fade-at-the-screen-edges">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wide puddle reflecting a row of posts, but the reflections fade out towards the bottom and the edges of the picture.">
                     <rect class="f-sunken" x="10" y="10" width="220" height="110"/>
@@ -584,13 +622,13 @@
                     <text class="t-small t-pix" x="20" y="116">fades at the edges</text>
                   </svg>
                 </div>
-                <h4>Reflections fade at the screen edges</h4>
+                <h3>Reflections fade at the screen edges</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>SSR has no data for rays that leave the screen, so it fades them out, and the fallback behind it is missing, too coarse or does not match.</dd></div>
                   <div><dt>Ask for</dt><dd>A probe placed and box-fitted for the area, so the fallback matches, and a check of the screen-edge fade setting.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-reflections-in-the-wrong-place-that-slide">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A shiny floor reflecting a window, with the reflection shifted well to one side of where the window is.">
                     <rect class="f-sunken" x="10" y="10" width="220" height="60"/>
@@ -602,13 +640,13 @@
                     <text class="t-small t-pix" x="152" y="118">slides</text>
                   </svg>
                 </div>
-                <h4>Reflections in the wrong place that slide</h4>
+                <h3>Reflections in the wrong place that slide</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A probe without parallax correction, or a box that does not match the room, so reflections of nearby walls answer from the capture point.</dd></div>
                   <div><dt>Ask for</dt><dd>Box projection with the box fitted to the walls, the capture point moved to where players stand, or a smaller probe for that area.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-interiors-glow-with-reflected-sky">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A dark interior where a metal pipe and the floor shine with a bright sky-blue reflection.">
                     <rect class="f-shade" fill-opacity="0.75" x="10" y="10" width="220" height="110"/>
@@ -617,13 +655,13 @@
                     <text class="t-small t-on-acc" x="40" y="56">sky in a cellar</text>
                   </svg>
                 </div>
-                <h4>Interiors glow with reflected sky</h4>
+                <h3>Interiors glow with reflected sky</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>No probe covers the area, so the fallback chain reaches the sky, or the probe captured the sky through an opening.</dd></div>
                   <div><dt>Ask for</dt><dd>Interior probes covering every enclosed space, set to ignore the sky (Godot's Interior option), and a review pass with the reflection view in each room.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-seams-or-popping-between-probes">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A long floor whose reflections change abruptly along a straight line where two probes meet.">
                     <rect class="f-solid" x="10" y="10" width="220" height="110"/>
@@ -633,13 +671,13 @@
                     <text class="t-small t-pix" x="126" y="114">probe edge</text>
                   </svg>
                 </div>
-                <h4>Seams or popping between probes</h4>
+                <h3>Seams or popping between probes</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Probes meet with no blend distance, or with very different captures, so the reflection switches at a line or changes as the player crosses it.</dd></div>
                   <div><dt>Ask for</dt><dd>Blend distances and priorities for overlapping probes, captures taken at matching lighting, and a walk-through recorded on video.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-reflections-show-an-old-version-of-the-scene">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A mirror-like floor reflecting a closed door although the door above it is now open.">
                     <rect class="f-sunken" x="10" y="10" width="220" height="64"/>
@@ -650,7 +688,7 @@
                     <text class="t-small t-pix" x="152" y="100">door still shut</text>
                   </svg>
                 </div>
-                <h4>Reflections show an old version of the scene</h4>
+                <h3>Reflections show an old version of the scene</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Baked probes captured before a change: a door now open, a time of day that moved on, a lamp switched off.</dd></div>
                   <div><dt>Ask for</dt><dd>Which probes need real-time or on-demand updates, a rebuild step in the <a class="term" data-term="content-pipeline" href="glossary.html#content-pipeline">content pipeline</a>, and SSR on the surfaces where it matters most.</dd></div>
@@ -666,7 +704,7 @@
             <p>Every engine offers probes and a sky; screen-space, planar and ray-traced reflections vary more than most features.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 URP</th><th scope="col">Unity 6 HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Default</th>
@@ -725,7 +763,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Reflection briefs need the engine and pipeline, which methods are in the chain, where the reflective surfaces are and how rough, and the budget. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when planning reflections for a level</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, HDRP, Deferred. Target: PS5 at 60 fps, 2 ms for reflections.
 Level: a rainy market street at night, wet cobbles (smoothness 0.6 to 0.9), shop windows, a few deep puddles, and three interiors visible through doorways.
@@ -741,7 +779,7 @@ Level: a rainy market street at night, wet cobbles (smoothness 0.6 to 0.9), shop
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when puddle reflections disappear</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Lumen on with hardware ray tracing off. In the courtyard the puddles reflect the lanterns well when the camera looks level, but when the player looks down at the puddles the lantern reflections vanish and the puddles show a dull grey.
 
@@ -796,7 +834,7 @@ Find the cause. Explain which part of Lumen's reflection tracing is answering in
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="8.1"></a> follows light after its first bounce: why rooms are never pitch black, where colour bleeding comes from, and the equation behind every global illumination technique.</p>
+              <p><a class="xref" data-ch="7.7" href="07-7-stylised-looks.html">7.7 Stylised looks</a> takes the same lights, shadows and buffers and shows how games bend them into a drawn, painted or pixel-art look.</p>
             </div>
           </section>
 
@@ -815,7 +853,7 @@ Find the cause. Explain which part of Lumen's reflection tracing is answering in
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="07-5-shadows-at-scale.html" rel="prev"><span class="dir">Previous</span><span class="title">7.5 Shadows at scale</span></a><a href="07-7-stylised-looks.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">7.7 Stylised looks</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -825,7 +863,6 @@ Find the cause. Explain which part of Lumen's reflection tracing is answering in
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/courtyard-gl.js"></script>

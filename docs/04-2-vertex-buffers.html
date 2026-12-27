@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>4.2 Vertex buffers and index buffers · Graphics Handbook</title>
   <meta name="description" content="How a mesh is stored for the GPU: vertex buffers, index buffers, stride, layouts, streams and compression, what they cost and how they break.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/04-2-vertex-buffers.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="4.2 Vertex buffers and index buffers">
+  <meta property="og:description" content="How a mesh is stored for the GPU: vertex buffers, index buffers, stride, layouts, streams and compression, what they cost and how they break.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/04-2-vertex-buffers.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">4.2</span> Vertex buffers and index buffers</h1>
             <p class="lead">A mesh reaches the GPU as two plain lists of numbers: one row for every corner, and a list of which corners make each triangle. How those lists are laid out decides how much memory a mesh takes and how quickly the GPU can read it.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.1">4.1 Meshes</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="4.3">4.3 Draw calls</a>, <a class="xref" data-ch="5.1">5.1 The GPU pipeline</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.1" href="04-1-meshes.html">4.1 Meshes</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="4.3" href="04-3-draw-calls.html">4.3 Draw calls</a>, <a class="xref" data-ch="5.1" href="05-1-pipeline-overview.html">5.1 The GPU pipeline</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Vertex buffer inspector</dd></div>
             </dl>
@@ -67,7 +81,7 @@
                   <text class="t-mono mid" x="18" y="88">2</text>
                   <text class="t-mono mid" x="172" y="88">3</text>
                   <polyline class="s-acc w15" points="168,232 236,232 236,147 258,147" marker-end="url(#pic-arr)"/>
-                  <text class="t-acc t-small mid" x="208" y="224">stored once</text>
+                  <text class="t-tight t-acc t-small mid" x="208" y="224">stored once</text>
 
                   <rect class="f-surface s-strong" x="262" y="62" width="388" height="170"/>
                   <rect class="f-acc-soft" x="262.5" y="130" width="387" height="34"/>
@@ -142,6 +156,12 @@
                 <p>Indexing stores each corner once and lets the GPU reuse the work it already did for it.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 190" role="img" aria-label="A contact list of five entries, numbered 0 to 4. Two group chats list three contact numbers each. Lines run from the numbers to the entries, and entries 1 and 3 are used by both groups."><text class="t-strong" x="24" y="22">contacts</text><text class="t-small t-muted" x="24" y="38">= vertex buffer</text><rect class="f-surface s-strong" x="24" y="48" width="170" height="21" rx="3"/><text class="t-mono t-small t-strong" x="36" y="63">0</text><circle class="f-muted" cx="62" cy="58.5" r="6"/><line class="s-muted w2" x1="76" y1="58.5" x2="150" y2="58.5"/><rect class="f-acc-soft s-acc" x="24" y="74" width="170" height="21" rx="3"/><text class="t-mono t-small t-strong" x="36" y="89">1</text><circle class="f-muted" cx="62" cy="84.5" r="6"/><line class="s-muted w2" x1="76" y1="84.5" x2="166" y2="84.5"/><rect class="f-surface s-strong" x="24" y="100" width="170" height="21" rx="3"/><text class="t-mono t-small t-strong" x="36" y="115">2</text><circle class="f-muted" cx="62" cy="110.5" r="6"/><line class="s-muted w2" x1="76" y1="110.5" x2="140" y2="110.5"/><rect class="f-acc-soft s-acc" x="24" y="126" width="170" height="21" rx="3"/><text class="t-mono t-small t-strong" x="36" y="141">3</text><circle class="f-muted" cx="62" cy="136.5" r="6"/><line class="s-muted w2" x1="76" y1="136.5" x2="160" y2="136.5"/><rect class="f-surface s-strong" x="24" y="152" width="170" height="21" rx="3"/><text class="t-mono t-small t-strong" x="36" y="167">4</text><circle class="f-muted" cx="62" cy="162.5" r="6"/><line class="s-muted w2" x1="76" y1="162.5" x2="154" y2="162.5"/><text class="t-strong" x="328" y="22">group chats</text><text class="t-small t-muted" x="328" y="38">= triangles, by index</text><rect class="f-surface s-strong" x="328" y="56" width="120" height="36" rx="18"/><path class="s-muted" d="M196,58.5 C250,58.5 270,74 326,74"/><circle class="f-muted" cx="350" cy="74" r="12"/><text class="mid t-mono t-small t-on-acc" x="350" y="78.5">0</text><path class="s-acc" d="M196,84.5 C250,84.5 270,74 326,74"/><circle class="f-acc" cx="388" cy="74" r="12"/><text class="mid t-mono t-small t-on-acc" x="388" y="78.5">1</text><path class="s-acc" d="M196,136.5 C250,136.5 270,74 326,74"/><circle class="f-acc" cx="426" cy="74" r="12"/><text class="mid t-mono t-small t-on-acc" x="426" y="78.5">3</text><rect class="f-surface s-strong" x="328" y="130" width="120" height="36" rx="18"/><path class="s-acc" d="M196,84.5 C250,84.5 270,148 326,148"/><circle class="f-acc" cx="350" cy="148" r="12"/><text class="mid t-mono t-small t-on-acc" x="350" y="152.5">1</text><path class="s-acc" d="M196,136.5 C250,136.5 270,148 326,148"/><circle class="f-acc" cx="388" cy="148" r="12"/><text class="mid t-mono t-small t-on-acc" x="388" y="152.5">3</text><path class="s-muted" d="M196,162.5 C250,162.5 270,148 326,148"/><circle class="f-muted" cx="426" cy="148" r="12"/><text class="mid t-mono t-small t-on-acc" x="426" y="152.5">4</text></svg>
+              </div>
+              <figcaption><b>Stored once, listed many times.</b> Contact 3 is in both groups and still has one entry. Its number is all a group needs.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Vertex data is usually smaller than texture data, but it is read again in every pass that draws the mesh, every frame. Layout choices appear as import settings in every engine and in any rendering code an AI writes for you. And when a buffer and the code reading it disagree, you get some of the most dramatic bugs in graphics: meshes that explode into spikes.</p>
@@ -601,7 +621,7 @@ gl.drawElements(gl.TRIANGLES, <span class="n">6</span>, gl.<span class="n">UNSIG
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Vertex data bugs are rarely subtle. Learn these five pictures and you can usually name the cause from a screenshot.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-exploding-spikes">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A small rounded mesh with long thin spikes shooting out of it in all directions.">
                     <polygon class="f-solid s-strong" points="100,50 130,42 150,58 148,86 122,96 98,84"/>
@@ -612,13 +632,13 @@ gl.drawElements(gl.TRIANGLES, <span class="n">6</span>, gl.<span class="n">UNSIG
                     <polygon class="f-pix-soft s-pix" points="150,58 148,86 236,70"/>
                   </svg>
                 </div>
-                <h4>Exploding spikes</h4>
+                <h3>Exploding spikes</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The vertex layout in code does not match the bytes in the buffer: wrong stride, offset or format. Positions are read from the middle of normals or UVs.</dd></div>
                   <div><dt>Ask for</dt><dd>A comparison of the declared layout against what the importer writes, for every mesh variant, and a check in a <a class="term" data-term="frame-capture" data-forward href="glossary.html#frame-capture">frame capture</a>'s mesh viewer.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-triangles-stretched-across-the-model">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two parts of a model with long sliver triangles stretched between distant points on them.">
                     <polygon class="f-solid s-strong" points="40,30 80,22 96,50 70,70 38,58"/>
@@ -627,29 +647,23 @@ gl.drawElements(gl.TRIANGLES, <span class="n">6</span>, gl.<span class="n">UNSIG
                     <polygon class="f-pix-soft s-pix" points="38,58 70,70 180,116"/>
                   </svg>
                 </div>
-                <h4>Triangles stretched across the model</h4>
+                <h3>Triangles stretched across the model</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A mesh with more than 65,536 vertices was given 16-bit indices. Large row numbers wrap around and point at the wrong corners.</dd></div>
                   <div><dt>Ask for</dt><dd>32-bit indices for that mesh, or splitting it, plus an import check that flags meshes over the limit.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-missing-or-inside-out-faces">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A box whose front faces are missing, so you see the inside of its back walls.">
-                    <polygon class="f-solid s-strong" points="70,30 160,30 160,100 70,100"/>
-                    <polygon class="f-sunken s-strong" points="70,30 100,14 190,14 160,30"/>
-                    <polygon class="f-line s-strong" points="160,30 190,14 190,84 160,100"/>
-                    <polygon class="s-pix dash" points="40,46 130,46 130,116 40,116"/>
-                    <path class="s-pix dash" d="M40,46 L70,30 M130,46 L160,30 M130,116 L160,100 M40,116 L70,100"/>
-                  </svg>
+                  <img src="assets/img/fault/inside-out.webp" width="480" height="260" loading="lazy" decoding="async" alt="Wooden crates with their near sides missing, so you look into them at the far sides.">
                 </div>
-                <h4>Missing or inside-out faces</h4>
+                <h3>Missing or inside-out faces</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The triangles' <a class="term" data-term="winding-order" href="glossary.html#winding-order">winding order</a> is flipped, often by an axis conversion on import, so <a class="term" data-term="backface-culling" data-forward href="glossary.html#backface-culling">backface culling</a> removes the faces you should see.</dd></div>
                   <div><dt>Ask for</dt><dd>A check of the import's axis and handedness settings, or flipping the index order for the affected meshes.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-seams-and-wrong-smoothing">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A shaded sphere with a hard dark stripe down its middle where the shading jumps.">
                     <defs>
@@ -664,13 +678,13 @@ gl.drawElements(gl.TRIANGLES, <span class="n">6</span>, gl.<span class="n">UNSIG
                     <line class="s-pix w2" x1="120" y1="13" x2="120" y2="117"/>
                   </svg>
                 </div>
-                <h4>Seams and wrong smoothing</h4>
+                <h3>Seams and wrong smoothing</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Normals were merged across an edge that should be hard, or split where the surface should be smooth, often by recomputing normals on import instead of keeping the artist's.</dd></div>
                   <div><dt>Ask for</dt><dd>The importer's normal and tangent settings for the mesh, and whether they import or recompute.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-wobbling-or-cracking-surfaces">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A long floor whose far edge steps in a staircase pattern and leaves a thin crack between two pieces.">
                     <polygon class="f-solid s-strong" points="14,110 226,110 226,70 200,70 200,66 170,66 170,62 140,62 140,58 110,58 110,54 80,54 80,50 50,50 50,46 14,46"/>
@@ -679,7 +693,7 @@ gl.drawElements(gl.TRIANGLES, <span class="n">6</span>, gl.<span class="n">UNSIG
                     <text class="t-small t-pix" x="128" y="96">crack</text>
                   </svg>
                 </div>
-                <h4>Wobbling or cracking surfaces</h4>
+                <h3>Wobbling or cracking surfaces</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Positions were compressed too far for the mesh's size. On very large meshes 16-bit positions cannot land exactly, so edges step and neighbouring pieces stop meeting.</dd></div>
                   <div><dt>Ask for</dt><dd>Full-precision positions for large or tiling meshes, or splitting them, while keeping compression for everything else.</dd></div>
@@ -695,7 +709,7 @@ gl.drawElements(gl.TRIANGLES, <span class="n">6</span>, gl.<span class="n">UNSIG
             <p>No engine asks you to fill a vertex buffer by hand. You meet these ideas as import settings, mesh statistics and, in code, as layout descriptions.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Vertex counts</th>
@@ -748,7 +762,7 @@ gl.drawElements(gl.TRIANGLES, <span class="n">6</span>, gl.<span class="n">UNSIG
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about vertex data name the engine and platform, state the current layout in numbers, and ask for risks and a way to verify, not just a change. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when meshes take too much memory or bandwidth</span></div>
               <pre class="prompt-body">Engine: Unity 6, URP. Target: Meta Quest 3 at 72 fps.
 Our 40 character meshes use 56 bytes per vertex: position, normal and tangent at full precision, two UV sets and a colour. All use 32-bit indices.
@@ -764,7 +778,7 @@ Our 40 character meshes use 56 bytes per vertex: position, normal and tangent at
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when meshes explode into spikes</span></div>
               <pre class="prompt-body">Since we merged the new mesh import code, some static meshes render as long spikes radiating from the model. Others look fine. Unreal Engine 5, DirectX 12. Every broken mesh has a second UV channel; none of the working ones do.
 
@@ -822,7 +836,7 @@ Find the cause. Compare the vertex layout the code declares with the bytes the i
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="4.3"></a> covers how the CPU asks the GPU to draw these buffers, and why the number of those requests matters.</p>
+              <p><a class="xref" data-ch="4.3" href="04-3-draw-calls.html">4.3 Draw calls, batching and instancing</a> covers how the CPU asks the GPU to draw these buffers, and why the number of those requests matters.</p>
             </div>
           </section>
 
@@ -837,7 +851,7 @@ Find the cause. Compare the vertex layout the code declares with the bytes the i
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="04-1-meshes.html" rel="prev"><span class="dir">Previous</span><span class="title">4.1 Meshes</span></a><a href="04-3-draw-calls.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">4.3 Draw calls, batching and instancing</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -847,7 +861,6 @@ Find the cause. Compare the vertex layout the code declares with the bytes the i
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/vertex-buffer-inspector.js"></script>

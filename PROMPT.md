@@ -53,3 +53,32 @@ No, just work on a shared style for thumbnail pickers and then open a pr to main
 ### 10
 
 I have renamed it to main on GitHub. Also, disable the github workflows defined in the .github folder.
+
+## 2026-12-26
+
+### 11
+
+Do an in-depth analysis of any improvements that can be done. Don't start the work yet.
+
+### 12
+
+- Also do an analysis of the diagrams in terms of whether more could be added or the existing ones improved.
+- Regarding the choice of adding new chapters or extending existing ones depends on your review of what's needed.
+
+### 13
+
+start working on all the feedback one after the other, including the diagrams and chapter feedback at the end.
+
+### 14
+
+Which section of the work order is the missing topics from the content gaps from the first part of the feedback included? (With a screenshot of the task list.)
+
+### 15
+
+I did not exactly say chapters at the end. What I had meant to say was the first part of the feedback and the chapters and the diagrams feedback which we got at the end. you can still carry the work in the order you think the best.
+
+## 2026-12-27
+
+### 16
+
+Open pull request

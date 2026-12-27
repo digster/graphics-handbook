@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>4.3 Draw calls, batching and instancing · Graphics Handbook</title>
   <meta name="description" content="What a draw call is and what it costs the CPU; render state and sorting; static and dynamic batching, merged meshes and the SRP Batcher; GPU instancing; indirect and GPU-driven drawing; draw call budgets per platform and how it all breaks.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/04-3-draw-calls.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="4.3 Draw calls, batching and instancing">
+  <meta property="og:description" content="What a draw call is and what it costs the CPU; render state and sorting; static and dynamic batching, merged meshes and the SRP Batcher; GPU instancing; indirect and GPU-driven drawing; draw call budgets per platform and how it all breaks.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/04-3-draw-calls.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">4.3</span> Draw calls, batching and instancing</h1>
             <p class="lead">Everything the GPU draws starts as a request from the CPU, and every request costs CPU time to prepare. A scene made of thousands of small objects can use up the CPU's whole frame on requests while the GPU waits. Batching and instancing get the same picture drawn with fewer, cheaper requests.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.2">4.2 Vertex buffers and index buffers</a>, <a class="xref" data-ch="3.5">3.5 CPU, GPU and graphics APIs</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="4.4">4.4 Culling</a>, <a class="xref" data-ch="5.6">5.6 Shaders in practice</a>, <a class="xref" data-ch="11.3">11.3 Where CPU time goes</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2 Vertex buffers and index buffers</a>, <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="4.4" href="04-4-culling.html">4.4 Culling</a>, <a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a>, <a class="xref" data-ch="11.3" href="11-3-cpu-time.html">11.3 Where CPU time goes</a></dd></div>
               <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Forest draws</dd></div>
             </dl>
@@ -119,6 +133,12 @@
                 <p>With them, a thousand trees can cost little more CPU time than one.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 170" role="img" aria-label="Top row: four separate print jobs, each a long set-up bar followed by a short copy bar. Bottom row: one job with one set-up bar and four short copies, finished in about a third of the time."><rect class="f-pix-soft s-pix" x="20" y="34" width="80" height="28" rx="2"/><text class="mid t-small t-pix" x="60" y="52">set-up</text><rect class="f-acc" x="102" y="34" width="20" height="28" rx="2"/><rect class="f-pix-soft s-pix" x="128" y="34" width="80" height="28" rx="2"/><text class="mid t-small t-pix" x="168" y="52">set-up</text><rect class="f-acc" x="210" y="34" width="20" height="28" rx="2"/><rect class="f-pix-soft s-pix" x="236" y="34" width="80" height="28" rx="2"/><text class="mid t-small t-pix" x="276" y="52">set-up</text><rect class="f-acc" x="318" y="34" width="20" height="28" rx="2"/><rect class="f-pix-soft s-pix" x="344" y="34" width="80" height="28" rx="2"/><text class="mid t-small t-pix" x="384" y="52">set-up</text><rect class="f-acc" x="426" y="34" width="20" height="28" rx="2"/><text class="t-strong t-small" x="20" y="24">four jobs, one card each</text><text class="t-small t-muted" x="20" y="80">four draw calls</text><text class="t-strong t-small" x="20" y="112">one job, four names</text><rect class="f-pix-soft s-pix" x="20" y="120" width="80" height="28" rx="2"/><text class="mid t-small t-pix" x="60" y="138">set-up</text><rect class="f-acc" x="102" y="120" width="20" height="28" rx="2"/><rect class="f-acc" x="124" y="120" width="20" height="28" rx="2"/><rect class="f-acc" x="146" y="120" width="20" height="28" rx="2"/><rect class="f-acc" x="168" y="120" width="20" height="28" rx="2"/><text class="t-small t-muted" x="20" y="164">one instanced draw</text><line class="s-geo w15" x1="204" y1="134" x2="433" y2="134"/><polygon class="f-geo" points="440,134 433,137.5 433,130.5"/><text class="mid t-small t-geo" x="322" y="126">time saved</text></svg>
+              </div>
+              <figcaption><b>The set-up is the expensive part.</b> Four jobs pay it four times. One job with four names pays it once.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Draw calls are the most common CPU bottleneck in rendering, and content decisions set them: how many objects a level has, how many unique materials, how scenes are built. They show up as CPU time on the <a class="term" data-term="render-thread" href="glossary.html#render-thread">render thread</a>, so a game can run slowly on a powerful graphics card. A draw call budget per platform belongs in the art and level-design guidelines, next to the triangle and texture budgets.</p>
@@ -133,7 +153,7 @@
             <div class="step">
               <h3 class="step-title" id="draw-contents"><span class="step-num">1</span> What one draw call carries</h3>
               <p>The draw itself is tiny: draw this many indices from this <a class="term" data-term="index-buffer" href="glossary.html#index-buffer">index buffer</a>, starting here. Everything else is set-up the GPU needs in place first. The <dfn class="term" data-term="render-state">render state</dfn> covers which <a class="term" data-term="shader" data-forward href="glossary.html#shader">shaders</a> run, how vertices are laid out, how colours blend, whether depth is tested and which faces are skipped. Around it sit the buffers, the <a class="term" data-term="texture" data-forward href="glossary.html#texture">textures</a> and the constants: small blocks of numbers such as the object's <a class="term" data-term="model-matrix" href="glossary.html#model-matrix">model matrix</a> and the material's tint.</p>
-              <p>The CPU records all of this as commands in a <a class="term" data-term="command-buffer" href="glossary.html#command-buffer">command buffer</a>. If the next object uses the same material and mesh, only its matrix needs to change. If it uses a different material, most of the set-up starts again. Modern APIs bundle most of the render state into one pre-built object, a <a class="term" data-term="pso" data-forward href="glossary.html#pso">pipeline state object</a>, which <a class="xref" data-ch="5.6">5.6 Shaders in practice</a> covers.</p>
+              <p>The CPU records all of this as commands in a <a class="term" data-term="command-buffer" href="glossary.html#command-buffer">command buffer</a>. If the next object uses the same material and mesh, only its matrix needs to change. If it uses a different material, most of the set-up starts again. Modern APIs bundle most of the render state into one pre-built object, a <a class="term" data-term="pso" data-forward href="glossary.html#pso">pipeline state object</a>, which <a class="xref" data-ch="5.6" href="05-6-shaders-in-practice.html">5.6 Shaders in practice</a> covers.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 330" role="img" aria-label="Left: one draw call opened up into five layers: pipeline state, geometry, resources, constants and the draw itself, which is one small command. Right: the command list for two crates and a lantern. The first crate needs a pipeline, textures, buffers and constants before its draw. The second crate only changes its matrix. The lantern changes the pipeline, textures and buffers again.">
@@ -202,7 +222,7 @@
 <rect class="f-sunken" x="170" y="54" width="680" height="20"/><rect class="f-acc-soft" x="170" y="54" width="540.6" height="20"/><rect x="170" y="54" width="540.6" height="20" fill="url(#cg-ticks)" opacity="0.9"/>
 <rect class="f-sunken" x="170" y="84" width="680" height="20"/><rect x="170" y="84" width="554.2" height="20" fill="url(#cg-hatch)"/><rect class="f-geo" x="188.7" y="84" width="12.75" height="20"/><rect class="f-geo" x="222.02" y="84" width="12.75" height="20"/><rect class="f-geo" x="255.34" y="84" width="12.75" height="20"/><rect class="f-geo" x="288.66" y="84" width="12.75" height="20"/><rect class="f-geo" x="321.98" y="84" width="12.75" height="20"/><rect class="f-geo" x="355.3" y="84" width="12.75" height="20"/><rect class="f-geo" x="388.62" y="84" width="12.75" height="20"/><rect class="f-geo" x="421.94" y="84" width="12.75" height="20"/><rect class="f-geo" x="455.26" y="84" width="12.75" height="20"/><rect class="f-geo" x="488.58" y="84" width="12.75" height="20"/><rect class="f-geo" x="521.9" y="84" width="12.75" height="20"/><rect class="f-geo" x="555.22" y="84" width="12.75" height="20"/><rect class="f-geo" x="588.54" y="84" width="12.75" height="20"/><rect class="f-geo" x="621.86" y="84" width="12.75" height="20"/><rect class="f-geo" x="655.18" y="84" width="12.75" height="20"/><rect class="f-geo" x="688.5" y="84" width="12.75" height="20"/>
 <line class="s-ink w2" x1="724.2" y1="48" x2="724.2" y2="110"/>
-<text class="t-strong" x="730.2" y="98">frame ends 16.3 ms</text>
+<text class="t-tight t-strong" x="730.2" y="98">frame ends 16.3 ms</text>
 <text class="t-small" x="170" y="122">The GPU needs 6 ms of work but spends most of the frame waiting for commands. Hatching marks idle time. CPU-bound.</text>
 <text class="t-head" x="20" y="164">300 draw calls, same scene</text>
 <text class="t-small t-muted" x="20" y="180">the repeated props instanced</text>
@@ -227,14 +247,14 @@
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
-                <p>Real engines overlap frames: while the GPU draws frame N, the CPU records frame N + 1, as <a class="xref" data-ch="2.2">2.2 The game loop and threads</a> describes. The picture still holds. Whichever side takes longer per frame sets the frame rate, and an idle GPU is the sign that the CPU side is the limit.</p>
+                <p>Real engines overlap frames: while the GPU draws frame N, the CPU records frame N + 1, as <a class="xref" data-ch="2.2" href="02-2-game-loop-threads.html">2.2 The game loop and threads</a> describes. The picture still holds. Whichever side takes longer per frame sets the frame rate, and an idle GPU is the sign that the CPU side is the limit.</p>
               </aside>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="sorting"><span class="step-num">3</span> Sorting draws by state</h3>
               <p>The cheapest fix changes nothing about the content: draw things in a better order. Changing shader is the most expensive switch, then changing material, then changing mesh, and changing only the matrix is cheapest. So engines sort each pass's draws so that objects sharing a shader sit together, and within those, objects sharing a material. This is <dfn class="term" data-term="material-sorting">material sorting</dfn>, also called state sorting.</p>
-              <p>A common way to do it is a sort key: one 64-bit number per draw, with the most important state in the highest bits. Sorting the numbers sorts the draws. Opaque objects are also roughly sorted front to back, so nearer surfaces hide farther ones early; transparent objects must be drawn back to front, which can force more state changes. <a class="xref" data-ch="5.5">5.5 Depth, stencil and blending</a> explains why.</p>
+              <p>A common way to do it is a sort key: one 64-bit number per draw, with the most important state in the highest bits. Sorting the numbers sorts the draws. Opaque objects are also roughly sorted front to back, so nearer surfaces hide farther ones early; transparent objects must be drawn back to front, which can force more state changes. <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth, stencil and blending</a> explains why.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 300" role="img" aria-label="Top: 24 draws in scene order, each labelled with its material A, B, C or D; the material changes 19 times. Middle: the same 24 draws sorted by material; it changes 4 times. Bottom: a 64-bit sort key split into fields for pass, layer, shader, material, mesh and depth.">
@@ -433,7 +453,7 @@
             <div class="step">
               <h3 class="step-title" id="gpu-driven"><span class="step-num">6</span> Letting the GPU decide: indirect and GPU-driven drawing</h3>
               <p>Even instanced, the CPU still decides what to draw: it culls the scene, counts the visible instances and writes their data. In <dfn class="term" data-term="indirect-drawing">indirect drawing</dfn>, the draw call's own numbers, how many indices and how many instances, are read from a buffer in GPU memory instead of being supplied by the CPU. Microsoft's Direct3D 12 documentation describes it as moving some scene traversal and culling from the CPU to the GPU.</p>
-              <p>That opens the door to <dfn class="term" data-term="gpu-driven-rendering">GPU-driven rendering</dfn>. The whole scene's object data lives in GPU memory. Each frame a <a class="term" data-term="compute-shader" data-forward href="glossary.html#compute-shader">compute shader</a> tests every instance against the view, using the techniques of <a class="xref" data-ch="4.4">4.4 Culling</a>, and writes the survivors and the draw arguments itself. A handful of indirect draws then consume them. The CPU's work no longer grows with the number of objects. Ubisoft's renderer for <em>Assassin's Creed Unity</em> used this approach and reported one to two orders of magnitude fewer draw calls with about ten times the objects of the previous game.</p>
+              <p>That opens the door to <dfn class="term" data-term="gpu-driven-rendering">GPU-driven rendering</dfn>. The whole scene's object data lives in GPU memory. Each frame a <a class="term" data-term="compute-shader" data-forward href="glossary.html#compute-shader">compute shader</a> tests every instance against the view, using the techniques of <a class="xref" data-ch="4.4" href="04-4-culling.html">4.4 Culling</a>, and writes the survivors and the draw arguments itself. A handful of indirect draws then consume them. The CPU's work no longer grows with the number of objects. Ubisoft's renderer for <em>Assassin's Creed Unity</em> used this approach and reported one to two orders of magnitude fewer draw calls with about ten times the objects of the previous game.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 290" role="img" aria-label="A GPU-driven frame. On the CPU: upload only what changed, then record a few commands. On the GPU: scene data for every instance, a compute pass that culls each instance against the frustum and the depth pyramid, a visible list with draw arguments written by the GPU, and indirect draws that read those arguments without a round trip to the CPU.">
@@ -539,7 +559,7 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
 
                 </svg>
               </div>
-              <figcaption><b>Most draws are the scene drawn again.</b> In this 2015 frame the main geometry pass is fewer than half the draw calls. Shadows and a reflection redraw the scene from other viewpoints. Culling, in <a class="xref" data-ch="4.4">4.4</a>, keeps each of those redraws as small as it can.</figcaption>
+              <figcaption><b>Most draws are the scene drawn again.</b> In this 2015 frame the main geometry pass is fewer than half the draw calls. Shadows and a reflection redraw the scene from other viewpoints. Culling, in <a class="xref" data-ch="4.4" href="04-4-culling.html">4.4</a>, keeps each of those redraws as small as it can.</figcaption>
             </figure>
             <h3>Draw call budgets by platform</h3>
             <p>A <dfn class="term" data-term="draw-call-budget">draw call budget</dfn> is the number of draw calls per frame a project allows on each platform, set from what that platform's CPU can record within the frame. Published figures are rare and always come with conditions, because the real limit depends on the engine, the graphics API, the state changes and what else the CPU is doing. These are the figures <a class="term" data-term="platform-holder" href="glossary.html#platform-holder">platform holders</a> and engine makers have published, with one row labelled typical where none is published.</p>
@@ -577,7 +597,7 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
             </ul>
             <aside class="note" data-kind="lead">
               <p class="note-label">In proportion</p>
-              <p>Draw calls cost CPU time, and only matter when the CPU is the limit. If the GPU is the slower side, halving draws changes nothing on screen. Check which side overruns the <a class="term" data-term="frame-budget" data-forward href="glossary.html#frame-budget">frame budget</a> before spending artist time on merging and instancing; <a class="xref" data-ch="11.1">11.1 Frame budgets</a> shows how.</p>
+              <p>Draw calls cost CPU time, and only matter when the CPU is the limit. If the GPU is the slower side, halving draws changes nothing on screen. Check which side overruns the <a class="term" data-term="frame-budget" data-forward href="glossary.html#frame-budget">frame budget</a> before spending artist time on merging and instancing; <a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a> shows how.</p>
             </aside>
           </section>
 
@@ -586,7 +606,7 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Draw call problems look like performance problems first, and occasionally like visual ones. These are the usual patterns.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-slow-even-on-a-fast-graphics-card">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two timing bars: a long CPU bar filling almost the whole frame, and a GPU bar with short busy blocks separated by idle gaps.">
                     <defs><pattern id="sy-idle" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="s-line" x1="0" y1="0" x2="0" y2="6" stroke-width="2"/></pattern></defs>
@@ -599,13 +619,13 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
                     <text class="t-small t-pix end" x="222" y="116">frame budget</text>
                   </svg>
                 </div>
-                <h4>Slow even on a fast graphics card</h4>
+                <h3>Slow even on a fast graphics card</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too many draw calls or state changes. The render thread takes longer than the GPU, which waits between commands. Frame rate barely changes with resolution.</dd></div>
                   <div><dt>Ask for</dt><dd>Render thread and GPU times side by side, the draw count per pass, and the top meshes and materials by draws, before any fix is chosen.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-draw-calls-jump-after-a-small-change">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A bar chart of draw calls across six builds: steady around the same height for five builds, then one bar three times taller.">
                     <line class="s-line" x1="16" y1="112" x2="226" y2="112"/>
@@ -618,13 +638,13 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
                     <text class="t-small t-muted" x="24" y="24">draw calls per build</text>
                   </svg>
                 </div>
-                <h4>Draw calls jump after a small change</h4>
+                <h3>Draw calls jump after a small change</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Objects that shared a material now each have their own copy, so they no longer batch or instance. In Unity, reading <code>Renderer.material</code> in a script clones a shared material for that object.</dd></div>
                   <div><dt>Ask for</dt><dd>A before-and-after <a class="term" data-term="frame-capture" data-forward href="glossary.html#frame-capture">frame capture</a> with the reasons batches break, and a search for per-object material copies, material property overrides and new shader variants in the change.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-every-copy-in-the-same-place">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A field with dotted outlines where trees should stand, and all the trees piled on top of each other in one spot.">
                     <rect class="f-sunken" x="10" y="14" width="220" height="104" rx="4"/>
@@ -635,13 +655,13 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
                     <circle class="f-pix" cx="120" cy="82" r="4"/>
                   </svg>
                 </div>
-                <h4>Every copy in the same place</h4>
+                <h3>Every copy in the same place</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The shader ignores the per-instance data, so every instance uses the same transform or the same tint. It happens when a custom shader lacks instancing support or the instance buffer is not bound.</dd></div>
                   <div><dt>Ask for</dt><dd>A frame capture showing the draw's instance count and the instance buffer's contents, and a check that the shader reads its row by instance number.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-memory-jumps-after-batching">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A small rock on the left, and on the right a tall memory bar built of many identical rock copies stacked up.">
                     <polygon class="f-solid s-strong" points="20,92 28,74 48,70 60,82 56,96 36,100"/>
@@ -653,13 +673,13 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
                     <text class="t-small t-pix" x="168" y="74">copies</text>
                   </svg>
                 </div>
-                <h4>Memory jumps after batching</h4>
+                <h3>Memory jumps after batching</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Static batching or merging stored a world-space copy of a mesh for every placement. Repeated props, rocks and foliage are the worst cases.</dd></div>
                   <div><dt>Ask for</dt><dd>Instancing for meshes that repeat, batching only for unique static geometry, and the memory before and after in a build on the target platform.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-fast-in-one-direction-slow-in-another">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A camera's view cone covers a small corner of a large merged block of buildings; the whole block is highlighted as drawn, far outside the view.">
                     <rect class="f-pix-soft s-pix" x="70" y="16" width="160" height="96"/>
@@ -669,7 +689,7 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
                     <text class="t-small t-pix" x="120" y="128">all drawn</text>
                   </svg>
                 </div>
-                <h4>Fast in one direction, slow in another</h4>
+                <h3>Fast in one direction, slow in another</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A merged mesh or an instanced group spans a large area, so it is drawn whole whenever any corner is in view. Wrong bounds on a group can also make all of it vanish or pop at once.</dd></div>
                   <div><dt>Ask for</dt><dd>Merges and instance groups split by area, sized so each is mostly in or out of view, and the bounds checked in the engine's culling debug view.</dd></div>
@@ -685,7 +705,7 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
             <p>All three engines sort and instance some draws automatically. Where they differ is in what they do without being asked, and in which tools you reach for when that is not enough.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 (URP, HDRP)</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 (URP, HDRP)</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Counting draws</th>
@@ -732,7 +752,7 @@ cmdList-&gt;ExecuteIndirect(signature, <span class="n">maxDraws</span>, argsBuff
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about draw calls state the platform's budget, the current count per pass and which thread is over budget, and ask for the memory and culling cost of every fix. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when the render thread is over budget</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, URP, Forward+. Target: Meta Quest 3 at 72 Hz (13.9 ms per frame).
 Our market square level averages 1,450 draw calls and 9.5 ms on the render thread. Meta's guidance for a medium simulation load is 400 to 600 draw calls. Most draws are props: about 2,300 crates, barrels and lamps from 40 meshes and 120 materials.
@@ -748,7 +768,7 @@ Our market square level averages 1,450 draw calls and 9.5 ms on the render threa
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when draw calls jump after a change</span></div>
               <pre class="prompt-body">After we merged the weather branch, the harbour level went from 900 to 2,600 draw calls and the render thread from 6 ms to 14 ms. Unreal Engine 5.7. Nothing new was placed in the level. The branch adds a wetness parameter that a Blueprint sets on every boat and crate each frame.
 
@@ -805,7 +825,7 @@ Find why draws went up. Check whether each actor now gets its own dynamic materi
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="4.4"></a> covers the other half of the story: finding the objects that cannot be seen and not sending them at all.</p>
+              <p><a class="xref" data-ch="4.4" href="04-4-culling.html">4.4 Culling</a> covers the other half of the story: finding the objects that cannot be seen and not sending them at all.</p>
             </div>
           </section>
 
@@ -828,7 +848,7 @@ Find why draws went up. Check whether each actor now gets its own dynamic materi
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="04-2-vertex-buffers.html" rel="prev"><span class="dir">Previous</span><span class="title">4.2 Vertex buffers and index buffers</span></a><a href="04-4-culling.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">4.4 Culling</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -838,7 +858,6 @@ Find why draws went up. Check whether each actor now gets its own dynamic materi
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/forest-draws.js"></script>

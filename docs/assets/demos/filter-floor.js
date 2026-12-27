@@ -269,9 +269,9 @@
     /* Show controls only where they do something. */
     function sync() {
       legend.hidden = !state.tint;
-      biasControl.style.opacity = usesMips(state.mode) ? "" : "0.45";
+      HB.setDisabled(biasControl, !usesMips(state.mode));
       biasControl.title = usesMips(state.mode) ? "" : "LOD bias only changes which mip level is read, so it needs mipmaps";
-      anisoControl.style.opacity = state.mode === "aniso" ? "" : "0.45";
+      HB.setDisabled(anisoControl, state.mode !== "aniso");
       note.textContent = NOTES[state.mode];
     }
 

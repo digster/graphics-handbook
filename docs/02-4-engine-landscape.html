@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>2.4 The engine landscape · Graphics Handbook</title>
   <meta name="description" content="Unreal Engine, Unity with URP and HDRP, Godot and custom engines: what each calls things, which hardware each aims at, how their renderers differ, what they cost and when studios build their own.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/02-4-engine-landscape.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="2.4 The engine landscape">
+  <meta property="og:description" content="Unreal Engine, Unity with URP and HDRP, Godot and custom engines: what each calls things, which hardware each aims at, how their renderers differ, what they cost and when studios build their own.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/02-4-engine-landscape.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">2.4</span> The engine landscape</h1>
             <p class="lead">Teams choose between three general-purpose engines, Unreal Engine, Unity and Godot, or build their own. Each names the same ideas differently, aims at different hardware and charges in a different way, and the choice shapes a project for years.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="2.1">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="2.3">2.3 Scenes, objects and components</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.3">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="10.3">10.3 A modern feature stack</a>, <a class="xref" data-ch="12.5">12.5 Decision guides</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="2.1" href="02-1-engine-anatomy.html">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="2.3" href="02-3-scenes-objects.html">2.3 Scenes, objects and components</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="10.3" href="10-3-modern-feature-stack.html">10.3 A modern feature stack</a>, <a class="xref" data-ch="12.5" href="12-5-decision-guides.html">12.5 Decision guides</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
@@ -40,76 +54,24 @@
           <!-- ============ 1. The picture ============ -->
           <section class="beat" id="picture" data-beat="picture">
             <h2 class="beat-title is-quiet"><span class="beat-num">1</span> The picture</h2>
-            <figure>
-              <div class="fig-frame">
-                <svg class="dg is-wide" viewBox="0 0 900 496" role="img" aria-label="A translation table of ten concepts across Unreal Engine 5, Unity 6 and Godot 4. Scene: Level, Scene, Scene. Object: Actor, GameObject, Node. Component: Component, Component, child node. Prefab: Blueprint class, Prefab, instanced scene. Material: Material, Material, StandardMaterial3D. Shader graph: Material Editor, Shader Graph, Visual Shader. Post-processing volume: Post Process Volume, Volume with a Volume Profile, WorldEnvironment. Lightmaps: Lightmass, Generate Lighting, LightmapGI. Profiler: Unreal Insights, Profiler window, Debugger panel. Scripting: C++ and Blueprints, C#, GDScript.">
-                  <rect class="f-sunken" x="20" y="106" width="860" height="42"/>
-                  <rect class="f-sunken" x="20" y="190" width="860" height="42"/>
-                  <rect class="f-sunken" x="20" y="274" width="860" height="42"/>
-                  <rect class="f-sunken" x="20" y="358" width="860" height="42"/>
-                  <rect class="f-sunken" x="20" y="442" width="860" height="42"/>
-                  <path class="s-line" d="M176,20 V484 M416,20 V484 M662,20 V484"/>
-                  <line class="s-strong" x1="20" y1="64" x2="880" y2="64"/>
-
-                  <text class="t-caps" x="30" y="46">THE IDEA</text>
-                  <text class="t-head" x="188" y="40">Unreal Engine 5</text>
-                  <text class="t-small t-muted" x="188" y="56">Epic Games</text>
-                  <text class="t-head" x="428" y="40">Unity 6 · URP and HDRP</text>
-                  <text class="t-small t-muted" x="428" y="56">Unity Technologies</text>
-                  <text class="t-head" x="674" y="40">Godot 4</text>
-                  <text class="t-small t-muted" x="674" y="56">Godot Foundation · MIT licence</text>
-
-                  <!-- row 0 -->
-                  <text class="t-strong t-acc" x="30" y="82">Scene</text><text class="t-small t-muted" x="30" y="97">a saved world or level</text>
-                  <text x="188" y="82">Level</text><text class="t-small t-muted" x="188" y="97">saved as .umap</text>
-                  <text x="428" y="82">Scene</text><text class="t-small t-muted" x="428" y="97">saved as .unity</text>
-                  <text x="674" y="82">Scene</text><text class="t-small t-muted" x="674" y="97">saved as .tscn; doubles as prefab</text>
-                  <!-- row 1 -->
-                  <text class="t-strong t-acc" x="30" y="124">Object</text><text class="t-small t-muted" x="30" y="139">a thing in the world</text>
-                  <text x="188" y="124">Actor</text><text class="t-small t-muted" x="188" y="139">no transform of its own</text>
-                  <text x="428" y="124">GameObject</text><text class="t-small t-muted" x="428" y="139">always has a Transform</text>
-                  <text x="674" y="124">Node</text><text class="t-small t-muted" x="674" y="139">Node3D in 3D, Node2D in 2D</text>
-                  <!-- row 2 -->
-                  <text class="t-strong t-acc" x="30" y="166">Component</text><text class="t-small t-muted" x="30" y="181">data or behaviour</text>
-                  <text x="188" y="166">Component</text><text class="t-small t-muted" x="188" y="181">Actor, Scene or Primitive Component</text>
-                  <text x="428" y="166">Component</text><text class="t-small t-muted" x="428" y="181">scripts derive from MonoBehaviour</text>
-                  <text x="674" y="166">Child node</text><text class="t-small t-muted" x="674" y="181">MeshInstance3D, CollisionShape3D</text>
-                  <!-- row 3 -->
-                  <text class="t-strong t-acc" x="30" y="208">Prefab</text><text class="t-small t-muted" x="30" y="223">a reusable template</text>
-                  <text x="188" y="208">Blueprint class</text><text class="t-small t-muted" x="188" y="223">placed in levels as instances</text>
-                  <text x="428" y="208">Prefab</text><text class="t-small t-muted" x="428" y="223">with variants and nesting</text>
-                  <text x="674" y="208">Instanced scene</text><text class="t-small t-muted" x="674" y="223">any saved scene, placed again</text>
-                  <!-- row 4 -->
-                  <text class="t-strong t-acc" x="30" y="250">Material</text><text class="t-small t-muted" x="30" y="265">how a surface looks</text>
-                  <text x="188" y="250">Material</text><text class="t-small t-muted" x="188" y="265">Material Instances for variations</text>
-                  <text x="428" y="250">Material</text><text class="t-small t-muted" x="428" y="265">shader: URP Lit or HDRP Lit</text>
-                  <text x="674" y="250">StandardMaterial3D</text><text class="t-small t-muted" x="674" y="265">ShaderMaterial for custom code</text>
-                  <!-- row 5 -->
-                  <text class="t-strong t-acc" x="30" y="292">Shader graph</text><text class="t-small t-muted" x="30" y="307">shaders made of nodes</text>
-                  <text x="188" y="292">Material Editor</text><text class="t-small t-muted" x="188" y="307">every material is a node graph</text>
-                  <text x="428" y="292">Shader Graph</text><text class="t-small t-muted" x="428" y="307">same tool for URP and HDRP</text>
-                  <text x="674" y="292">Visual Shader</text><text class="t-small t-muted" x="674" y="307">node-based shader editor</text>
-                  <!-- row 6 -->
-                  <text class="t-strong t-acc" x="30" y="334">Post-process volume</text><text class="t-small t-muted" x="30" y="349">sets the final look</text>
-                  <text x="188" y="334">Post Process Volume</text><text class="t-small t-muted" x="188" y="349">Infinite Extent covers the level</text>
-                  <text x="428" y="334">Volume + Volume Profile</text><text class="t-small t-muted" x="428" y="349">Global or Local; HDRP adds sky, fog</text>
-                  <text x="674" y="334">WorldEnvironment</text><text class="t-small t-muted" x="674" y="349">holds an Environment resource</text>
-                  <!-- row 7 -->
-                  <text class="t-strong t-acc" x="30" y="376">Lightmaps</text><text class="t-small t-muted" x="30" y="391">baked lighting</text>
-                  <text x="188" y="376">Lightmass</text><text class="t-small t-muted" x="188" y="391">CPU, or GPU Lightmass plugin</text>
-                  <text x="428" y="376">Generate Lighting</text><text class="t-small t-muted" x="428" y="391">in the Lighting window</text>
-                  <text x="674" y="376">LightmapGI node</text><text class="t-small t-muted" x="674" y="391">bakes on the GPU</text>
-                  <!-- row 8 -->
-                  <text class="t-strong t-acc" x="30" y="418">Profiler</text><text class="t-small t-muted" x="30" y="433">where the time goes</text>
-                  <text x="188" y="418">Unreal Insights</text><text class="t-small t-muted" x="188" y="433">captures and analyses telemetry</text>
-                  <text x="428" y="418">Profiler window</text><text class="t-small t-muted" x="428" y="433">and the Frame Debugger</text>
-                  <text x="674" y="418">Debugger panel</text><text class="t-small t-muted" x="674" y="433">Profiler and Monitors tabs</text>
-                  <!-- row 9 -->
-                  <text class="t-strong t-acc" x="30" y="460">Scripting</text><text class="t-small t-muted" x="30" y="475">how gameplay is written</text>
-                  <text x="188" y="460">C++ and Blueprints</text><text class="t-small t-muted" x="188" y="475">Blueprints are visual scripts</text>
-                  <text x="428" y="460">C#</text><text class="t-small t-muted" x="428" y="475">scripts are components</text>
-                  <text x="674" y="460">GDScript</text><text class="t-small t-muted" x="674" y="475">also C#, and C++ via GDExtension</text>
-                </svg>
+            <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table">
+                  <caption>Ten everyday ideas, as each engine names them</caption>
+                  <thead><tr><th scope="col">The idea</th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 · URP and HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Scene<small>a saved world or level</small></th><td>Level<small>saved as .umap</small></td><td>Scene<small>saved as .unity</small></td><td>Scene<small>saved as .tscn; doubles as prefab</small></td></tr>
+                  <tr><th scope="row">Object<small>a thing in the world</small></th><td>Actor<small>no transform of its own</small></td><td>GameObject<small>always has a Transform</small></td><td>Node<small>Node3D in 3D, Node2D in 2D</small></td></tr>
+                  <tr><th scope="row">Component<small>data or behaviour</small></th><td>Component<small>Actor, Scene or Primitive Component</small></td><td>Component<small>scripts derive from MonoBehaviour</small></td><td>Child node<small>MeshInstance3D, CollisionShape3D</small></td></tr>
+                  <tr><th scope="row">Prefab<small>a reusable template</small></th><td>Blueprint class<small>placed in levels as instances</small></td><td>Prefab<small>with variants and nesting</small></td><td>Instanced scene<small>any saved scene, placed again</small></td></tr>
+                  <tr><th scope="row">Material<small>how a surface looks</small></th><td>Material<small><a class="term" data-term="material-instance" data-forward href="glossary.html#material-instance">Material Instances</a> for variations</small></td><td>Material<small>shader: URP Lit or HDRP Lit</small></td><td>StandardMaterial3D<small>ShaderMaterial for custom code</small></td></tr>
+                  <tr><th scope="row">Shader graph<small>shaders made of nodes</small></th><td>Material Editor<small>every material is a node graph</small></td><td><a class="term" data-term="shader-graph" data-forward href="glossary.html#shader-graph">Shader Graph</a><small>same tool for URP and HDRP</small></td><td>Visual Shader<small>node-based shader editor</small></td></tr>
+                  <tr><th scope="row">Post-process volume<small>sets the final look</small></th><td>Post Process Volume<small>Infinite Extent covers the level</small></td><td>Volume + Volume Profile<small>Global or Local; HDRP adds sky, fog</small></td><td>WorldEnvironment<small>holds an Environment resource</small></td></tr>
+                  <tr><th scope="row">Lightmaps<small>baked lighting</small></th><td>Lightmass<small><a class="term" data-term="cpu" data-forward href="glossary.html#cpu">CPU</a>, or GPU Lightmass plugin</small></td><td>Generate Lighting<small>in the Lighting window</small></td><td>LightmapGI node<small>bakes on the GPU</small></td></tr>
+                  <tr><th scope="row">Profiler<small>where the time goes</small></th><td><a class="term" data-term="unreal-insights" data-forward href="glossary.html#unreal-insights">Unreal Insights</a><small>captures and analyses telemetry</small></td><td>Profiler window<small>and the <a class="term" data-term="frame-debugger" data-forward href="glossary.html#frame-debugger">Frame Debugger</a></small></td><td>Debugger panel<small>Profiler and Monitors tabs</small></td></tr>
+                  <tr><th scope="row">Scripting<small>how gameplay is written</small></th><td>C++ and Blueprints<small>Blueprints are visual scripts</small></td><td>C#<small>scripts are components</small></td><td>GDScript<small>also C#, and C++ via GDExtension</small></td></tr>
+                  </tbody>
+                </table>
               </div>
               <figcaption><b>Same ideas, different words.</b> Ten everyday concepts as each engine names them. Unity's two render pipelines, URP and HDRP, share almost every name; where they differ, the cell says so. Learn the left column and you can read any engine's documentation, or brief an AI in that engine's own terms.</figcaption>
             </figure>
@@ -120,7 +82,7 @@
             <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
             <p>A game engine gives a team a ready-made editor, renderer, physics, audio and build system, so it can spend its time on the game. Three general-purpose engines are in wide use today.</p>
             <p><dfn class="term" data-term="unreal-engine">Unreal Engine</dfn>, made by Epic Games, is written in C++ and aims first at high-end PCs and consoles. Its fifth version is known for features that let artists use very detailed models and fully dynamic lighting. <dfn class="term" data-term="unity">Unity</dfn>, made by Unity Technologies, is scripted in C# and runs on a very wide range of platforms, from phones and headsets to consoles. <dfn class="term" data-term="godot">Godot</dfn> is free and open source, supported by the Godot Foundation, with its own scripting language, GDScript.</p>
-            <p>All three share the ideas from <a class="xref" data-ch="2.3">2.3 Scenes, objects and components</a>: a <a class="term" data-term="scene" href="glossary.html#scene">scene</a> full of objects built from components, saved as reusable <a class="term" data-term="prefab" href="glossary.html#prefab">prefabs</a>. They name those ideas differently, ship different renderers and charge in different ways.</p>
+            <p>All three share the ideas from <a class="xref" data-ch="2.3" href="02-3-scenes-objects.html">2.3 Scenes, objects and components</a>: a <a class="term" data-term="scene" href="glossary.html#scene">scene</a> full of objects built from components, saved as reusable <a class="term" data-term="prefab" href="glossary.html#prefab">prefabs</a>. They name those ideas differently, ship different renderers and charge in different ways.</p>
             <div class="analogy">
               <div>
                 <span class="label">Everyday comparison</span>
@@ -133,6 +95,12 @@
                 <p>Knowing the landscape lets you make that decision once, on purpose.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="Three kitchens cook the same dish. The drawer that holds the same tool is labelled Actor in Unreal, GameObject in Unity and Node in Godot."><rect class="f-surface s-strong" x="20" y="22" width="132" height="112" rx="2"/><text class="mid t-strong" x="86" y="154">Unreal</text><path class="f-lit-soft s-lit w15" d="M64,50 h44 a22,16 0 0 1 -44,0 z"/><path class="s-muted" d="M76,42 q-5,-6 0,-12 M92,42 q-5,-6 0,-12"/><rect class="f-acc-soft s-acc" x="28" y="74" width="116" height="16" rx="2"/><text class="mid t-small t-acc t-strong" x="86" y="86.5">Actor</text><rect class="f-sunken s-line" x="28" y="93" width="116" height="16" rx="2"/><line class="s-strong w2" x1="76" y1="101" x2="96" y2="101"/><rect class="f-sunken s-line" x="28" y="112" width="116" height="16" rx="2"/><line class="s-strong w2" x1="76" y1="120" x2="96" y2="120"/><rect class="f-surface s-strong" x="174" y="22" width="132" height="112" rx="2"/><text class="mid t-strong" x="240" y="154">Unity</text><path class="f-lit-soft s-lit w15" d="M218,50 h44 a22,16 0 0 1 -44,0 z"/><path class="s-muted" d="M230,42 q-5,-6 0,-12 M246,42 q-5,-6 0,-12"/><rect class="f-sunken s-line" x="182" y="74" width="116" height="16" rx="2"/><line class="s-strong w2" x1="230" y1="82" x2="250" y2="82"/><rect class="f-acc-soft s-acc" x="182" y="93" width="116" height="16" rx="2"/><text class="mid t-small t-acc t-strong" x="240" y="105.5">GameObject</text><rect class="f-sunken s-line" x="182" y="112" width="116" height="16" rx="2"/><line class="s-strong w2" x1="230" y1="120" x2="250" y2="120"/><rect class="f-surface s-strong" x="328" y="22" width="132" height="112" rx="2"/><text class="mid t-strong" x="394" y="154">Godot</text><path class="f-lit-soft s-lit w15" d="M372,50 h44 a22,16 0 0 1 -44,0 z"/><path class="s-muted" d="M384,42 q-5,-6 0,-12 M400,42 q-5,-6 0,-12"/><rect class="f-sunken s-line" x="336" y="74" width="116" height="16" rx="2"/><line class="s-strong w2" x1="384" y1="82" x2="404" y2="82"/><rect class="f-sunken s-line" x="336" y="93" width="116" height="16" rx="2"/><line class="s-strong w2" x1="384" y1="101" x2="404" y2="101"/><rect class="f-acc-soft s-acc" x="336" y="112" width="116" height="16" rx="2"/><text class="mid t-small t-acc t-strong" x="394" y="124.5">Node</text><text class="mid t-small t-muted" x="240" y="174">one idea, three names</text></svg>
+              </div>
+              <figcaption><b>Same dish, different drawers.</b> The recipe carries over. What you relearn is where things live and what they are called.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Engine choice is one of the earliest and most expensive decisions a project makes, and the render pipeline inside the engine is a second one that is nearly as hard to undo. Every AI brief also needs the engine, its version and its pipeline at the top: answers for Unreal, Unity URP, Unity HDRP and Godot differ, and an answer for the wrong one can look right and still fail to compile.</p>
@@ -203,103 +171,53 @@
             <div class="step">
               <h3 class="step-title" id="unity-pipelines"><span class="step-num">2</span> Unity's render pipelines: URP and HDRP</h3>
               <p>A <dfn class="term" data-term="render-pipeline">render pipeline</dfn> is the part of an engine that decides how each frame is drawn: which passes run, in what order, with which lighting model. Most engines have one, with settings. Unity offers more than one, and each project picks one at the start; URP and HDRP are both built on Unity's Scriptable Render Pipeline system.</p>
-              <p>The <dfn class="term" data-term="urp">Universal Render Pipeline</dfn> (URP) runs on every platform Unity supports and is tuned for the <a class="term" data-term="tile-based-gpu" data-forward href="glossary.html#tile-based-gpu">tile-based GPUs</a> in phones and standalone headsets. It offers four <a class="term" data-term="rendering-path" data-forward href="glossary.html#rendering-path">rendering paths</a>, Forward, Forward+, Deferred and Deferred+, which <a class="xref" data-ch="7.3">7.3</a> explains. The <dfn class="term" data-term="hdrp">High Definition Render Pipeline</dfn> (HDRP) targets PCs, Xbox and PlayStation with physically based light units, materials such as skin, hair and eyes, volumetric effects and <a class="term" data-term="ray-tracing" data-forward href="glossary.html#ray-tracing">ray tracing</a> where the hardware supports it.</p>
+              <p>The <dfn class="term" data-term="urp">Universal Render Pipeline</dfn> (URP) runs on every platform Unity supports and is tuned for the <a class="term" data-term="tile-based-gpu" data-forward href="glossary.html#tile-based-gpu">tile-based GPUs</a> in phones and standalone headsets. It offers four <a class="term" data-term="rendering-path" data-forward href="glossary.html#rendering-path">rendering paths</a>, Forward, Forward+, Deferred and Deferred+, which <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3</a> explains. The <dfn class="term" data-term="hdrp">High Definition Render Pipeline</dfn> (HDRP) targets PCs, Xbox and PlayStation with physically based light units, materials such as skin, hair and eyes, volumetric effects and <a class="term" data-term="ray-tracing" data-forward href="glossary.html#ray-tracing">ray tracing</a> where the hardware supports it.</p>
               <p>Unity's render pipeline strategy for 2026 changed the balance. URP is where new work goes, and Unity strongly encourages it for new projects. HDRP receives stability and critical fixes, with no new features planned, though Unity 6.5 added HDRP support for Nintendo Switch 2. The older Built-In Render Pipeline is deprecated as of Unity 6.5.</p>
-              <figure>
-                <div class="fig-frame">
-                  <svg class="dg is-wide" viewBox="0 0 900 380" role="img" aria-label="Two cards. URP: every Unity platform, tuned for tile-based mobile GPUs and standalone VR; Forward, Forward+, Deferred and Deferred+ paths; realistic or stylised lighting with basic PBR plus clear coat; Shader Graph, VFX Graph and Volumes; source public on GitHub. HDRP: desktop, Xbox and PlayStation; physical light units, skin, hair, eyes, subsurface scattering and water; advanced screen-space and volumetric effects and ray tracing; same tools; maintenance only. Below, a timeline for the Built-In pipeline: deprecated in 6.5, still included in 6.7 LTS, supported to the end of 2028, removal date not set.">
-                    <text class="t-caps" x="20" y="24">UNITY 6 · ONE PIPELINE PER PROJECT</text>
-                    <rect class="f-acc-soft s-acc" x="20" y="40" width="416" height="236" rx="8"/>
-                    <text class="t-head" x="36" y="64">Universal Render Pipeline (URP)</text>
-                    <text class="t-small t-acc t-strong" x="36" y="82">Unity's recommended pipeline for new projects</text>
-                    <text class="t-caps" x="36" y="108">PLATFORMS</text><text x="140" y="108">Every Unity platform. Tuned for tile-based</text><text x="140" y="124">mobile GPUs and standalone VR.</text>
-                    <text class="t-caps" x="36" y="150">PATHS</text><text x="140" y="150">Forward, Forward+, Deferred, Deferred+</text>
-                    <text class="t-caps" x="36" y="176">LIGHTING</text><text x="140" y="176">Realistic or stylised. Basic PBR plus</text><text x="140" y="192">some advanced, such as clear coat.</text>
-                    <text class="t-caps" x="36" y="218">TOOLS</text><text x="140" y="218">Shader Graph, VFX Graph, Volumes</text>
-                    <text class="t-caps" x="36" y="244">SOURCE</text><text x="140" y="244">Mostly C#, public on GitHub</text>
-
-                    <rect class="f-surface s-strong" x="464" y="40" width="416" height="236" rx="8"/>
-                    <text class="t-head" x="480" y="64">High Definition Render Pipeline (HDRP)</text>
-                    <text class="t-small t-muted t-strong" x="480" y="82">maintained for stability; no new features planned</text>
-                    <text class="t-caps" x="480" y="108">PLATFORMS</text><text x="584" y="108">Desktop, Xbox and PlayStation.</text>
-                    <text class="t-caps" x="480" y="134">LIGHTING</text><text x="584" y="134">Physical light units. Skin, hair, eyes,</text><text x="584" y="150">subsurface scattering and water.</text>
-                    <text class="t-caps" x="480" y="176">EFFECTS</text><text x="584" y="176">Advanced screen-space and volumetric</text><text x="584" y="192">effects; ray tracing where supported.</text>
-                    <text class="t-caps" x="480" y="218">TOOLS</text><text x="584" y="218">Shader Graph, VFX Graph, Volumes</text>
-                    <text class="t-caps" x="480" y="244">SOURCE</text><text x="584" y="244">Mostly C#, public; harder to extend</text>
-
-                    <text class="t-small" x="20" y="302">One project uses one pipeline. Switching later means converting shaders and materials, which Unity warns can take a long time.</text>
-
-                    <text class="t-caps" x="20" y="342">BUILT-IN PIPELINE</text>
-                    <line class="s-strong w15" x1="220" y1="338" x2="760" y2="338"/>
-                    <line class="s-strong w15 dash" x1="760" y1="338" x2="860" y2="338"/>
-                    <circle class="f-ink" cx="300" cy="338" r="5"/>
-                    <circle class="f-ink" cx="480" cy="338" r="5"/>
-                    <circle class="f-ink" cx="660" cy="338" r="5"/>
-                    <circle class="f-surface s-strong dash" cx="820" cy="338" r="5"/>
-                    <text class="t-small mid" x="300" y="364">deprecated in 6.5</text>
-                    <text class="t-small mid" x="480" y="364">still included in 6.7 LTS</text>
-                    <text class="t-small mid" x="660" y="364">supported to end of 2028</text>
-                    <text class="t-small t-muted mid" x="806" y="364">removal not yet dated</text>
-                  </svg>
-                </div>
-                <figcaption><b>Unity's two render pipelines.</b> URP runs everywhere Unity does and is where Unity's new rendering work goes. HDRP aims at high-end PCs and consoles with a richer lighting model and, under Unity's 2026 strategy, gets fixes without new features. The old Built-In pipeline is deprecated; Unity supports it to the end of 2028, or 2029 with Enterprise or Industry licences.</figcaption>
-              </figure>
+              <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table">
+                  <caption>Unity 6: one pipeline per project</caption>
+                  <thead><tr><td></td><th scope="col">Universal Render Pipeline (URP)</th><th scope="col">High Definition Render Pipeline (HDRP)</th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Status</th><td>Unity's recommended pipeline for new projects</td><td>Maintained for stability; no new features planned</td></tr>
+                  <tr><th scope="row">Platforms</th><td>Every Unity platform. Tuned for tile-based mobile GPUs and standalone VR.</td><td>Desktop, Xbox and PlayStation.</td></tr>
+                  <tr><th scope="row">Paths</th><td>Forward, Forward+, Deferred, Deferred+</td><td>Forward, deferred or both (<a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3</a>)</td></tr>
+                  <tr><th scope="row">Lighting</th><td>Realistic or stylised. Basic PBR plus some advanced, such as clear coat.</td><td><a class="term" data-term="physical-light-units" data-forward href="glossary.html#physical-light-units">Physical light units</a>. Skin, hair, eyes, <a class="term" data-term="subsurface-scattering" data-forward href="glossary.html#subsurface-scattering">subsurface scattering</a> and water. Advanced screen-space and volumetric effects; ray tracing where supported.</td></tr>
+                  <tr><th scope="row">Tools</th><td>Shader Graph, VFX Graph, Volumes</td><td>Shader Graph, VFX Graph, Volumes</td></tr>
+                  <tr><th scope="row">Source</th><td>Mostly C#, public on GitHub</td><td>Mostly C#, public; harder to extend</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="fig-note">Switching later means converting shaders and materials, which Unity warns can take a long time. The Built-In pipeline is deprecated in 6.5, still included in 6.7 LTS and supported to the end of 2028.</p>
+              <figcaption><b>Unity's two render pipelines.</b> URP runs everywhere Unity does and is where Unity's new rendering work goes. HDRP aims at high-end PCs and consoles with a richer lighting model and, under Unity's 2026 strategy, gets fixes without new features. The old Built-In pipeline is deprecated; Unity supports it to the end of 2028, or 2029 with Enterprise or Industry licences.</figcaption>
+            </figure>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="godot-renderers"><span class="step-num">3</span> Godot's three renderers</h3>
               <p>Godot asks each project to choose a <dfn class="term" data-term="rendering-method">rendering method</dfn>. Forward+ is the desktop renderer and gets new features first. Mobile is a simpler, faster renderer for phones and standalone VR that also runs on desktop. Compatibility uses OpenGL, runs on older and low-end hardware, and is the only choice for games exported to the web.</p>
               <p>The choice decides which effects exist at all. Real-time <a class="term" data-term="global-illumination" data-forward href="glossary.html#global-illumination">global illumination</a>, <a class="term" data-term="ssr" data-forward href="glossary.html#ssr">screen-space reflections</a> and <a class="term" data-term="volumetric-fog" data-forward href="glossary.html#volumetric-fog">volumetric fog</a> are Forward+ only. A web game therefore cannot have them, whatever the PC version looks like.</p>
-              <figure>
-                <div class="fig-frame">
-                  <svg class="dg is-wide" viewBox="0 0 900 376" role="img" aria-label="A feature table for Godot's renderers. Forward+ uses Vulkan, Direct3D 12 or Metal and is the default on desktop. Mobile uses the same APIs and is the default on mobile. Compatibility uses OpenGL and is the default on the web. Forward+ supports every feature listed. Mobile lacks real-time GI, SSR and SSIL, SSAO, volumetric fog, TAA and FSR2, but has decals, compute shaders and baked lightmaps. Compatibility has SSAO and can render baked lightmaps but lacks the rest. Light limits: 512 per cluster on Forward+, 8 per mesh and 256 per view on Mobile, 8 per mesh on Compatibility.">
-                    <rect class="f-sunken" x="300" y="20" width="580" height="70"/>
-                    <path class="s-line" d="M300,20 V348 M493,20 V348 M686,20 V348"/>
-                    <text class="t-head mid" x="397" y="42">Forward+</text>
-                    <text class="t-head mid" x="590" y="42">Mobile</text>
-                    <text class="t-head mid" x="783" y="42">Compatibility</text>
-                    <text class="t-small t-muted mid" x="397" y="60">Vulkan, Direct3D 12, Metal</text>
-                    <text class="t-small t-muted mid" x="590" y="60">Vulkan, Direct3D 12, Metal</text>
-                    <text class="t-small t-muted mid" x="783" y="60">OpenGL</text>
-                    <text class="t-small t-acc t-strong mid" x="397" y="78">default on desktop</text>
-                    <text class="t-small t-acc t-strong mid" x="590" y="78">default on mobile</text>
-                    <text class="t-small t-acc t-strong mid" x="783" y="78">default and only choice on web</text>
-
-                    <rect class="f-sunken" x="20" y="124" width="860" height="28"/>
-                    <rect class="f-sunken" x="20" y="180" width="860" height="28"/>
-                    <rect class="f-sunken" x="20" y="236" width="860" height="28"/>
-                    <rect class="f-sunken" x="20" y="292" width="860" height="28"/>
-                    <line class="s-strong" x1="20" y1="94" x2="880" y2="94"/>
-
-                    <text x="30" y="114">Real-time GI: SDFGI, VoxelGI</text>
-                    <circle class="f-acc" cx="397" cy="110" r="6"/><circle class="s-muted w15" cx="590" cy="110" r="6"/><circle class="s-muted w15" cx="783" cy="110" r="6"/>
-                    <text x="30" y="142">SSR and SSIL (screen-space)</text>
-                    <circle class="f-acc" cx="397" cy="138" r="6"/><circle class="s-muted w15" cx="590" cy="138" r="6"/><circle class="s-muted w15" cx="783" cy="138" r="6"/>
-                    <text x="30" y="170">SSAO (ambient occlusion)</text>
-                    <circle class="f-acc" cx="397" cy="166" r="6"/><circle class="s-muted w15" cx="590" cy="166" r="6"/><circle class="f-acc" cx="783" cy="166" r="6"/>
-                    <text x="30" y="198">Volumetric fog</text>
-                    <circle class="f-acc" cx="397" cy="194" r="6"/><circle class="s-muted w15" cx="590" cy="194" r="6"/><circle class="s-muted w15" cx="783" cy="194" r="6"/>
-                    <text x="30" y="226">TAA and FSR2</text>
-                    <circle class="f-acc" cx="397" cy="222" r="6"/><circle class="s-muted w15" cx="590" cy="222" r="6"/><circle class="s-muted w15" cx="783" cy="222" r="6"/>
-                    <text x="30" y="254">Decals</text>
-                    <circle class="f-acc" cx="397" cy="250" r="6"/><circle class="f-acc" cx="590" cy="250" r="6"/><circle class="s-muted w15" cx="783" cy="250" r="6"/>
-                    <text x="30" y="282">Compute shaders</text>
-                    <circle class="f-acc" cx="397" cy="278" r="6"/><circle class="f-acc" cx="530" cy="278" r="6"/><text class="t-small t-muted" x="542" y="282">slower on old devices</text><circle class="s-muted w15" cx="783" cy="278" r="6"/>
-                    <text x="30" y="310">Baked lightmaps (LightmapGI)</text>
-                    <circle class="f-acc" cx="397" cy="306" r="6"/><circle class="f-acc" cx="590" cy="306" r="6"/><circle class="s-acc w15" cx="723" cy="306" r="6"/><path class="f-acc" d="M723,300 A6,6 0 0 0 723,312 Z"/><text class="t-small t-muted" x="735" y="310">renders; bake elsewhere</text>
-                    <text x="30" y="338">Omni and spot lights</text>
-                    <text class="t-small mid" x="397" y="338">512 per cluster</text>
-                    <text class="t-small mid" x="590" y="338">8 per mesh, 256 per view</text>
-                    <text class="t-small mid" x="783" y="338">8 per mesh</text>
-
-                    <circle class="f-acc" cx="26" cy="364" r="5"/><text class="t-small" x="36" y="368">supported</text>
-                    <circle class="s-muted w15" cx="116" cy="364" r="5"/><text class="t-small" x="126" y="368">not supported</text>
-                    <circle class="s-acc w15" cx="226" cy="364" r="5"/><path class="f-acc" d="M226,359 A5,5 0 0 0 226,369 Z"/><text class="t-small" x="236" y="368">partly</text>
-                    <text class="t-small t-muted" x="300" y="368">From Godot 4.7's renderer comparison. Some light limits can be raised in project settings.</text>
-                  </svg>
-                </div>
-                <figcaption><b>Godot's three renderers, side by side.</b> Forward+ has every feature but runs only on desktop. Mobile drops screen-space and volumetric effects to stay fast on phones and headsets. Compatibility runs on the oldest hardware and in browsers, at the cost of most modern effects.</figcaption>
-              </figure>
+              <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table">
+                  <caption>Godot 4.8's three renderers</caption>
+                  <thead><tr><td></td><th scope="col">Forward+<small>default on desktop · Vulkan, Direct3D 12, Metal</small></th><th scope="col">Mobile<small>default on mobile · Vulkan, Direct3D 12, Metal</small></th><th scope="col">Compatibility<small>default and only choice on web · OpenGL</small></th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Real-time GI: SDFGI, VoxelGI</th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td></tr>
+                  <tr><th scope="row">SSR and SSIL (screen-space)</th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td></tr>
+                  <tr><th scope="row">SSAO (ambient occlusion)</th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td></tr>
+                  <tr><th scope="row">Volumetric fog</th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td></tr>
+                  <tr><th scope="row">TAA and FSR2</th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td></tr>
+                  <tr><th scope="row">Decals</th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td></tr>
+                  <tr><th scope="row">Compute shaders</th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> slower on old devices</td><td class="is-mark"><span class="mark" data-mark="no"><span class="visually-hidden">no</span></span></td></tr>
+                  <tr><th scope="row">Baked lightmaps (LightmapGI)</th><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td class="is-mark"><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span></td><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> renders; bake elsewhere</td></tr>
+                  <tr><th scope="row">Omni and spot lights</th><td>512 per cluster</td><td>8 per mesh, 256 per view</td><td>8 per mesh</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="fig-note">Some light limits can be raised in the project settings.</p>
+              <figcaption><b>Godot's three renderers, side by side.</b> Forward+ has every feature but runs only on desktop. Mobile drops screen-space and volumetric effects to stay fast on phones and headsets. Compatibility runs on the oldest hardware and in browsers, at the cost of most modern effects.</figcaption>
+            </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
                 <p>The light limits differ between renderers in more ways than one table row shows: Forward+ counts lights per screen cluster, while Mobile and Compatibility count them per mesh. Godot's renderer documentation lists every difference, including precision and anti-aliasing options.</p>
@@ -357,61 +275,16 @@
             <div class="step">
               <h3 class="step-title" id="licences"><span class="step-num">5</span> Licences and source access</h3>
               <p>The three engines charge in three different ways. Unreal takes a <dfn class="term" data-term="royalty">royalty</dfn>, a share of each game's revenue. Unity sells a <dfn class="term" data-term="seat-licence">seat licence</dfn> for each person using the editor, priced by the company's size. Godot is <dfn class="term" data-term="open-source">open source</dfn> under the MIT licence and charges nothing.</p>
-              <p>Source access differs too. Unreal's full C++ source is <dfn class="term" data-term="source-available">source-available</dfn>: anyone who links a GitHub account to an Epic account and accepts the licence can read it, change it and build their own version, under Epic's licence, which limits how it may be shared. Unity publishes URP and HDRP and a reference copy of its C# layer; the C++ core comes with Enterprise plans. Godot's whole source is free to read, change and share.</p>
-              <figure>
-                <div class="fig-frame">
-                  <svg class="dg is-wide" viewBox="0 0 900 340" role="img" aria-label="Three licence cards. Unreal Engine: free until a game earns 1 million dollars gross, then 5 percent of gross revenue above that, reported quarterly; 3.5 percent if the game launches on the Epic Games Store first or the same day; Epic Games Store revenue is not counted; full C++ source on GitHub after linking accounts. Unity: Personal free while company revenue and funding stay under 200,000 dollars; Pro 2,310 dollars per seat per year above that; Enterprise required above 25 million; the runtime fee was cancelled on 12 September 2024; C# reference source on GitHub, full source with Enterprise. Godot: nothing to pay; your game is yours; no official console ports because console makers' agreements clash with open source, so third parties port games; all source free to change and share.">
-                    <rect class="f-surface s-strong" x="20" y="20" width="280" height="300" rx="8"/>
-                    <text class="t-head" x="36" y="46">Unreal Engine</text>
-                    <text class="t-small t-muted" x="36" y="62">Epic Games · royalty</text>
-                    <text class="t-caps" x="36" y="90">HOW YOU PAY</text>
-                    <text class="t-small" x="36" y="108">Free until a game earns $1M gross.</text>
-                    <text class="t-small" x="36" y="124">Then 5% of gross revenue above $1M,</text>
-                    <text class="t-small" x="36" y="140">reported each quarter.</text>
-                    <text class="t-small t-acc" x="36" y="160">3.5% if it launches on the Epic Games</text>
-                    <text class="t-small t-acc" x="36" y="176">Store first or on the same day.</text>
-                    <text class="t-small" x="36" y="196">Epic Games Store revenue is not counted.</text>
-                    <text class="t-caps" x="36" y="226">SOURCE CODE</text>
-                    <text class="t-small" x="36" y="244">Full C++ source on GitHub once you</text>
-                    <text class="t-small" x="36" y="260">link accounts and accept the EULA.</text>
-                    <text class="t-small" x="36" y="276">Sharing it is limited by the EULA.</text>
-                    <text class="t-small t-muted" x="36" y="306">Terms as Epic published them, 2024 to 2025</text>
-
-                    <rect class="f-surface s-strong" x="310" y="20" width="280" height="300" rx="8"/>
-                    <text class="t-head" x="326" y="46">Unity</text>
-                    <text class="t-small t-muted" x="326" y="62">Unity Technologies · per seat</text>
-                    <text class="t-caps" x="326" y="90">HOW YOU PAY</text>
-                    <text class="t-small" x="326" y="108">Personal: free while company revenue</text>
-                    <text class="t-small" x="326" y="124">and funding stay under $200K.</text>
-                    <text class="t-small t-acc" x="326" y="144">Pro: $2,310 per seat per year,</text>
-                    <text class="t-small t-acc" x="326" y="160">required above $200K.</text>
-                    <text class="t-small" x="326" y="180">Enterprise: required above $25M.</text>
-                    <text class="t-small" x="326" y="196">No runtime fee: cancelled 12 Sep 2024.</text>
-                    <text class="t-caps" x="326" y="226">SOURCE CODE</text>
-                    <text class="t-small" x="326" y="244">C# layer on GitHub, for reference only.</text>
-                    <text class="t-small" x="326" y="260">Full source with Enterprise; changing</text>
-                    <text class="t-small" x="326" y="276">it needs a separate Adapt licence.</text>
-                    <text class="t-small t-muted" x="326" y="306">Pro price from 12 January 2026</text>
-
-                    <rect class="f-surface s-strong" x="600" y="20" width="280" height="300" rx="8"/>
-                    <text class="t-head" x="616" y="46">Godot</text>
-                    <text class="t-small t-muted" x="616" y="62">Godot Foundation · MIT licence</text>
-                    <text class="t-caps" x="616" y="90">HOW YOU PAY</text>
-                    <text class="t-small t-acc" x="616" y="108">Nothing. No royalties, no seats.</text>
-                    <text class="t-small" x="616" y="124">Your game is yours to license as</text>
-                    <text class="t-small" x="616" y="140">you choose.</text>
-                    <text class="t-caps" x="616" y="168">CONSOLES</text>
-                    <text class="t-small" x="616" y="186">No official ports: console makers'</text>
-                    <text class="t-small" x="616" y="202">agreements clash with open source.</text>
-                    <text class="t-small" x="616" y="218">Companies such as W4 Games port</text>
-                    <text class="t-small" x="616" y="234">games to consoles as a service.</text>
-                    <text class="t-caps" x="616" y="262">SOURCE CODE</text>
-                    <text class="t-small" x="616" y="280">All of it, free to change and share.</text>
-                    <text class="t-small t-muted" x="616" y="306">Licence page, checked November 2026</text>
-                  </svg>
-                </div>
-                <figcaption><b>Three ways to pay for an engine.</b> Unreal's cost grows with a game's revenue, Unity's with headcount and time, and Godot's licence costs nothing. Licence terms change: Unity cancelled its planned runtime fee in September 2024 and raised Pro prices in January 2026, so check each vendor's current page before budgeting.</figcaption>
-              </figure>
+              <p>Source access differs too. Unreal's full C++ source is <dfn class="term" data-term="source-available">source-available</dfn>: anyone who links a GitHub account to an Epic account and accepts the licence can read it, change it and build their own version. Since the December 2026 licence they may also publish it, changes included, as long as it is clearly labelled as their own modified fork; games made with it still owe Epic's royalty. Unity publishes URP and HDRP and a reference copy of its C# layer; the C++ core comes with Enterprise plans. Godot's whole source is free to read, change and share.</p>
+              <figure class="is-text">
+              <p class="fig-title">Three ways to pay for an engine</p>
+              <ul class="fig-cards is-3">
+                <li><p><b>Unreal Engine</b><small>Epic Games · royalty</small></p><p><span class="label">How you pay</span> Free until a game earns $1M gross. Then 5% of gross revenue above $1M, reported each quarter. 3.5% if it launches on the Epic Games Store first or on the same day. Epic Games Store revenue is not counted.</p><p><span class="label">Source code</span> Full C++ source on GitHub once you link accounts and accept the EULA. Forks may be shared if clearly labelled.</p><p>Terms as reported, December 2026</p></li>
+                <li><p><b>Unity</b><small>Unity Technologies · per seat</small></p><p><span class="label">How you pay</span> Personal: free while company revenue and funding stay under $200K. Pro: $2,310 per seat per year, required above $200K. Enterprise: required above $25M. No runtime fee: cancelled 12 Sep 2024.</p><p><span class="label">Source code</span> C# layer on GitHub, for reference only. Full source with Enterprise; changing it needs a separate Adapt licence.</p><p>Pro price from 12 January 2026</p></li>
+                <li><p><b>Godot</b><small>Godot Foundation · MIT licence</small></p><p><span class="label">How you pay</span> Nothing. No royalties, no seats. Your game is yours to license as you choose.</p><p><span class="label">Consoles</span> No official ports: console makers' agreements clash with open source. Companies such as W4 Games port games to consoles as a service.</p><p><span class="label">Source code</span> All of it, free to change and share.</p><p>Licence page, checked November 2026</p></li>
+              </ul>
+              <figcaption><b>Three ways to pay for an engine.</b> Unreal's cost grows with a game's revenue, Unity's with headcount and time, and Godot's licence costs nothing. Licence terms change: Unity cancelled its planned runtime fee in September 2024 and raised Pro prices in January 2026, so check each vendor's current page before budgeting.</figcaption>
+            </figure>
             </div>
 
             <div class="step">
@@ -530,7 +403,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Engine choices rarely fail on day one. They fail months later, when a platform, a feature or a bill arrives that nobody checked for.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-the-pipeline-cannot-reach-a-platform">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A box labelled HDRP with an arrow to a VR headset, blocked by a cross.">
                     <rect class="f-acc-soft s-acc" x="16" y="44" width="70" height="40" rx="6"/>
@@ -543,13 +416,13 @@
                     <text class="t-small t-muted mid" x="191" y="104">standalone VR</text>
                   </svg>
                 </div>
-                <h4>The pipeline cannot reach a platform</h4>
+                <h3>The pipeline cannot reach a platform</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The project chose HDRP, which runs on desktop, Xbox and PlayStation (and Switch 2 from Unity 6.5). A later port to phones or a standalone headset has no HDRP to run on, and moving to URP means converting every shader and material.</dd></div>
                   <div><dt>Ask for</dt><dd>A table of every target platform against the chosen pipeline or renderer, agreed in pre-production before content is made.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-feature-is-missing-on-one-target">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two small game frames. The desktop one has soft fog bands; the web one is flat with no fog.">
                     <rect class="f-surface s-strong" x="14" y="24" width="100" height="72" rx="4"/>
@@ -562,31 +435,31 @@
                     <text class="t-small t-pix mid" x="176" y="112">web: no fog</text>
                   </svg>
                 </div>
-                <h4>A feature is missing on one target</h4>
+                <h3>A feature is missing on one target</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The feature exists in one renderer only. Godot web exports must use Compatibility, which has no volumetric fog or real-time GI; Unreal's Virtual Shadow Maps need Shader Model 6.6 GPUs.</dd></div>
                   <div><dt>Ask for</dt><dd>A per-platform feature list with a fallback for each missing feature, and builds on the weakest target from early on.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-code-written-for-the-wrong-version">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three lines of code; the word Spatial is struck through and Node3D is written beside it.">
+                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three lines of code; the word Spatial is struck through and Node3D is written beside it." data-labels="overlap">
                     <rect class="f-sunken s-strong" x="14" y="18" width="212" height="94" rx="4"/>
                     <text class="t-mono t-small t-muted" x="26" y="44">extends</text>
-                    <text class="t-mono t-small t-pix" x="84" y="44">Spatial</text>
+                    <text class="t-halo on-sunken t-mono t-small t-pix" x="84" y="44">Spatial</text>
                     <line class="s-pix w15" x1="82" y1="40" x2="136" y2="40"/>
                     <text class="t-mono t-small t-acc" x="144" y="44">Node3D</text>
                     <text class="t-mono t-small t-muted" x="26" y="68">func _ready():</text>
                     <text class="t-mono t-small t-muted" x="42" y="92">pass</text>
                   </svg>
                 </div>
-                <h4>Code written for the wrong version</h4>
+                <h3>Code written for the wrong version</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>An AI answer or tutorial targets another version or pipeline, such as Godot 3 node names (<code>Spatial</code> became <code>Node3D</code> in Godot 4) or Unity surface shaders, which only the Built-In pipeline supports.</dd></div>
                   <div><dt>Ask for</dt><dd>Engine, version and pipeline at the top of every brief, and code that compiles in the real project before anyone reviews it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-upgrades-stall">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A version timeline from 5.4 to 5.8; the engine has reached 5.8 but the project marker is stuck at 5.4.">
                     <line class="s-strong w15" x1="24" y1="64" x2="216" y2="64"/>
@@ -602,13 +475,13 @@
                     <text class="t-small t-acc end" x="222" y="40">engine today</text>
                   </svg>
                 </div>
-                <h4>Upgrades stall</h4>
+                <h3>Upgrades stall</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The project fell several versions behind, with local engine changes and plugins that each need porting, so every upgrade gets bigger and is put off again.</dd></div>
                   <div><dt>Ask for</dt><dd>An upgrade policy: which LTS or hotfix line to follow, when to move, and a branch where each upgrade is tested before it lands.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-licence-bill-nobody-planned">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A revenue line rising across a dashed threshold line labelled 200K, with the crossing point highlighted.">
                     <line class="s-strong" x1="20" y1="110" x2="226" y2="110"/>
@@ -619,13 +492,13 @@
                     <text class="t-small t-pix" x="160" y="74">seats due</text>
                   </svg>
                 </div>
-                <h4>A licence bill nobody planned</h4>
+                <h3>A licence bill nobody planned</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The licence was chosen for the studio as it was. Funding pushed it past Unity's $200,000 Personal limit, or a game passed Unreal's $1 million, and the budget had no line for seats or royalties.</dd></div>
                   <div><dt>Ask for</dt><dd>A licence check at every funding round and launch, with costs modelled at three revenue levels.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-the-engine-eats-the-team">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two groups of people dots: a large group labelled engine and a small group labelled game.">
                     <g class="f-pix-soft s-pix">
@@ -639,7 +512,7 @@
                     <text class="t-small t-acc mid" x="192" y="98">game</text>
                   </svg>
                 </div>
-                <h4>The engine eats the team</h4>
+                <h3>The engine eats the team</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A custom engine needs constant work for new platforms, GPU features and tools. Halo Studios gave keeping its team focused on games, rather than engines, as a reason to move to Unreal.</dd></div>
                   <div><dt>Ask for</dt><dd>The engine team's headcount and roadmap set against what the next game needs, reviewed every year.</dd></div>
@@ -654,14 +527,14 @@
             <p>The landscape in one table. Unity's two pipelines get a column each because they differ in platforms, features and future.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Version checked</th>
-                    <td>5.8. Epic is targeting Unreal Engine 6 Early Access for the end of 2027.</td>
+                    <td>5.9. Epic is targeting Unreal Engine 6 Early Access for the end of 2027.</td>
                     <td>6.6. 6.3 is the current LTS; 6.7 LTS is due at the end of 2026.</td>
                     <td>6.6, as URP.</td>
-                    <td>4.7, with 4.7.x maintenance releases.</td>
+                    <td>4.8, released December 2026.</td>
                   </tr>
                   <tr>
                     <th scope="row">Made by</th>
@@ -722,7 +595,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp" id="engine-stamp">Checked against the Unreal Engine 5.8 documentation, the Unity 6.6 manual, Unity's pricing and 2026 render pipeline strategy pages, and the Godot 4.7 documentation and licence page, in November 2026. Unreal's royalty terms are as Epic published them in 2024 and 2025; check Epic's current licence page before budgeting.</p>
+            <p class="stamp" id="engine-stamp">Checked against the Unreal Engine 5.8 documentation, the Unity 6.6 manual, Unity's pricing and 2026 render pipeline strategy pages, and the Godot 4.7 documentation and licence page, in November 2026. The Unreal 5.9 and Godot 4.8 entries were updated from their release notes in December 2026. Epic changed its licence that month; news reports say the 5% and 3.5% royalty rates stayed the same, and Epic's own licence page is the one to read before budgeting.</p>
           </section>
 
           <!-- ============ 7. Say it to your AI ============ -->
@@ -730,7 +603,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Engine facts change faster than any model's training data. Good briefs pin the version, ask for sources with dates, and make the AI show its arithmetic. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing an engine for a new project</span></div>
               <pre class="prompt-body">We are choosing an engine for a new game.
 Team: 12 people, 4 programmers who know C# and some C++, no engine programmers.
@@ -750,7 +623,7 @@ Cite the official documentation or pricing page for every platform and licence c
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Version pin</span><span class="use-when">Use at the top of any engine coding request</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, Universal Render Pipeline, Forward+ rendering path. Target: Android phones and Meta Quest 3.
 Do not use Built-In Render Pipeline features such as surface shaders or Built-In-only post-processing. Do not use HDRP components.
@@ -809,7 +682,7 @@ Task: add a soft glow around the lanterns in the courtyard using a URP Volume.</
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="3.1"></a> starts the foundations: what a pixel is, and how an image gets from the GPU to the screen.</p>
+              <p><a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a> starts the foundations: what a pixel is, and how an image gets from the GPU to the screen.</p>
             </div>
           </section>
 
@@ -828,11 +701,14 @@ Task: add a soft glow around the lanterns in the courtyard using a URP Volume.</
               <li><a href="https://www.guerrilla-games.com/decima">Decima</a>, Guerrilla Games.</li>
               <li><a href="https://www.cdprojekt.com/en/media/news/new-witcher-saga-announced-cd-projekt-red-begins-development-on-unreal-engine-5-as-part-of-a-strategic-partnership-with-epic-games/">New Witcher saga announced</a>, CD PROJEKT, 21 March 2022.</li>
               <li><a href="https://news.xbox.com/en-us/2024/10/06/halo-studios-unreal-engine-interview/">Halo Studios interview</a>, Xbox Wire, 6 October 2024.</li>
+              <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes">Unreal Engine 5.9 release notes</a>, Epic Games.</li>
+              <li><a href="https://godotengine.org/releases/4.8/">Godot 4.8 release page</a>, Godot Engine, December 2026.</li>
+              <li><a href="https://www.gamingonlinux.com/2026/12/epic-games-get-more-generous-with-the-new-unreal-engine-5-9-eula/">Epic Games get more generous with the new Unreal Engine 5.9 EULA</a>, GamingOnLinux, December 2026: public source forks, and unchanged royalty rates.</li>
             </ul>
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="02-3-scenes-objects.html" rel="prev"><span class="dir">Previous</span><span class="title">2.3 Scenes, objects and components</span></a><a href="03-1-pixels-displays.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">3.1 Pixels and displays</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -842,7 +718,6 @@ Task: add a soft glow around the lanterns in the courtyard using a URP Volume.</
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

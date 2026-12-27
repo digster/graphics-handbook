@@ -234,8 +234,8 @@
     var layerPlot = svgEl("g", null, svg);
     var layerMarker = svgEl("g", null, svg);
     var handle = svgEl("g", { "aria-label": "Point P", "aria-valuemin": SCREEN.x0, "aria-valuemax": SCREEN.x1 }, svg);
-    var handleRing = svgEl("circle", { r: 13, class: "f-acc-soft s-acc handle-ring" }, handle);
-    var handleDot = svgEl("circle", { r: 6, class: "f-acc" }, handle);
+    svgEl("circle", { r: 13, class: "f-acc-soft s-acc handle-ring" }, handle);
+    svgEl("circle", { r: 6, class: "f-acc" }, handle);
     var handleLabel = svgEl("text", { class: "t-acc t-strong mid", text: "P" }, handle);
 
     var readout = h("div", { class: "demo-readout", "aria-live": "polite" });

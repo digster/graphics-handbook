@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>1.3 The content pipeline · Graphics Handbook</title>
   <meta name="description" content="How art travels from artists' tools into a shipped game: DCC tools, source and cooked assets, baking, FBX, glTF and USD, import, cooking, version control and locking, and automatic validation.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/01-3-content-pipeline.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="1.3 The content pipeline">
+  <meta property="og:description" content="How art travels from artists' tools into a shipped game: DCC tools, source and cooked assets, baking, FBX, glTF and USD, import, cooking, version control and locking, and automatic validation.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/01-3-content-pipeline.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">1.3</span> The content pipeline</h1>
             <p class="lead">Every model and texture in a game starts as a large, editable file in an artist's tool and ships as a small file built for one platform. The content pipeline is the chain of tools, people and checks that turns one into the other for every file in the game, without losing anyone's work.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="1.1">1.1 From idea to gold master</a>, <a class="xref" data-ch="1.2">1.2 Who does what</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="1.4">1.4 Platforms and what they change</a>, <a class="xref" data-ch="2.1">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="6.3">6.3 Texture memory</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="1.1" href="01-1-idea-to-gold.html">1.1 From idea to gold master</a>, <a class="xref" data-ch="1.2" href="01-2-who-does-what.html">1.2 Who does what</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="1.4" href="01-4-platforms.html">1.4 Platforms and what they change</a>, <a class="xref" data-ch="2.1" href="02-1-engine-anatomy.html">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
@@ -96,8 +110,8 @@
 <text class="t-on-acc t-strong mid" x="466" y="54">4</text>
 <text class="t-head" x="482" y="55">UV unwrap</text>
 <rect class="f-surface s-strong" x="461" y="66" width="38" height="38"/><rect class="f-geo-soft s-geo" x="464" y="69" width="20" height="16"/><polygon class="f-geo-soft s-geo" points="487,80 496,80 494,70 489,70"/><rect class="f-geo-soft s-geo" x="464" y="90" width="30" height="5"/><circle class="f-geo-soft s-geo" cx="491" cy="96" r="4"/>
-<text class="t-small t-muted" x="508" y="82">flattened onto</text>
-<text class="t-small t-muted" x="508" y="95.5">a square</text>
+<text class="t-tight t-small t-muted" x="508" y="82">flattened onto</text>
+<text class="t-tight t-small t-muted" x="508" y="95.5">a square</text>
 <line class="s-line" x1="460" y1="114" x2="576" y2="114"/>
 <text class="t-mono t-small" x="460" y="131">lantern.blend</text>
 <text class="t-strong" x="460" y="149">about 1 MB</text>
@@ -113,7 +127,7 @@
 <text class="t-small t-muted" x="654" y="82">detail written</text>
 <text class="t-small t-muted" x="654" y="95.5">into textures</text>
 <line class="s-line" x1="606" y1="114" x2="722" y2="114"/>
-<text class="t-mono t-small" x="606" y="131">normal.png, ao.png</text>
+<text class="t-tight t-mono t-small" x="606" y="131">normal.png, ao.png</text>
 <text class="t-strong" x="606" y="149">10s of MB each</text>
 <text class="t-small t-muted" x="606" y="168">3D artist</text>
 </g>
@@ -124,8 +138,8 @@
 <text class="t-on-acc t-strong mid" x="758" y="54">6</text>
 <text class="t-head" x="774" y="55">Texture</text>
 <circle class="s-strong" cx="772" cy="69" r="3"/><polygon class="f-solid s-strong" points="762,80 782,80 778,73 766,73"/><rect class="f-lit-soft s-strong" x="764" y="80" width="16" height="20"/><rect class="f-solid s-strong" x="761" y="100" width="22" height="5"/><circle class="f-lit" cx="772" cy="90" r="3.2"/>
-<text class="t-small t-muted" x="800" y="82">painted maps,</text>
-<text class="t-small t-muted" x="800" y="95.5">4096 × 4096</text>
+<text class="t-tight t-small t-muted" x="800" y="82">painted maps,</text>
+<text class="t-tight t-small t-muted" x="800" y="95.5">4096 × 4096</text>
 <line class="s-line" x1="752" y1="114" x2="868" y2="114"/>
 <text class="t-mono t-small" x="752" y="131">lantern.spp</text>
 <text class="t-strong" x="752" y="149">100s of MB</text>
@@ -140,19 +154,19 @@
 <text class="t-small t-muted" x="182" y="297.5">checked by validation</text><line class="s-line" x1="182" y1="316" x2="332" y2="316"/><text class="t-mono t-small" x="182" y="333">engine asset + ID</text><text class="t-strong" x="182" y="351">a few MB</text><text class="t-small t-muted" x="182" y="370">technical artist</text></g>
 <g><rect class="f-surface s-strong" x="352" y="238" width="360" height="150" rx="6"/><circle class="f-acc" cx="368" cy="256" r="10"/><text class="t-on-acc t-strong mid" x="368" y="260">9</text><text class="t-head" x="384" y="261">Cook, per platform</text></g>
 <rect class="f-acc-soft s-acc" x="362" y="272" width="108" height="80" rx="4"/>
-<text class="t-strong" x="370" y="290">PC and consoles</text>
+<text class="t-tight t-strong" x="370" y="290">PC and consoles</text>
 <text class="t-mono t-small" x="370" y="307">2048², BC7</text>
 <text class="t-small t-muted" x="370" y="322">3 maps + mesh</text>
 <text class="t-strong t-acc" x="370" y="342">about 16 MB</text>
 <rect class="f-acc-soft s-acc" x="478" y="272" width="108" height="80" rx="4"/>
 <text class="t-strong" x="486" y="290">Phone</text>
-<text class="t-mono t-small" x="486" y="307">1024², ASTC 6×6</text>
-<text class="t-small t-muted" x="486" y="322">3 maps + mesh</text>
+<text class="t-tight t-mono t-small" x="486" y="307">1024², ASTC 6×6</text>
+<text class="t-tight t-small t-muted" x="486" y="322">3 maps + mesh</text>
 <text class="t-strong t-acc" x="486" y="342">about 2 MB</text>
 <rect class="f-acc-soft s-acc" x="594" y="272" width="108" height="80" rx="4"/>
 <text class="t-strong" x="602" y="290">Low-end phone</text>
-<text class="t-mono t-small" x="602" y="307">512², ASTC 8×8</text>
-<text class="t-small t-muted" x="602" y="322">3 maps + mesh</text>
+<text class="t-tight t-mono t-small" x="602" y="307">512², ASTC 8×8</text>
+<text class="t-tight t-small t-muted" x="602" y="322">3 maps + mesh</text>
 <text class="t-strong t-acc" x="602" y="342">about 0.6 MB</text>
 <text class="t-small t-muted" x="362" y="370">build machines, on every change or overnight</text>
 <g><rect class="f-surface s-strong" x="722" y="238" width="156" height="150" rx="6"/><circle class="f-acc" cx="738" cy="256" r="10"/><text class="t-on-acc t-strong mid" x="738" y="260">10</text><text class="t-head" x="754" y="261">Package</text><text class="t-small t-muted" x="732" y="284">packed with every</text>
@@ -192,6 +206,12 @@
                 <p>A pipeline lets both exist, keeps them in step, and catches mistakes before they reach a build the whole team depends on.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="A long marked-up draft page with an arrow to three finished layouts: a wide print page, a website and a phone screen."><rect class="f-surface s-strong" x="34" y="20" width="86" height="116" rx="3"/><line class="s-muted" x1="44" y1="34" x2="104" y2="34"/><line class="s-muted" x1="44" y1="45" x2="110" y2="45"/><line class="s-muted" x1="44" y1="56" x2="94" y2="56"/><line class="s-muted" x1="44" y1="67" x2="110" y2="67"/><line class="s-muted" x1="44" y1="78" x2="102" y2="78"/><line class="s-muted" x1="44" y1="89" x2="84" y2="89"/><line class="s-muted" x1="44" y1="100" x2="110" y2="100"/><line class="s-muted" x1="44" y1="111" x2="106" y2="111"/><line class="s-muted" x1="44" y1="122" x2="74" y2="122"/><path class="s-pix w2" d="M44,45 q30,-9 60,0"/><path class="s-pix w2" d="M60,78 q20,8 44,0"/><circle class="f-pix" cx="110" cy="30" r="5"/><line class="s-muted w15" x1="136" y1="78" x2="179" y2="78"/><polygon class="f-muted" points="186,78 179,81.5 179,74.5"/><rect class="f-geo-soft s-geo" x="206" y="28" width="82" height="100" rx="3"/><line class="s-geo" x1="214" y1="60" x2="232" y2="60"/><line class="s-geo" x1="214" y1="70" x2="232" y2="70"/><line class="s-geo" x1="214" y1="80" x2="232" y2="80"/><line class="s-geo" x1="214" y1="90" x2="232" y2="90"/><line class="s-geo" x1="214" y1="100" x2="232" y2="100"/><line class="s-geo" x1="214" y1="110" x2="232" y2="110"/><line class="s-geo" x1="239" y1="60" x2="257" y2="60"/><line class="s-geo" x1="239" y1="70" x2="257" y2="70"/><line class="s-geo" x1="239" y1="80" x2="257" y2="80"/><line class="s-geo" x1="239" y1="90" x2="257" y2="90"/><line class="s-geo" x1="239" y1="100" x2="257" y2="100"/><line class="s-geo" x1="239" y1="110" x2="257" y2="110"/><line class="s-geo" x1="264" y1="60" x2="282" y2="60"/><line class="s-geo" x1="264" y1="70" x2="282" y2="70"/><line class="s-geo" x1="264" y1="80" x2="282" y2="80"/><line class="s-geo" x1="264" y1="90" x2="282" y2="90"/><line class="s-geo" x1="264" y1="100" x2="282" y2="100"/><line class="s-geo" x1="264" y1="110" x2="282" y2="110"/><rect class="f-geo" x="214" y="36" width="66" height="14" rx="1"/><rect class="f-acc-soft s-acc" x="310" y="48" width="84" height="60" rx="3"/><rect class="f-acc" x="316" y="54" width="72" height="14" rx="1"/><line class="s-acc" x1="316" y1="78" x2="360" y2="78"/><line class="s-acc" x1="316" y1="87" x2="360" y2="87"/><line class="s-acc" x1="316" y1="96" x2="360" y2="96"/><rect class="f-lit-soft s-lit" x="420" y="50" width="32" height="58" rx="6"/><rect class="f-lit" x="425" y="58" width="22" height="12" rx="1"/><line class="s-lit" x1="425" y1="78" x2="447" y2="78"/><line class="s-lit" x1="425" y1="86" x2="447" y2="86"/><line class="s-lit" x1="425" y1="94" x2="447" y2="94"/><text class="mid t-small t-muted" x="77" y="154">the draft</text><text class="mid t-strong t-small" x="77" y="171">sculpt, source files</text><text class="mid t-small t-muted" x="330" y="154">print, web, phone</text><text class="mid t-strong t-small" x="330" y="171">PC, console, mobile builds</text></svg>
+              </div>
+              <figcaption><b>One draft, three layouts.</b> The full version is kept and never shipped. Each platform gets its own, cut to fit.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>The pipeline decides how fast your team can iterate and how often the build breaks. Models arriving at the wrong size, missing textures, overwritten work and a failed nightly build are all pipeline failures, cheap to prevent and expensive to chase. The pipeline is also where <a class="term" data-term="ai-generated-asset" data-forward href="glossary.html#ai-generated-asset">AI-generated assets</a> either get checked or slip into the game unchecked.</p>
@@ -201,7 +221,7 @@
           <!-- ============ 3. How it works ============ -->
           <section class="beat" id="how" data-beat="how">
             <h2 class="beat-title"><span class="beat-num">3</span> How it works</h2>
-            <p>Follow the lantern from the first sketch to the shipped game. There are eight steps, and the roles named here are covered in <a class="xref" data-ch="1.2">1.2 Who does what</a>.</p>
+            <p>Follow the lantern from the first sketch to the shipped game. There are eight steps, and the roles named here are covered in <a class="xref" data-ch="1.2" href="01-2-who-does-what.html">1.2 Who does what</a>.</p>
 
             <div class="step">
               <h3 class="step-title" id="dcc-tools"><span class="step-num">1</span> Artists' tools and source files</h3>
@@ -226,7 +246,7 @@
                       <rect class="f-surface s-acc dash" x="190" y="158" width="164" height="40" rx="8"/><text class="t-strong" x="202" y="175">Blender</text><text class="t-small t-muted" x="202" y="190">free and open source</text>
 
                       <rect class="f-surface s-strong" x="368" y="62" width="164" height="40" rx="8"/><text class="t-strong" x="380" y="79">Houdini</text><text class="t-small t-muted" x="380" y="94">SideFX</text>
-                      <rect class="f-surface s-strong" x="368" y="110" width="164" height="40" rx="8"/><text class="t-strong" x="380" y="127">Substance 3D Designer</text><text class="t-small t-muted" x="380" y="142">Adobe · procedural materials</text>
+                      <rect class="f-surface s-strong" x="368" y="110" width="164" height="40" rx="8"/><text class="t-strong" x="380" y="127">Substance 3D Designer</text><text class="t-tight t-small t-muted" x="380" y="142">Adobe · procedural materials</text>
 
                       <rect class="f-surface s-strong" x="546" y="62" width="164" height="40" rx="8"/><text class="t-strong" x="558" y="79">Substance 3D Painter</text><text class="t-small t-muted" x="558" y="94">Adobe</text>
                       <rect class="f-surface s-acc dash" x="546" y="110" width="164" height="40" rx="8"/><text class="t-strong" x="558" y="127">Blender</text><text class="t-small t-muted" x="558" y="142">built-in baking</text>
@@ -253,7 +273,13 @@
             <div class="step">
               <h3 class="step-title" id="high-to-low"><span class="step-num">2</span> From sculpt to game mesh</h3>
               <p>Fine detail is easiest to sculpt with millions of polygons, far more than a game can draw for one prop. A game version of the lantern might have around 8,000 <a class="term" data-term="triangle" data-forward href="glossary.html#triangle">triangles</a>, and further away it switches to simpler versions still (<a class="term" data-term="lod" data-forward href="glossary.html#lod">level of detail</a>, chapter 4.5).</p>
-              <p><dfn class="term" data-term="retopology">Retopology</dfn> builds that light <a class="term" data-term="mesh" data-forward href="glossary.html#mesh">mesh</a> over the sculpt, by hand or with automatic tools, with edges placed where the shape and any animation need them. The artist then unwraps it: cuts the surface along seams and flattens it onto a square, so that every triangle gets its own area of a 2D texture. That gives each corner of the mesh its <a class="term" data-term="uv" data-forward href="glossary.html#uv">UV coordinates</a>. Chapter <a class="xref" data-ch="6.1">6.1 Textures and UVs</a> covers unwrapping in depth.</p>
+              <p><dfn class="term" data-term="retopology">Retopology</dfn> builds that light <a class="term" data-term="mesh" data-forward href="glossary.html#mesh">mesh</a> over the sculpt, by hand or with automatic tools, with edges placed where the shape and any animation need them. The artist then unwraps it: cuts the surface along seams and flattens it onto a square, so that every triangle gets its own area of a 2D texture. That gives each corner of the mesh its <a class="term" data-term="uv" data-forward href="glossary.html#uv">UV coordinates</a>. Chapter <a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a> covers unwrapping in depth.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 196" role="img" aria-label="Four stages of one lantern top: a dense sculpt of two million polygons, a light mesh of 8,000 triangles, the same mesh cut and laid flat in a square, and the baked normal map in that layout."><path class="f-geo-soft s-geo w15" d="M20,118 C24,58 50,30 78,30 C106,30 132,58 136,118 z"/><path class="s-geo" d="M25.3,118 Q35.8,60 78,30"/><path class="s-geo" d="M30.5,118 Q40.0,60 78,30"/><path class="s-geo" d="M35.8,118 Q44.3,60 78,30"/><path class="s-geo" d="M41.1,118 Q48.5,60 78,30"/><path class="s-geo" d="M46.4,118 Q52.7,60 78,30"/><path class="s-geo" d="M51.6,118 Q56.9,60 78,30"/><path class="s-geo" d="M56.9,118 Q61.1,60 78,30"/><path class="s-geo" d="M62.2,118 Q65.3,60 78,30"/><path class="s-geo" d="M67.5,118 Q69.6,60 78,30"/><path class="s-geo" d="M72.7,118 Q73.8,60 78,30"/><path class="s-geo" d="M78.0,118 Q78.0,60 78,30"/><path class="s-geo" d="M83.3,118 Q82.2,60 78,30"/><path class="s-geo" d="M88.5,118 Q86.4,60 78,30"/><path class="s-geo" d="M93.8,118 Q90.7,60 78,30"/><path class="s-geo" d="M99.1,118 Q94.9,60 78,30"/><path class="s-geo" d="M104.4,118 Q99.1,60 78,30"/><path class="s-geo" d="M109.6,118 Q103.3,60 78,30"/><path class="s-geo" d="M114.9,118 Q107.5,60 78,30"/><path class="s-geo" d="M120.2,118 Q111.7,60 78,30"/><path class="s-geo" d="M125.5,118 Q116.0,60 78,30"/><path class="s-geo" d="M130.7,118 Q120.2,60 78,30"/><line class="s-geo" x1="20.1" y1="110.7" x2="135.9" y2="110.7"/><line class="s-geo" x1="20.5" y1="103.3" x2="135.5" y2="103.3"/><line class="s-geo" x1="21.3" y1="96" x2="134.7" y2="96"/><line class="s-geo" x1="22.4" y1="88.7" x2="133.6" y2="88.7"/><line class="s-geo" x1="24" y1="81.3" x2="132" y2="81.3"/><line class="s-geo" x1="26" y1="74" x2="130" y2="74"/><line class="s-geo" x1="28.7" y1="66.7" x2="127.3" y2="66.7"/><line class="s-geo" x1="32" y1="59.3" x2="124" y2="59.3"/><line class="s-geo" x1="36.2" y1="52" x2="119.8" y2="52"/><line class="s-geo" x1="41.6" y1="44.7" x2="114.4" y2="44.7"/><line class="s-geo" x1="48.9" y1="37.3" x2="107.1" y2="37.3"/><path class="f-geo-soft s-geo w15" d="M204,118 C208,58 234,30 262,30 C290,30 316,58 320,118 z"/><path class="s-geo" d="M227.2,118 Q234.2,60 262,30"/><path class="s-geo" d="M250.4,118 Q252.7,60 262,30"/><path class="s-geo" d="M273.6,118 Q271.3,60 262,30"/><path class="s-geo" d="M296.8,118 Q289.8,60 262,30"/><line class="s-geo" x1="206.4" y1="88.7" x2="317.6" y2="88.7"/><line class="s-geo" x1="216" y1="59.3" x2="308" y2="59.3"/><rect class="f-sunken s-strong" x="388" y="26" width="120" height="96" rx="1"/><polygon class="f-geo-soft s-geo" points="396,112 421,112 408.5,38"/><polygon class="f-geo-soft s-geo" points="423,112 448,112 435.5,38"/><polygon class="f-geo-soft s-geo" points="450,112 475,112 462.5,38"/><polygon class="f-geo-soft s-geo" points="477,112 502,112 489.5,38"/><rect class="f-sunken s-strong" x="572" y="26" width="120" height="96" rx="1"/><polygon class="f-acc" points="580,112 605,112 592.5,38"/><polygon class="f-acc" points="607,112 632,112 619.5,38"/><polygon class="f-acc" points="634,112 659,112 646.5,38"/><polygon class="f-acc" points="661,112 686,112 673.5,38"/><line class="s-surface" x1="586" y1="96" x2="600" y2="96"/><line class="s-surface" x1="586" y1="78" x2="600" y2="78"/><line class="s-surface" x1="613" y1="96" x2="627" y2="96"/><line class="s-surface" x1="613" y1="78" x2="627" y2="78"/><line class="s-surface" x1="640" y1="96" x2="654" y2="96"/><line class="s-surface" x1="640" y1="78" x2="654" y2="78"/><line class="s-surface" x1="667" y1="96" x2="681" y2="96"/><line class="s-surface" x1="667" y1="78" x2="681" y2="78"/><line class="s-muted w15" x1="146" y1="80" x2="187" y2="80"/><polygon class="f-muted" points="194,80 187,83.5 187,76.5"/><line class="s-muted w15" x1="330" y1="80" x2="371" y2="80"/><polygon class="f-muted" points="378,80 371,83.5 371,76.5"/><line class="s-muted w15" x1="518" y1="80" x2="555" y2="80"/><polygon class="f-muted" points="562,80 555,83.5 555,76.5"/><text class="mid t-strong t-small" x="78" y="150">sculpt</text><text class="mid t-small t-muted" x="78" y="167">2 million polygons</text><text class="mid t-strong t-small" x="262" y="150">retopology</text><text class="mid t-small t-muted" x="262" y="167">8,000 triangles</text><text class="mid t-strong t-small" x="448" y="150">unwrap</text><text class="mid t-small t-muted" x="448" y="167">cut and laid flat</text><text class="mid t-strong t-small" x="632" y="150">bake</text><text class="mid t-small t-muted" x="632" y="167">detail as a normal map</text></svg>
+                </div>
+                <figcaption><b>Millions of polygons become a texture.</b> The game mesh keeps the outline. Everything finer is baked into a normal map laid out by its UVs.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -272,7 +298,7 @@
                     <line class="s-ink w2" x1="40" y1="150" x2="500" y2="150"/>
                     <line class="s-acc w15 dash" x1="40" y1="108" x2="500" y2="108"/>
                     <text class="t-acc t-small t-strong end" x="500" y="100">cage: where rays start</text>
-                    <text class="t-geo t-small t-strong" x="420" y="186">high-poly sculpt</text>
+                    <text class="t-tight t-geo t-small t-strong" x="420" y="186">high-poly sculpt</text>
                     <text class="t-small t-strong" x="512" y="154">low-poly</text>
                     <text class="t-small t-strong" x="512" y="168">mesh</text>
                     <g>
@@ -330,101 +356,27 @@
               <p><dfn class="term" data-term="fbx">FBX</dfn> is Autodesk's exchange format. It carries meshes, materials, skeletons, animation, cameras and lights, and almost every DCC tool writes it. Autodesk's own documentation says the file format is not documented, so programs read and write it through Autodesk's FBX SDK.</p>
               <p><dfn class="term" data-term="gltf">glTF</dfn> is an open standard from the Khronos Group, published as ISO/IEC 12113:2022. It describes meshes, PBR materials, skins and animation in a JSON file with binary data alongside, or packs everything into one <code>.glb</code> file. Its specification fixes the units and axes: metres, with Y pointing up.</p>
               <p><dfn class="term" data-term="usd">USD</dfn> (Universal Scene Description) came from Pixar and is <a class="term" data-term="open-source" data-forward href="glossary.html#open-source">open source</a>. It is built for assembling large scenes from many files: layers stack changes on top of each other without editing the originals, references pull assets in, and variants pack alternatives into one asset. The Alliance for OpenUSD, founded by Pixar, Adobe, Apple, Autodesk and NVIDIA, published its Core Specification 1.0 in December 2025.</p>
-              <figure>
-                <div class="fig-frame">
-                  <svg class="dg is-wide" viewBox="0 0 900 418" role="img" aria-label="A comparison of FBX, glTF 2.0 and USD. All three carry meshes, skeletons, animation and blend shapes. FBX has basic materials, cameras and lights, units and up axis that vary by file, no layering, and an undocumented format read through Autodesk's SDK. glTF has PBR materials, cameras with lights by extension, fixed metres and Y up, no layering, and an open ISO standard. USD has shading networks, cameras and lights, units stored per stage, layers and variants as its core strength, and an open-source implementation with Core Specification 1.0.">
-<rect class="f-sunken s-strong" x="200" y="12" width="218" height="46" rx="6"/>
-<text class="t-head" x="212" y="32">FBX</text>
-<text class="t-small t-muted" x="212" y="49">Autodesk · .fbx</text>
-<rect class="f-sunken s-strong" x="428" y="12" width="218" height="46" rx="6"/>
-<text class="t-head" x="440" y="32">glTF 2.0</text>
-<text class="t-small t-muted" x="440" y="49">Khronos · .gltf, .glb</text>
-<rect class="f-sunken s-strong" x="656" y="12" width="218" height="46" rx="6"/>
-<text class="t-head" x="668" y="32">USD</text>
-<text class="t-small t-muted" x="668" y="49">Pixar and AOUSD · .usda, .usdc, .usdz</text>
-<rect class="f-sunken" x="12" y="66" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="85">Meshes, UVs, normals</text>
-<circle class="f-acc" cx="214" cy="80.5" r="6"/>
-<text class="t-small" x="228" y="85">yes</text>
-<circle class="f-acc" cx="442" cy="80.5" r="6"/>
-<text class="t-small" x="456" y="85">yes</text>
-<circle class="f-acc" cx="670" cy="80.5" r="6"/>
-<text class="t-small" x="684" y="85">yes</text>
-<text class="t-strong t-small" x="20" y="114">Materials</text>
-<circle class="s-acc w15" cx="214" cy="109.5" r="6"/><path class="f-acc" d="M214,103.5 A6,6 0 0 0 214,115.5 Z"/>
-<text class="t-small" x="228" y="114">basic, with texture links</text>
-<circle class="f-acc" cx="442" cy="109.5" r="6"/>
-<text class="t-small" x="456" y="114">PBR metal and roughness</text>
-<circle class="f-acc" cx="670" cy="109.5" r="6"/>
-<text class="t-small" x="684" y="114">shading networks</text>
-<rect class="f-sunken" x="12" y="124" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="143">Skeletons and skinning</text>
-<circle class="f-acc" cx="214" cy="138.5" r="6"/>
-<text class="t-small" x="228" y="143">yes</text>
-<circle class="f-acc" cx="442" cy="138.5" r="6"/>
-<text class="t-small" x="456" y="143">yes</text>
-<circle class="f-acc" cx="670" cy="138.5" r="6"/>
-<text class="t-small" x="684" y="143">yes</text>
-<text class="t-strong t-small" x="20" y="172">Animation</text>
-<circle class="f-acc" cx="214" cy="167.5" r="6"/>
-<text class="t-small" x="228" y="172">yes</text>
-<circle class="f-acc" cx="442" cy="167.5" r="6"/>
-<text class="t-small" x="456" y="172">yes</text>
-<circle class="f-acc" cx="670" cy="167.5" r="6"/>
-<text class="t-small" x="684" y="172">yes</text>
-<rect class="f-sunken" x="12" y="182" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="201">Blend shapes</text>
-<circle class="f-acc" cx="214" cy="196.5" r="6"/>
-<text class="t-small" x="228" y="201">yes</text>
-<circle class="f-acc" cx="442" cy="196.5" r="6"/>
-<text class="t-small" x="456" y="201">yes, as morph targets</text>
-<circle class="f-acc" cx="670" cy="196.5" r="6"/>
-<text class="t-small" x="684" y="201">yes</text>
-<text class="t-strong t-small" x="20" y="230">Cameras and lights</text>
-<circle class="f-acc" cx="214" cy="225.5" r="6"/>
-<text class="t-small" x="228" y="230">both</text>
-<circle class="s-acc w15" cx="442" cy="225.5" r="6"/><path class="f-acc" d="M442,219.5 A6,6 0 0 0 442,231.5 Z"/>
-<text class="t-small" x="456" y="230">cameras; lights by extension</text>
-<circle class="f-acc" cx="670" cy="225.5" r="6"/>
-<text class="t-small" x="684" y="230">both</text>
-<rect class="f-sunken" x="12" y="240" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="259">Units and up axis</text>
-<circle class="s-acc w15" cx="214" cy="254.5" r="6"/><path class="f-acc" d="M214,248.5 A6,6 0 0 0 214,260.5 Z"/>
-<text class="t-small" x="228" y="259">stored per file, differ by tool</text>
-<circle class="f-acc" cx="442" cy="254.5" r="6"/>
-<text class="t-small" x="456" y="259">fixed: metres, Y up</text>
-<circle class="s-acc w15" cx="670" cy="254.5" r="6"/><path class="f-acc" d="M670,248.5 A6,6 0 0 0 670,260.5 Z"/>
-<text class="t-small" x="684" y="259">stored per stage</text>
-<text class="t-strong t-small" x="20" y="288">Layers and variants</text>
-<circle class="s-strong w15" cx="214" cy="283.5" r="6"/>
-<text class="t-small" x="228" y="288">no</text>
-<circle class="s-strong w15" cx="442" cy="283.5" r="6"/>
-<text class="t-small" x="456" y="288">no</text>
-<circle class="f-acc" cx="670" cy="283.5" r="6"/>
-<text class="t-small" x="684" y="288">its core strength</text>
-<rect class="f-sunken" x="12" y="298" width="876" height="29"/>
-<text class="t-strong t-small" x="20" y="317">Specification</text>
-<circle class="s-acc w15" cx="214" cy="312.5" r="6"/><path class="f-acc" d="M214,306.5 A6,6 0 0 0 214,318.5 Z"/>
-<text class="t-small" x="228" y="317">undocumented; Autodesk SDK</text>
-<circle class="f-acc" cx="442" cy="312.5" r="6"/>
-<text class="t-small" x="456" y="317">open, ISO/IEC 12113:2022</text>
-<circle class="f-acc" cx="670" cy="312.5" r="6"/>
-<text class="t-small" x="684" y="317">open source; Core Spec 1.0</text>
-<line class="s-strong" x1="12" y1="331" x2="888" y2="331"/>
-<text class="t-strong t-small" x="20" y="351">Typical use</text>
-<text class="t-small" x="212" y="351">The hand-off from DCC tools;</text>
-<text class="t-small" x="212" y="365">all three engines read it</text>
-<text class="t-small" x="440" y="351">Compact delivery; Godot's</text>
-<text class="t-small" x="440" y="365">recommended format; the web</text>
-<text class="t-small" x="668" y="351">Assembling big scenes across</text>
-<text class="t-small" x="668" y="365">tools, people and departments</text>
-<circle class="f-acc" cx="26" cy="387" r="6"/><text class="t-small t-muted" x="38" y="391">yes</text>
-<circle class="s-acc w15" cx="86" cy="387" r="6"/><path class="f-acc" d="M86,381 A6,6 0 0 0 86,393 Z"/><text class="t-small t-muted" x="98" y="391">partly or with limits</text>
-<circle class="s-strong w15" cx="232" cy="387" r="6"/><text class="t-small t-muted" x="244" y="391">no</text>
-                  </svg>
-                </div>
-                <figcaption><b>What each export format carries.</b> FBX is the everyday hand-off from DCC tools, glTF is a compact, fully specified delivery format, and USD is for assembling big scenes from many people's files. The row that causes the most day-to-day trouble is units and <a class="term" data-term="up-axis" data-forward href="glossary.html#up-axis">up axis</a>: FBX files differ by tool, which is where wrongly sized and rotated imports come from.</figcaption>
-              </figure>
+              <figure class="is-text">
+              <div class="table-wrap">
+                <table class="fig-table">
+                  <caption>What each export format carries</caption>
+                  <thead><tr><td></td><th scope="col">FBX<small>Autodesk · .fbx</small></th><th scope="col">glTF 2.0<small>Khronos · .gltf, .glb</small></th><th scope="col">USD<small>Pixar and AOUSD · .usda, .usdc, .usdz</small></th></tr></thead>
+                  <tbody>
+                  <tr><th scope="row">Meshes, UVs, normals</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td></tr>
+                  <tr><th scope="row">Materials</th><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> basic, with texture links</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> PBR metal and roughness</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> shading networks</td></tr>
+                  <tr><th scope="row">Skeletons and skinning</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td></tr>
+                  <tr><th scope="row">Animation</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td></tr>
+                  <tr><th scope="row">Blend shapes</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes, as morph targets</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> Yes</td></tr>
+                  <tr><th scope="row">Cameras and lights</th><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> both</td><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> cameras; lights by extension</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> both</td></tr>
+                  <tr><th scope="row">Units and up axis</th><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> stored per file, differ by tool</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> fixed: metres, Y up</td><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> stored per stage</td></tr>
+                  <tr><th scope="row">Layers and variants</th><td><span class="mark" data-mark="no" aria-hidden="true"></span> No</td><td><span class="mark" data-mark="no" aria-hidden="true"></span> No</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> its core strength</td></tr>
+                  <tr><th scope="row">Specification</th><td><span class="mark" data-mark="part"><span class="visually-hidden">partly</span></span> undocumented; Autodesk SDK</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> open, ISO/IEC 12113:2022</td><td><span class="mark" data-mark="yes"><span class="visually-hidden">yes</span></span> open source; Core Spec 1.0</td></tr>
+                  <tr><th scope="row">Typical use</th><td>The hand-off from DCC tools; all three engines read it</td><td>Compact delivery; Godot's recommended format; the web</td><td>Assembling big scenes across tools, people and departments</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figcaption><b>What each export format carries.</b> FBX is the everyday hand-off from DCC tools, glTF is a compact, fully specified delivery format, and USD is for assembling big scenes from many people's files. The row that causes the most day-to-day trouble is units and <a class="term" data-term="up-axis" data-forward href="glossary.html#up-axis">up axis</a>: FBX files differ by tool, which is where wrongly sized and rotated imports come from.</figcaption>
+            </figure>
               <p>The export settings matter as much as the format: which unit the scene uses, which axis is up, which objects to include, whether to triangulate, how to treat smoothing. Studios write these down as export presets so that every artist exports the same way.</p>
             </div>
 
@@ -523,7 +475,7 @@
 <text class="t-acc t-strong mid" x="826" y="276">0.09 MB</text>
                   </svg>
                 </div>
-                <figcaption><b>One source, many cooked outputs.</b> An example cook of the lantern's colour map. Each platform gets a resolution that suits its memory and a compression format its GPU reads directly: <a class="term" data-term="bc7" data-forward href="glossary.html#bc7">BC7</a> on PCs and consoles, <a class="term" data-term="astc" data-forward href="glossary.html#astc">ASTC</a> on phones. Sizes include the full chain of smaller copies GPUs use for distant surfaces. Chapter <a class="xref" data-ch="6.3">6.3 Texture memory</a> explains the formats.</figcaption>
+                <figcaption><b>One source, many cooked outputs.</b> An example cook of the lantern's colour map. Each platform gets a resolution that suits its memory and a compression format its GPU reads directly: <a class="term" data-term="bc7" data-forward href="glossary.html#bc7">BC7</a> on PCs and consoles, <a class="term" data-term="astc" data-forward href="glossary.html#astc">ASTC</a> on phones. Sizes include the full chain of smaller copies GPUs use for distant surfaces. Chapter <a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a> explains the formats.</figcaption>
               </figure>
               <p>Cooking is slow, so engines cache what it produces. Unreal keeps the results in a <dfn class="term" data-term="derived-data-cache">derived data cache</dfn> (DDC); a shared DDC means that once one person or build machine has processed an asset, nobody else repeats the work. Unity Accelerator plays the same role for Unity, storing import results, compiled shaders and compressed textures for the whole team.</p>
               <p>Finally the cooked content is packed into a <dfn class="term" data-term="build">build</dfn>: a runnable copy of the game for one platform, made of compiled code plus a few large files of cooked assets. Unreal's packaging runs build, cook, stage and package in turn and writes <code>.pak</code> files, alongside <code>.utoc</code> and <code>.ucas</code> containers for its newer loader. Godot exports a <code>.pck</code> file. Unity puts content in the player build, and content loaded separately ships as AssetBundles, usually managed through the Addressables package.</p>
@@ -651,7 +603,7 @@
 
                     <path class="s-pix w15" d="M4,34 V194"/>
                     <path class="s-pix w15" d="M467,260 V292 H4 V200" marker-end="url(#val-arr-p)"/>
-                    <text class="t-small t-pix t-strong" x="480" y="285">fail: a report goes back to whoever submitted it, naming the rule and the asset</text>
+                    <text class="t-tight t-small t-pix t-strong" x="480" y="285">fail: a report goes back to whoever submitted it, naming the rule and the asset</text>
                   </svg>
                 </div>
                 <figcaption><b>An automated gate in front of the build.</b> Every asset, whoever or whatever made it, passes the same checks before it can be cooked. AI-generated assets add a few checks of their own, starting with a record of where they came from. Failures go back to the person who submitted the asset, with the rule that failed.</figcaption>
@@ -689,7 +641,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Pipeline failures usually show up as art problems. Their cause is almost always a setting, a missing check or a missing lock. These six turn up on most projects.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-wrong-size">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A doorway and a person beside a lantern far taller than both.">
                     <rect class="f-sunken s-strong" x="22" y="58" width="34" height="62"/>
@@ -704,13 +656,13 @@
                     <text class="t-small t-pix t-strong" x="208" y="64">×100</text>
                   </svg>
                 </div>
-                <h4>Wrong size</h4>
+                <h3>Wrong size</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The DCC tool and the engine disagree about units, often centimetres against metres, so models arrive 100 times too big or too small.</dd></div>
                   <div><dt>Ask for</dt><dd>One export preset per tool with the unit stated, and a validation check that flags props whose size is outside a sensible range.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-lying-on-its-side">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A lantern lying on its side on the floor, with a dashed outline showing where it should stand upright.">
                     <g class="dash">
@@ -728,13 +680,13 @@
                     <text class="t-small t-muted" x="14" y="24">Z up or Y up?</text>
                   </svg>
                 </div>
-                <h4>Lying on its side</h4>
+                <h3>Lying on its side</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>One tool treats Z as up and the other treats Y as up, and the export did not convert, so every model arrives rotated by 90 degrees.</dd></div>
                   <div><dt>Ask for</dt><dd>The axis settings in the export preset and the importer, fixed once at the source rather than by rotating objects in each level.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-bake-artefacts">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A baked metal plate with dark smears along one edge and a rivet that appears doubled.">
                     <rect class="f-acc-soft s-strong" x="40" y="14" width="160" height="104"/>
@@ -746,13 +698,13 @@
                     <polygon class="f-shade" fill-opacity="0.4" points="120,118 132,96 144,118"/>
                   </svg>
                 </div>
-                <h4>Bake artefacts</h4>
+                <h3>Bake artefacts</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The cage or ray distance is wrong, so rays miss the sculpt or hit the wrong part of it; or the map was baked with a different tangent basis from the one the engine uses.</dd></div>
                   <div><dt>Ask for</dt><dd>The baker's cage settings and the engine's normal map settings side by side, and a shared baking preset that matches the engine.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-overwritten-work">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two copies of the same file, one from Ana and one from Ben, collide; Ben's copy is crossed out.">
                     <path class="f-acc-soft s-acc" d="M30,22 H82 L96,36 V104 H30 Z"/>
@@ -763,13 +715,13 @@
                     <path class="s-muted w15" d="M100,64 H138"/>
                   </svg>
                 </div>
-                <h4>Overwritten work</h4>
+                <h3>Overwritten work</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Two people edited the same binary file without a lock. Only one version can be kept.</dd></div>
                   <div><dt>Ask for</dt><dd>Every binary file type marked lockable or exclusive-checkout in version control, set up before work starts, and a rule for who may break a lock.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-missing-textures-or-links">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A lantern drawn in a pink and white checkerboard, the placeholder engines show for a missing texture.">
                     <defs>
@@ -784,13 +736,13 @@
                     <rect class="s-strong" x="90" y="98" width="60" height="14"/>
                   </svg>
                 </div>
-                <h4>Missing textures or links</h4>
+                <h3>Missing textures or links</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A file was moved or renamed outside the editor, so the asset database lost track of it, or it was never submitted to version control.</dd></div>
                   <div><dt>Ask for</dt><dd>Moves and renames done inside the editor only, and a CI check that fails the build on any reference to a missing asset.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-works-on-my-machine">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A build pipeline of sync, cook and package where the cook step has failed with a missing file.">
                     <rect class="f-surface s-strong" x="14" y="30" width="58" height="34" rx="5"/>
@@ -804,7 +756,7 @@
                     <text class="t-mono t-small t-pix mid" x="120" y="112">missing: T_Lantern_N</text>
                   </svg>
                 </div>
-                <h4>Works on my machine</h4>
+                <h3>Works on my machine</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The change relied on a file that exists on one artist's machine but was never submitted, or on stale cached data. The build machine starts clean and fails.</dd></div>
                   <div><dt>Ask for</dt><dd>A cook on CI for every submitted change, so the failure reaches the person who caused it the same day, before the rest of the team syncs it.</dd></div>
@@ -820,7 +772,7 @@
             <p>All three engines follow the same pipeline: import, cache, cook, package. They differ in which formats they read natively, what they keep in version control and how teams share processed data.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Model formats</th>
@@ -875,7 +827,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Pipeline work suits AI agents well: it is code, rules and scripts more than art. Good briefs name the engine and version control, give the rules as numbers, and say where the check must run.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when you want an automatic asset check</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8. Version control: Perforce. Build machines cook PC, PS5 and Xbox Series X|S every night.
 
@@ -893,7 +845,7 @@ Use the Data Validation plugin so the rules run on save and with -run=DataValida
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when imported models arrive at the wrong size or angle</span></div>
               <pre class="prompt-body">Since we moved prop modelling from Maya to Blender, new props import into Unity 6 with a scale of 100 and rotated 90 degrees onto their backs. Props made in Maya last month still import correctly. We export FBX with Blender's default settings.
 
@@ -957,7 +909,7 @@ Find the cause in our export and import settings. Compare one old Maya prop with
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="1.4"></a> looks at the platforms those cooked builds are made for, and what each one changes about the game.</p>
+              <p><a class="xref" data-ch="1.4" href="01-4-platforms.html">1.4 Platforms and what they change</a> looks at the platforms those cooked builds are made for, and what each one changes about the game.</p>
             </div>
           </section>
 
@@ -980,7 +932,7 @@ Find the cause in our export and import settings. Compare one old Maya prop with
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="01-2-who-does-what.html" rel="prev"><span class="dir">Previous</span><span class="title">1.2 Who does what</span></a><a href="01-4-platforms.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">1.4 Platforms and what they change</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -990,7 +942,6 @@ Find the cause in our export and import settings. Compare one old Maya prop with
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

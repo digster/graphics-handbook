@@ -41,7 +41,7 @@ svg.dg text {
    and an explicit font-size="..." attribute on a <text> take precedence.
    (A plain "svg.dg text { font-size }" rule silently beat the attribute.) */
 svg.dg :where(text:not([font-size])) {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ---------- Text roles ---------- */
@@ -52,15 +52,15 @@ svg.dg .t-mono {
 
 svg.dg .t-caps {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   fill: var(--muted);
 }
 
 svg.dg .t-head {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 svg.dg .t-strong {
@@ -68,8 +68,65 @@ svg.dg .t-strong {
 }
 
 svg.dg .t-small {
+  font-size: 12px;
+}
+
+/* One step smaller, for a label that has no room at the normal size.
+   Diagrams are drawn about 900 units wide and shown a little smaller, so
+   prefer moving or shortening a label to using this. */
+svg.dg .t-tight {
+  font-size: 12px;
+}
+
+svg.dg .t-small.t-tight,
+svg.dg .t-caps.t-tight {
   font-size: 10.5px;
 }
+
+svg.dg .t-caps.t-tight {
+  letter-spacing: 0.04em;
+}
+
+svg.dg .t-head.t-tight {
+  font-size: 13px;
+}
+
+/* Thumbnails are drawn at their real size, and interactives lay themselves
+   out around the smaller labels. */
+.thumb svg.dg :where(text:not([font-size])),
+.demo svg.dg :where(text:not([font-size])) {
+  font-size: 12px;
+}
+
+.thumb svg.dg .t-small,
+.thumb svg.dg .t-caps,
+.demo svg.dg .t-small,
+.demo svg.dg .t-caps {
+  font-size: 10.5px;
+}
+
+.thumb svg.dg .t-head,
+.demo svg.dg .t-head {
+  font-size: 13px;
+}
+
+/* A label that a line has to pass: an outline in the background colour
+   keeps it readable, as on maps. The label must come after the line in the
+   markup. Add on-* when the label sits on a tinted shape. */
+svg.dg .t-halo {
+  paint-order: stroke;
+  stroke: var(--halo, var(--surface));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+svg.dg .on-bg { --halo: var(--bg); }
+svg.dg .on-sunken { --halo: var(--sunken); }
+svg.dg .on-solid { --halo: var(--solid); }
+svg.dg .on-acc-soft { --halo: var(--accent-soft); }
+svg.dg .on-geo-soft { --halo: var(--geo-soft); }
+svg.dg .on-lit-soft { --halo: var(--lit-soft); }
+svg.dg .on-pix-soft { --halo: var(--pix-soft); }
 
 svg.dg .t-muted {
   fill: var(--muted);
@@ -224,6 +281,10 @@ svg.dg .stop-black { stop-color: #000000; }  /* masks only: never visible */
 .control {
   display: grid;
   gap: 0.3rem;
+}
+
+.control[aria-disabled="true"] {
+  opacity: 0.45;
 }
 
 .control > .label {
@@ -400,6 +461,47 @@ svg.dg .stop-black { stop-color: #000000; }  /* masks only: never visible */
   padding-top: var(--sp-3);
   border-top: 1px solid var(--line);
   font-size: var(--fs-md);
+}
+
+/* When an interactive is taller than the screen, its numbers stay in view at
+   the bottom while the controls above are used. Only where there is room. */
+@media (min-width: 900px) and (min-height: 640px) {
+  .demo > .demo-readout {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-inline: calc(-1 * var(--sp-4));
+    padding: var(--sp-3) var(--sp-4);
+    column-gap: var(--sp-4);
+    background: var(--surface);
+  }
+  .demo > .demo-readout .v {
+    font-size: 1.1rem;
+  }
+  /* Keyboard focus never lands underneath the pinned numbers. */
+  .demo :focus-visible {
+    scroll-margin-bottom: 7rem;
+  }
+  .demo > .demo-readout:last-child {
+    margin-bottom: calc(-1 * var(--sp-4));
+    border-radius: 0 0 var(--radius-l) var(--radius-l);
+  }
+  /* The gallery: the entry being read stays put while the pictures scroll. */
+  .thumb-picker-detail {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+    align-self: start;
+  }
+}
+
+.demo-details summary {
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+.demo-details[open] summary {
+  margin-bottom: var(--sp-3);
 }
 
 .demo-readout .r {
@@ -658,5 +760,71 @@ svg.dg [role="button"]:focus-visible .hit-ring {
   .mem-bar .track {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+}
+
+/* Choice buttons under an interactive's picture: they wrap, never overflow. */
+.demo-note .review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2, 8px);
+  margin-top: var(--sp-2, 8px);
+}
+.demo-note p + p {
+  margin-top: 6px;
+}
+
+/* Drop-downs in interactives match the segmented controls beside them. */
+.demo-controls select {
+  min-height: 32px;
+  max-width: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+@media (pointer: coarse) {
+  .demo-controls select {
+    min-height: 44px;
+  }
+}
+
+/* The stack planner's list of answers that disagree with each other. */
+.planner-warnings {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5);
+  border-left: 3px solid var(--lit);
+  background: var(--lit-soft);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  color: var(--ink);
+}
+.planner-warnings[hidden] {
+  display: none;
+}
+
+/* On a phone each decision becomes a small card instead of a wide row. */
+@media (max-width: 599px) {
+  .planner-table thead {
+    display: none;
+  }
+  .planner-table :is(tbody, tr, th, td) {
+    display: block;
+    min-width: 0;
+  }
+  .planner-table tr {
+    padding: var(--sp-3);
+  }
+  .planner-table :is(th, td) {
+    padding: 0 0 var(--sp-1);
+    border: 0;
+  }
+  .planner-table th {
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
 }

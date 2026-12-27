@@ -273,7 +273,7 @@
 
     /* Itemised costs, so every number on the chart can be read. */
     var tables = h("div", { class: "fig-row" });
-    root.appendChild(tables);
+    root.appendChild(h("details", { class: "demo-details" }, [h("summary", { text: "Every cost, in numbers" }), tables]));
 
     function apply(next) {
       Object.keys(next).forEach(function (k) { state[k] = next[k]; });

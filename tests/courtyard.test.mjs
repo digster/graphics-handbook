@@ -6,6 +6,7 @@
  *   - every instance starts with no console errors and no WebGL errors
  *   - every view produces a picture with real variation (not blank), and
  *     no two views produce the same picture
+ *   - every fault ("broken on purpose") differs from the repaired frame
  *   - the pass scrubber lists the passes and shows each one's output, with
  *     real timings or the words "timing unavailable"
  *   - orbit responds to arrow keys and dragging
@@ -213,8 +214,8 @@ for (const browserName of BROWSERS) {
       assert.ok(reasons.every((r) => r === "no-webgl2"), `renderer failed to start: ${reasons}`);
       assert.notEqual(browserName, "chromium", "headless Chromium has WebGL2 through SwiftShader");
     }
-    const exposed = await tab.evaluate(() => HB.courtyard);
-    assert.equal(exposed.views.length, 16, "HB.courtyard.views lists the 16 views");
+    const exposed = await tab.evaluate(() => window.HB.courtyard);
+    assert.equal(exposed.views.length, 16, "window.HB.courtyard.views lists the 16 views");
     assert.deepEqual([...exposed.passes], ["shadow", "gbuffer", "ao", "lighting", "ssr", "fog", "bloom", "tonemap", "final"]);
     assert.equal(await tab.locator(".demo-failed").count(), 0, "no instance failed");
     if (webgl === "off") {
@@ -230,7 +231,7 @@ for (const browserName of BROWSERS) {
     if (needsWebGL(t)) return;
     const { tab, context, errors } = await openHarness(browser);
     await settle(tab, "cy-views");
-    const { views, labels } = await tab.evaluate(() => HB.courtyard);
+    const { views, labels } = await tab.evaluate(() => window.HB.courtyard);
     const demo = tab.locator("#cy-views");
     const hashes = new Map();
     for (const view of views) {
@@ -248,11 +249,46 @@ for (const browserName of BROWSERS) {
     await context.close();
   });
 
+  // A fault that looks the same as the repaired frame teaches nothing, so each
+  // one is drawn both ways from the same camera and compared.
+  test(`[${browserName}] every fault renders, and looks different from the repaired frame`, async (t) => {
+    if (needsWebGL(t)) return;
+    const { tab, context, errors } = await openHarness(browser);
+    await settle(tab, "cy-views");
+    await tab.evaluate(() => {
+      const el = Object.assign(document.createElement("div"), { id: "cy-faults", className: "demo" });
+      el.dataset.bare = "on";
+      el.style.width = "360px"; // forty frames: a small picture keeps this quick
+      document.querySelector("article").prepend(el);
+      window.faultView = window.HB.courtyard.mount(el);
+    });
+    await tab.locator("#cy-faults canvas").waitFor();
+    await tab.locator("#cy-faults").scrollIntoViewIfNeeded(); // it draws only near the screen
+    assert.equal(await tab.locator("#cy-faults button").count(), 0, "a bare courtyard has no controls of its own");
+    const { faults, labels, descriptions } = await tab.evaluate(() => window.HB.courtyard);
+    assert.ok(faults.length >= 20, "at least twenty faults");
+    const show = async (fault, repaired) => {
+      const before = await frames(tab, "cy-faults");
+      await tab.evaluate(([f, r]) => window.faultView.setView(f, r), [fault, repaired]);
+      await waitForFrame(tab, "cy-faults", `${fault}:final`, before);
+      return canvasStats(tab, "cy-faults");
+    };
+    for (const fault of faults) {
+      assert.ok(labels[fault] && descriptions[fault], `${fault}: has a label and a description`);
+      const broken = await show(fault, false);
+      const fixed = await show(fault, true);
+      assert.ok(broken.stddev > MIN_STDDEV && fixed.stddev > MIN_STDDEV, `${fault}: picture looks blank`);
+      assert.notEqual(broken.hash, fixed.hash, `${fault}: broken and repaired frames are identical`);
+    }
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
   test(`[${browserName}] pass scrubber steps through every pass`, async (t) => {
     if (needsWebGL(t)) return;
     const { tab, context, errors } = await openHarness(browser);
     await settle(tab, "cy-passes");
-    const passes = await tab.evaluate(() => HB.courtyard.passes);
+    const passes = await tab.evaluate(() => window.HB.courtyard.passes);
     const demo = tab.locator("#cy-passes");
     assert.equal(await demo.locator(".byte-table tbody tr").count(), passes.length, "one row per pass");
     assert.equal(await demo.locator("tr.is-hot").count(), 1, "the current pass is highlighted");
@@ -333,7 +369,7 @@ for (const browserName of BROWSERS) {
     const demo = tab.locator("#cy-views");
     for (const view of ["final", "bloom", "hdr-clipped"]) {
       const before = await frames(tab, "cy-views");
-      await demo.getByRole("button", { name: await tab.evaluate((v) => HB.courtyard.labels[v], view), exact: true }).click();
+      await demo.getByRole("button", { name: await tab.evaluate((v) => window.HB.courtyard.labels[v], view), exact: true }).click();
       await waitForFrame(tab, "cy-views", `${view}:final`, before);
       const s = await canvasStats(tab, "cy-views");
       assert.ok(s.stddev > MIN_STDDEV, `${view} (8-bit HDR): picture looks blank (${s.stddev.toFixed(1)})`);

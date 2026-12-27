@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>5.2 Vertex shaders · Graphics Handbook</title>
   <meta name="description" content="The program the GPU runs once per vertex: what it receives and outputs, the transform to clip space, interpolators, vertex animation for foliage and flags, skinning, displacement, what it costs and why the rest of the engine cannot see what it moves.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/05-2-vertex-shaders.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="5.2 Vertex shaders">
+  <meta property="og:description" content="The program the GPU runs once per vertex: what it receives and outputs, the transform to clip space, interpolators, vertex animation for foliage and flags, skinning, displacement, what it costs and why the rest of the engine cannot see what it moves.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/05-2-vertex-shaders.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">5.2</span> Vertex shaders</h1>
             <p class="lead">The vertex shader is the program the GPU runs once for every corner of every mesh it draws. Its one required job is to say where that corner lands on screen. Along the way it can bend, wave and deform the mesh, and it hands the pixel shader the values it will need.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.1">5.1 The pipeline in one picture</a>, <a class="xref" data-ch="3.4">3.4 Spaces and transforms</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.3">5.3 Rasterization</a>, <a class="xref" data-ch="9.6">9.6 Special surfaces and effects</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.1" href="05-1-pipeline-overview.html">5.1 The pipeline in one picture</a>, <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a>, <a class="xref" data-ch="9.6" href="09-6-special-surfaces.html">9.6 Special surfaces and effects</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
             </dl>
           </header>
 
@@ -80,6 +94,12 @@
                 <p>The same machinery makes movement cheap: grass, trees, flags and water can sway with no animation data and no CPU work at all.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 190" role="img" aria-label="A row of twenty spectators, each standing a little higher or lower than the next, so a wave runs along the row. Each has a seat number, and all read the same card and the same clock."><circle class="f-muted" cx="30" cy="77" r="4.275"/><path class="f-muted" d="M24.3,96 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="30" y="134">0</text><circle class="f-acc" cx="52" cy="67.7034" r="4.275"/><path class="f-acc" d="M46.3,86.7034 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><circle class="f-acc" cx="74" cy="61.8675" r="4.275"/><path class="f-acc" d="M68.3,80.8675 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="74" y="134">2</text><circle class="f-acc" cx="96" cy="61.6645" r="4.275"/><path class="f-acc" d="M90.3,80.6645 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><circle class="f-acc" cx="118" cy="67.17" r="4.275"/><path class="f-acc" d="M112.3,86.17 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="118" y="134">4</text><circle class="f-muted" cx="140" cy="76.3347" r="4.275"/><path class="f-muted" d="M134.3,95.3347 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><circle class="f-muted" cx="162" cy="85.7471" r="4.275"/><path class="f-muted" d="M156.3,104.747 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="162" y="134">6</text><circle class="f-muted" cx="184" cy="91.9034" r="4.275"/><path class="f-muted" d="M178.3,110.903 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><circle class="f-muted" cx="206" cy="92.512" r="4.275"/><path class="f-muted" d="M200.3,111.512 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="206" y="134">8</text><circle class="f-muted" cx="228" cy="87.3464" r="4.275"/><path class="f-muted" d="M222.3,106.346 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><circle class="f-muted" cx="250" cy="78.3294" r="4.275"/><path class="f-muted" d="M244.3,97.3294 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="250" y="134">10</text><circle class="f-acc" cx="272" cy="68.8176" r="4.275"/><path class="f-acc" d="M266.3,87.8176 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><circle class="f-acc" cx="294" cy="62.3516" r="4.275"/><path class="f-acc" d="M288.3,81.3516 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="294" y="134">12</text><circle class="f-acc" cx="316" cy="61.3383" r="4.275"/><path class="f-acc" d="M310.3,80.3383 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><circle class="f-acc" cx="338" cy="66.1551" r="4.275"/><path class="f-acc" d="M332.3,85.1551 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="338" y="134">14</text><circle class="f-muted" cx="360" cy="75.0087" r="4.275"/><path class="f-muted" d="M354.3,94.0087 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><circle class="f-muted" cx="382" cy="84.6036" r="4.275"/><path class="f-muted" d="M376.3,103.604 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="382" y="134">16</text><circle class="f-muted" cx="404" cy="91.3681" r="4.275"/><path class="f-muted" d="M398.3,110.368 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><circle class="f-muted" cx="426" cy="92.7842" r="4.275"/><path class="f-muted" d="M420.3,111.784 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><text class="mid t-tight t-mono" x="426" y="134">18</text><circle class="f-muted" cx="448" cy="88.3247" r="4.275"/><path class="f-muted" d="M442.3,107.325 v-8.55 a5.7,5.225 0 0 1 11.4,0 v8.55 z"/><line class="s-strong w15" x1="16" y1="118" x2="464" y2="118"/><text class="t-small t-strong" x="16" y="150">seat number</text><text class="t-small t-muted" x="16" y="166">the vertex&#x27;s own data</text><rect class="f-acc-soft s-acc" x="196" y="142" width="30" height="38" rx="2"/><line class="s-acc" x1="201" y1="151" x2="221" y2="151"/><line class="s-acc" x1="201" y1="158" x2="221" y2="158"/><line class="s-acc" x1="201" y1="165" x2="214" y2="165"/><text class="t-small t-strong" x="234" y="158">one card</text><text class="t-small t-muted" x="234" y="174">the shader</text><circle class="f-surface s-ink w15" cx="360" cy="161" r="15"/><line class="s-ink w15" x1="360" y1="161" x2="360" y2="151"/><line class="s-ink w15" x1="360" y1="161" x2="367" y2="164"/><text class="t-small t-strong" x="383" y="158">one clock</text><text class="t-small t-muted" x="383" y="174">a constant</text></svg>
+              </div>
+              <figcaption><b>One card, a whole wave.</b> Nobody sees the pattern. Each spectator follows the same rule with their own seat number and the shared clock.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Vertex shaders are how most worlds feel alive on a budget: wind in foliage, ripples on water, breathing on cloth. That movement exists only in the image. Physics, culling and some shadow systems never see it unless someone handles it, which is behind a family of bugs every open-world team meets. And the cost scales with vertex counts multiplied by every pass that draws them, shadows included.</p>
@@ -94,7 +114,7 @@
             <div class="step">
               <h3 class="step-title" id="inputs-outputs"><span class="step-num">1</span> What goes in and what comes out</h3>
               <p>The <a class="term" data-term="input-assembler" href="glossary.html#input-assembler">input assembler</a> hands each run one vertex: its position and whatever other <a class="term" data-term="vertex-attribute" href="glossary.html#vertex-attribute">vertex attributes</a> the mesh carries. Values that are the same for the whole draw, such as matrices and the time, arrive as constants. A vertex shader can also read textures, for example a <a class="term" data-term="height-map" data-forward href="glossary.html#height-map">height map</a> or a wind noise pattern.</p>
-              <p>Out comes exactly one vertex. It must include a position in <a class="term" data-term="clip-space" href="glossary.html#clip-space">clip space</a>, the four numbers <code>x, y, z, w</code> that the GPU needs to place the corner on screen (<a class="xref" data-ch="3.4">3.4 Spaces and transforms</a>). Direct3D's documentation says the vertex shader stage must always be active, even if all it does is pass data through.</p>
+              <p>Out comes exactly one vertex. It must include a position in <a class="term" data-term="clip-space" href="glossary.html#clip-space">clip space</a>, the four numbers <code>x, y, z, w</code> that the GPU needs to place the corner on screen (<a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a>). Direct3D's documentation says the vertex shader stage must always be active, even if all it does is pass data through.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 300" role="img" aria-label="Left: three kinds of input. Per vertex, from the vertex buffer: position, normal, UV, colour and bone weights. Per draw, as constants: the model and view-projection matrices, time and wind strength. Optionally, textures such as a height map. Middle: the vertex shader, which runs once per vertex, sees one vertex and cannot add or remove vertices. Right: two kinds of output. Required: the clip-space position x, y, z, w, which goes to primitive assembly. Interpolators such as UV, world normal and world position, which are blended across the triangle and reach the pixel shader.">
@@ -107,7 +127,7 @@
                     <text class="t-mono" x="28" y="56">position</text><text class="t-small t-muted" x="140" y="56">x, y, z in object space</text>
                     <text class="t-mono" x="28" y="76">normal</text><text class="t-small t-muted" x="140" y="76">which way the surface faces</text>
                     <text class="t-mono" x="28" y="96">uv, colour</text><text class="t-small t-muted" x="140" y="96">texture place, painted masks</text>
-                    <text class="t-mono" x="28" y="116">bones</text><text class="t-small t-muted" x="140" y="116">indices and weights, if skinned</text>
+                    <text class="t-mono" x="28" y="116">bones</text><text class="t-tight t-small t-muted" x="140" y="116">indices and weights, if skinned</text>
                     <text class="t-caps" x="14" y="152">PER DRAW · CONSTANTS</text>
                     <rect class="f-surface s-strong" x="14" y="162" width="290" height="54" rx="6"/>
                     <text class="t-mono" x="28" y="184">matrices</text><text class="t-small t-muted" x="140" y="184">model, view, projection</text>
@@ -135,9 +155,9 @@
                     <text class="t-small t-muted" x="618" y="122">→ primitive assembly places the corner</text>
                     <text class="t-caps" x="604" y="160">INTERPOLATORS · OPTIONAL</text>
                     <rect class="f-surface s-acc" x="604" y="170" width="282" height="78" rx="6"/>
-                    <text class="t-mono" x="618" y="192">uv</text>
-                    <text class="t-mono" x="618" y="210">normal, world position</text>
-                    <text class="t-mono" x="618" y="228">anything else the pixel shader needs</text>
+                    <text class="t-tight t-mono" x="618" y="192">uv</text>
+                    <text class="t-tight t-mono" x="618" y="210">normal, world position</text>
+                    <text class="t-tight t-mono" x="618" y="228">anything else the pixel shader needs</text>
                     <text class="t-small t-muted" x="604" y="272">→ blended across each triangle, one value per pixel</text>
                   </svg>
                 </div>
@@ -147,7 +167,7 @@
 
             <div class="step">
               <h3 class="step-title" id="transform-chain"><span class="step-num">2</span> The transform, vertex by vertex</h3>
-              <p>The required job is the chain of spaces from <a class="xref" data-ch="3.4">3.4</a>, applied to each vertex. Its position starts in <a class="term" data-term="object-space" href="glossary.html#object-space">object space</a>, where the artist built it. The <a class="term" data-term="model-matrix" href="glossary.html#model-matrix">model matrix</a> puts it in the world, the <a class="term" data-term="view-matrix" href="glossary.html#view-matrix">view matrix</a> moves the world so the camera sits at the origin, and the <a class="term" data-term="projection-matrix" href="glossary.html#projection-matrix">projection matrix</a> squeezes the camera's view into clip space. Engines usually multiply the three into one <a class="term" data-term="mvp" href="glossary.html#mvp">MVP matrix</a> per object, so the position needs a single multiply.</p>
+              <p>The required job is the chain of spaces from <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4</a>, applied to each vertex. Its position starts in <a class="term" data-term="object-space" href="glossary.html#object-space">object space</a>, where the artist built it. The <a class="term" data-term="model-matrix" href="glossary.html#model-matrix">model matrix</a> puts it in the world, the <a class="term" data-term="view-matrix" href="glossary.html#view-matrix">view matrix</a> moves the world so the camera sits at the origin, and the <a class="term" data-term="projection-matrix" href="glossary.html#projection-matrix">projection matrix</a> squeezes the camera's view into clip space. Engines usually multiply the three into one <a class="term" data-term="mvp" href="glossary.html#mvp">MVP matrix</a> per object, so the position needs a single multiply.</p>
               <p>That is where the shader's work ends. The GPU then divides by <code>w</code> and maps the result to pixels on its own, in the fixed stages after the shader. Follow one corner of an object through, with real numbers:</p>
               <figure>
                 <div class="fig-frame">
@@ -198,7 +218,7 @@
                     <text class="t-small t-muted" x="14" y="228">The vertex shader also keeps the world position and a world-space normal, for lighting and wind, which need a model-only multiply.</text>
                   </svg>
                 </div>
-                <figcaption><b>Three matrix multiplies are the shader's; the divide and the viewport are the GPU's.</b> The numbers are one corner, 10 metres in front of a camera, landing at pixel (1241, 493). Notice the depth. At 10 metres, a tenth of the way to the <a class="term" data-term="far-plane" href="glossary.html#far-plane">far plane</a>, it is already 0.99, which is why depth precision near the far plane is scarce (<a class="xref" data-ch="5.5">5.5</a>).</figcaption>
+                <figcaption><b>Three matrix multiplies are the shader's; the divide and the viewport are the GPU's.</b> The numbers are one corner, 10 metres in front of a camera, landing at pixel (1241, 493). Notice the depth. At 10 metres, a tenth of the way to the <a class="term" data-term="far-plane" href="glossary.html#far-plane">far plane</a>, it is already 0.99, which is why depth precision near the far plane is scarce (<a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5</a>).</figcaption>
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
@@ -252,7 +272,7 @@
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 270" role="img" aria-label="Left: a tree whose vertices carry a painted weight, 0 at the base of the trunk rising to 1 at the tips, with arrows showing that the offset grows with the weight. Middle: the formula, offset equals wind direction times strength times weight times the sine of time times speed plus phase. Right: three identical trees at 0, 4 and 8 metres leaning by different amounts at the same moment, because each takes its phase from its world position.">
-                    <defs><marker id="wd-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-acc" d="M0,0 L8,4 L0,8 Z"/></marker></defs><text class="t-caps" x="20" y="24">PAINTED WEIGHT PER VERTEX</text><line class="s-strong" x1="40" y1="240" x2="270" y2="240"/><polygon class="f-solid s-strong" points="143,240 157,240 154,165 146,165"/><polygon class="f-geo-soft s-geo" points="208,120 208.4,141.4 188,158.5 161.7,168.1 138.3,168.1 112,158.5 91.6,141.4 92,120 103.9,98.6 115.7,81.5 135.9,71.9 164.1,71.9 184.3,81.5 196.1,98.6"/><line class="s-acc w15" x1="146" y1="165" x2="158" y2="165" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="154" y1="165" x2="166" y2="165" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="208" y1="120" x2="232.3" y2="120" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="208.4" y1="141.4" x2="226.5" y2="141.4" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="188" y1="158.5" x2="201.7" y2="158.5" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="161.7" y1="168.1" x2="173" y2="168.1" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="138.3" y1="168.1" x2="149.6" y2="168.1" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="112" y1="158.5" x2="125.6" y2="158.5" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="91.6" y1="141.4" x2="109.8" y2="141.4" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="92" y1="120" x2="116.3" y2="120" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="103.9" y1="98.6" x2="135" y2="98.6" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="115.7" y1="81.5" x2="149.7" y2="81.5" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="135.9" y1="71.9" x2="169.9" y2="71.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="164.1" y1="71.9" x2="198.1" y2="71.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="184.3" y1="81.5" x2="218.3" y2="81.5" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="196.1" y1="98.6" x2="227.3" y2="98.6" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="180" y1="124" x2="203.1" y2="124" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="169.7" y1="143.9" x2="187.1" y2="143.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="144" y1="148.9" x2="160.1" y2="148.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="119.8" y1="135.1" x2="139.7" y2="135.1" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="126.1" y1="112.9" x2="152.6" y2="112.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="142.7" y1="99.1" x2="173.6" y2="99.1" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="167.7" y1="104.1" x2="197.1" y2="104.1" marker-end="url(#wd-arr)"/><circle class="f-geo s-geo" fill-opacity="0.12" cx="143" cy="240" r="4"/><circle class="f-geo s-geo" fill-opacity="0.12" cx="157" cy="240" r="4"/><circle class="f-geo s-geo" fill-opacity="0.24" cx="146" cy="200" r="4"/><circle class="f-geo s-geo" fill-opacity="0.24" cx="154" cy="200" r="4"/><circle class="f-geo s-geo" fill-opacity="0.43" cx="146" cy="165" r="4"/><circle class="f-geo s-geo" fill-opacity="0.43" cx="154" cy="165" r="4"/><circle class="f-geo s-geo" fill-opacity="0.75" cx="208" cy="120" r="4"/><circle class="f-geo s-geo" fill-opacity="0.59" cx="208.4" cy="141.4" r="4"/><circle class="f-geo s-geo" fill-opacity="0.47" cx="188" cy="158.5" r="4"/><circle class="f-geo s-geo" fill-opacity="0.41" cx="161.7" cy="168.1" r="4"/><circle class="f-geo s-geo" fill-opacity="0.41" cx="138.3" cy="168.1" r="4"/><circle class="f-geo s-geo" fill-opacity="0.47" cx="112" cy="158.5" r="4"/><circle class="f-geo s-geo" fill-opacity="0.59" cx="91.6" cy="141.4" r="4"/><circle class="f-geo s-geo" fill-opacity="0.75" cx="92" cy="120" r="4"/><circle class="f-geo s-geo" fill-opacity="0.93" cx="103.9" cy="98.6" r="4"/><circle class="f-geo s-geo" fill-opacity="1.00" cx="115.7" cy="81.5" r="4"/><circle class="f-geo s-geo" fill-opacity="1.00" cx="135.9" cy="71.9" r="4"/><circle class="f-geo s-geo" fill-opacity="1.00" cx="164.1" cy="71.9" r="4"/><circle class="f-geo s-geo" fill-opacity="1.00" cx="184.3" cy="81.5" r="4"/><circle class="f-geo s-geo" fill-opacity="0.93" cx="196.1" cy="98.6" r="4"/><circle class="f-geo s-geo" fill-opacity="0.72" cx="180" cy="124" r="4"/><circle class="f-geo s-geo" fill-opacity="0.57" cx="169.7" cy="143.9" r="4"/><circle class="f-geo s-geo" fill-opacity="0.54" cx="144" cy="148.9" r="4"/><circle class="f-geo s-geo" fill-opacity="0.63" cx="119.8" cy="135.1" r="4"/><circle class="f-geo s-geo" fill-opacity="0.81" cx="126.1" cy="112.9" r="4"/><circle class="f-geo s-geo" fill-opacity="0.92" cx="142.7" cy="99.1" r="4"/><circle class="f-geo s-geo" fill-opacity="0.88" cx="167.7" cy="104.1" r="4"/><rect class="f-geo s-geo" fill-opacity="0.12" x="40" y="252" width="14" height="10"/><rect class="f-geo s-geo" fill-opacity="0.34" x="58" y="252" width="14" height="10"/><rect class="f-geo s-geo" fill-opacity="0.56" x="76" y="252" width="14" height="10"/><rect class="f-geo s-geo" fill-opacity="0.78" x="94" y="252" width="14" height="10"/><rect class="f-geo s-geo" fill-opacity="1.00" x="112" y="252" width="14" height="10"/><text class="t-small t-muted" x="134" y="261">weight 0 at the base, 1 at the tips</text><rect class="f-sunken s-strong" x="318" y="70" width="252" height="132" rx="8"/><text class="t-caps" x="332" y="92">IN THE VERTEX SHADER</text><text class="t-mono t-small" x="332" y="116">offset = direction × strength</text><text class="t-mono t-small" x="388" y="134">× weight</text><text class="t-mono t-small" x="388" y="152">× sin(speed × time + phase)</text><text class="t-mono t-small" x="332" y="180">phase  = 0.3 × world x</text><text class="t-caps" x="600" y="24">THE SAME MOMENT, THREE TREES</text><line class="s-strong" x1="600" y1="240" x2="886" y2="240"/><polygon class="f-solid s-strong" points="633,240 647,240 658.1,165 650.1,165"/><polygon class="f-geo-soft s-geo" points="696.4,138 692.8,149.9 678,159.5 661.1,164.8 647.4,164.8 633.4,159.5 624.4,149.9 628.4,138 639.4,126.1 649.8,116.5 663.5,111.2 680.1,111.2 690,116.5 693.5,126.1"/><line class="s-muted dash" x1="640" y1="70" x2="640" y2="240"/><text class="t-small mid" x="640" y="258">x = 0 m</text><polygon class="f-solid s-strong" points="738,240 752,240 748.1,165 740.1,165"/><polygon class="f-geo-soft s-geo" points="777.6,138 778,149.9 766.3,159.5 750.9,164.8 737.2,164.8 721.7,159.5 709.6,149.9 709.6,138 716.3,126.1 723,116.5 734.7,111.2 751.2,111.2 763.2,116.5 770.3,126.1"/><line class="s-muted dash" x1="745" y1="70" x2="745" y2="240"/><text class="t-small mid" x="745" y="258">x = 4 m</text><polygon class="f-solid s-strong" points="843,240 857,240 839.2,165 831.2,165"/><polygon class="f-geo-soft s-geo" points="860.5,138 864.7,149.9 855.8,159.5 842,164.8 828.3,164.8 811.2,159.5 796.3,149.9 792.5,138 795.2,126.1 798.6,116.5 808.4,111.2 825,111.2 838.8,116.5 849.3,126.1"/><line class="s-muted dash" x1="850" y1="70" x2="850" y2="240"/><text class="t-small mid" x="850" y="258">x = 8 m</text>
+                    <defs><marker id="wd-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-acc" d="M0,0 L8,4 L0,8 Z"/></marker></defs><text class="t-caps" x="20" y="24">PAINTED WEIGHT PER VERTEX</text><line class="s-strong" x1="40" y1="240" x2="270" y2="240"/><polygon class="f-solid s-strong" points="143,240 157,240 154,165 146,165"/><polygon class="f-geo-soft s-geo" points="208,120 208.4,141.4 188,158.5 161.7,168.1 138.3,168.1 112,158.5 91.6,141.4 92,120 103.9,98.6 115.7,81.5 135.9,71.9 164.1,71.9 184.3,81.5 196.1,98.6"/><line class="s-acc w15" x1="146" y1="165" x2="158" y2="165" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="154" y1="165" x2="166" y2="165" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="208" y1="120" x2="232.3" y2="120" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="208.4" y1="141.4" x2="226.5" y2="141.4" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="188" y1="158.5" x2="201.7" y2="158.5" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="161.7" y1="168.1" x2="173" y2="168.1" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="138.3" y1="168.1" x2="149.6" y2="168.1" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="112" y1="158.5" x2="125.6" y2="158.5" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="91.6" y1="141.4" x2="109.8" y2="141.4" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="92" y1="120" x2="116.3" y2="120" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="103.9" y1="98.6" x2="135" y2="98.6" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="115.7" y1="81.5" x2="149.7" y2="81.5" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="135.9" y1="71.9" x2="169.9" y2="71.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="164.1" y1="71.9" x2="198.1" y2="71.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="184.3" y1="81.5" x2="218.3" y2="81.5" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="196.1" y1="98.6" x2="227.3" y2="98.6" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="180" y1="124" x2="203.1" y2="124" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="169.7" y1="143.9" x2="187.1" y2="143.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="144" y1="148.9" x2="160.1" y2="148.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="119.8" y1="135.1" x2="139.7" y2="135.1" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="126.1" y1="112.9" x2="152.6" y2="112.9" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="142.7" y1="99.1" x2="173.6" y2="99.1" marker-end="url(#wd-arr)"/><line class="s-acc w15" x1="167.7" y1="104.1" x2="197.1" y2="104.1" marker-end="url(#wd-arr)"/><circle class="f-geo s-geo" fill-opacity="0.12" cx="143" cy="240" r="4"/><circle class="f-geo s-geo" fill-opacity="0.12" cx="157" cy="240" r="4"/><circle class="f-geo s-geo" fill-opacity="0.24" cx="146" cy="200" r="4"/><circle class="f-geo s-geo" fill-opacity="0.24" cx="154" cy="200" r="4"/><circle class="f-geo s-geo" fill-opacity="0.43" cx="146" cy="165" r="4"/><circle class="f-geo s-geo" fill-opacity="0.43" cx="154" cy="165" r="4"/><circle class="f-geo s-geo" fill-opacity="0.75" cx="208" cy="120" r="4"/><circle class="f-geo s-geo" fill-opacity="0.59" cx="208.4" cy="141.4" r="4"/><circle class="f-geo s-geo" fill-opacity="0.47" cx="188" cy="158.5" r="4"/><circle class="f-geo s-geo" fill-opacity="0.41" cx="161.7" cy="168.1" r="4"/><circle class="f-geo s-geo" fill-opacity="0.41" cx="138.3" cy="168.1" r="4"/><circle class="f-geo s-geo" fill-opacity="0.47" cx="112" cy="158.5" r="4"/><circle class="f-geo s-geo" fill-opacity="0.59" cx="91.6" cy="141.4" r="4"/><circle class="f-geo s-geo" fill-opacity="0.75" cx="92" cy="120" r="4"/><circle class="f-geo s-geo" fill-opacity="0.93" cx="103.9" cy="98.6" r="4"/><circle class="f-geo s-geo" fill-opacity="1.00" cx="115.7" cy="81.5" r="4"/><circle class="f-geo s-geo" fill-opacity="1.00" cx="135.9" cy="71.9" r="4"/><circle class="f-geo s-geo" fill-opacity="1.00" cx="164.1" cy="71.9" r="4"/><circle class="f-geo s-geo" fill-opacity="1.00" cx="184.3" cy="81.5" r="4"/><circle class="f-geo s-geo" fill-opacity="0.93" cx="196.1" cy="98.6" r="4"/><circle class="f-geo s-geo" fill-opacity="0.72" cx="180" cy="124" r="4"/><circle class="f-geo s-geo" fill-opacity="0.57" cx="169.7" cy="143.9" r="4"/><circle class="f-geo s-geo" fill-opacity="0.54" cx="144" cy="148.9" r="4"/><circle class="f-geo s-geo" fill-opacity="0.63" cx="119.8" cy="135.1" r="4"/><circle class="f-geo s-geo" fill-opacity="0.81" cx="126.1" cy="112.9" r="4"/><circle class="f-geo s-geo" fill-opacity="0.92" cx="142.7" cy="99.1" r="4"/><circle class="f-geo s-geo" fill-opacity="0.88" cx="167.7" cy="104.1" r="4"/><rect class="f-geo s-geo" fill-opacity="0.12" x="40" y="252" width="14" height="10"/><rect class="f-geo s-geo" fill-opacity="0.34" x="58" y="252" width="14" height="10"/><rect class="f-geo s-geo" fill-opacity="0.56" x="76" y="252" width="14" height="10"/><rect class="f-geo s-geo" fill-opacity="0.78" x="94" y="252" width="14" height="10"/><rect class="f-geo s-geo" fill-opacity="1.00" x="112" y="252" width="14" height="10"/><text class="t-small t-muted" x="134" y="261">weight 0 at the base, 1 at the tips</text><rect class="f-sunken s-strong" x="318" y="70" width="252" height="132" rx="8"/><text class="t-caps" x="332" y="92">IN THE VERTEX SHADER</text><text class="t-mono t-small" x="332" y="116">offset = direction × strength</text><text class="t-tight t-mono t-small" x="388" y="134">× weight</text><text class="t-tight t-mono t-small" x="388" y="152">× sin(speed × time + phase)</text><text class="t-mono t-small" x="332" y="180">phase  = 0.3 × world x</text><text class="t-caps" x="600" y="24">THE SAME MOMENT, THREE TREES</text><line class="s-strong" x1="600" y1="240" x2="886" y2="240"/><polygon class="f-solid s-strong" points="633,240 647,240 658.1,165 650.1,165"/><polygon class="f-geo-soft s-geo" points="696.4,138 692.8,149.9 678,159.5 661.1,164.8 647.4,164.8 633.4,159.5 624.4,149.9 628.4,138 639.4,126.1 649.8,116.5 663.5,111.2 680.1,111.2 690,116.5 693.5,126.1"/><line class="s-muted dash" x1="640" y1="70" x2="640" y2="240"/><text class="t-small mid" x="640" y="258">x = 0 m</text><polygon class="f-solid s-strong" points="738,240 752,240 748.1,165 740.1,165"/><polygon class="f-geo-soft s-geo" points="777.6,138 778,149.9 766.3,159.5 750.9,164.8 737.2,164.8 721.7,159.5 709.6,149.9 709.6,138 716.3,126.1 723,116.5 734.7,111.2 751.2,111.2 763.2,116.5 770.3,126.1"/><line class="s-muted dash" x1="745" y1="70" x2="745" y2="240"/><text class="t-small mid" x="745" y="258">x = 4 m</text><polygon class="f-solid s-strong" points="843,240 857,240 839.2,165 831.2,165"/><polygon class="f-geo-soft s-geo" points="860.5,138 864.7,149.9 855.8,159.5 842,164.8 828.3,164.8 811.2,159.5 796.3,149.9 792.5,138 795.2,126.1 798.6,116.5 808.4,111.2 825,111.2 838.8,116.5 849.3,126.1"/><line class="s-muted dash" x1="850" y1="70" x2="850" y2="240"/><text class="t-small mid" x="850" y="258">x = 8 m</text>
                   </svg>
                 </div>
                 <figcaption><b>Weights decide what moves; phase decides when.</b> The painted weight pins the trunk and frees the tips. A phase from world position means a forest of identical trees, drawn from one mesh and even one <a class="term" data-term="instancing" href="glossary.html#instancing">instanced</a> draw, still sways like a forest. Without it, every tree would move in step.</figcaption>
@@ -287,21 +307,21 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
 
             <div class="step">
               <h3 class="step-title" id="skinning"><span class="step-num">5</span> Skinning in the vertex shader</h3>
-              <p>Characters bend at their joints by <dfn class="term" data-term="gpu-skinning">GPU skinning</dfn>. Each vertex stores up to four bone numbers and weights (<a class="xref" data-ch="4.2">4.2</a>), the constants hold every bone's current transform, and the shader moves the vertex by each of its bones and blends the results by weight. A vertex near the elbow, weighted 30% to the upper arm and 70% to the forearm, ends up between where each bone alone would put it.</p>
+              <p>Characters bend at their joints by <dfn class="term" data-term="gpu-skinning">GPU skinning</dfn>. Each vertex stores up to four bone numbers and weights (<a class="xref" data-ch="4.2" href="04-2-vertex-buffers.html">4.2</a>), the constants hold every bone's current transform, and the shader moves the vertex by each of its bones and blends the results by weight. A vertex near the elbow, weighted 30% to the upper arm and 70% to the forearm, ends up between where each bone alone would put it.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 230" role="img" aria-label="Left: an arm in its rest pose, straight, with shoulder, elbow and wrist joints and one vertex just past the elbow. Right: the forearm bent 55 degrees at the elbow. The upper arm alone would leave the vertex where it was; the forearm alone would carry it round with the forearm. Weighted 30 and 70 per cent, the vertex lands between the two.">
                     <text class="t-caps" x="20" y="24">REST POSE</text><text class="t-caps" x="470" y="24">FOREARM BENT 55° AT THE ELBOW</text><rect class="f-surface s-strong" x="48" y="128" width="170" height="44" rx="20"/><rect class="f-surface s-strong" x="200" y="132" width="152" height="36" rx="16"/><path class="s-ink w2" d="M60,150 L210,150 L340,150"/><circle class="f-ink" cx="60" cy="150" r="4"/><circle class="f-ink" cx="210" cy="150" r="4"/><circle class="f-ink" cx="340" cy="150" r="4"/><text class="t-small t-muted mid" x="60" y="196">shoulder</text><text class="t-small t-muted mid" x="210" y="196">elbow</text><text class="t-small t-muted mid" x="340" y="196">wrist</text><circle class="f-pix" cx="250" cy="132" r="5"/><text class="t-small t-pix t-strong" x="230" y="104">one vertex</text><text class="t-small t-pix" x="230" y="118">30% upper arm, 70% forearm</text><rect class="f-surface s-strong" x="498" y="148" width="170" height="44" rx="20"/><rect class="f-surface s-strong" x="650" y="152" width="152" height="36" rx="16" transform="rotate(-55 660 170)"/><path class="s-ink w2" d="M510,170 L660,170 L734.6,63.5"/><circle class="f-ink" cx="510" cy="170" r="4"/><circle class="f-ink" cx="660" cy="170" r="4"/><circle class="f-ink" cx="734.6" cy="63.5" r="4"/><line class="s-muted dash" x1="700" y1="152" x2="668.2" y2="126.9"/><circle class="f-surface s-muted w15" cx="700" cy="152" r="5"/><circle class="f-surface s-muted w15" cx="668.2" cy="126.9" r="5"/><circle class="f-pix" cx="677.7" cy="134.4" r="5"/><path class="s-line" d="M706,155 L760,200"/><text class="t-small t-muted" x="764" y="204">upper arm alone</text><path class="s-line" d="M662.2,124.9 L600,96"/><text class="t-small t-muted end" x="596" y="94">forearm alone</text><path class="s-line" d="M683.7,132.4 L770,140"/><text class="t-small t-pix t-strong" x="774" y="138">blended</text><text class="t-small t-pix" x="774" y="152">0.3 × one + 0.7 × other</text><text class="t-small t-muted" x="470" y="222">Each bone moves the vertex its own way; the weights mix the two answers.</text>
                   </svg>
                 </div>
-                <figcaption><b>A skinned vertex is a weighted vote between bones.</b> Each bone proposes a position; the weights mix them. That blend is why elbows and knees fold smoothly, and also why poor weights pinch or collapse them, which <a class="xref" data-ch="4.6">4.6 Moving geometry</a> covers.</figcaption>
+                <figcaption><b>A skinned vertex is a weighted vote between bones.</b> Each bone proposes a position; the weights mix them. That blend is why elbows and knees fold smoothly, and also why poor weights pinch or collapse them, which <a class="xref" data-ch="4.6" href="04-6-moving-geometry.html">4.6 Moving geometry</a> covers.</figcaption>
               </figure>
               <p>Done in the vertex shader, skinning is repeated by every pass that draws the character: depth, shadows, the main pass, <a class="term" data-term="motion-vectors" data-forward href="glossary.html#motion-vectors">motion vectors</a>. Engines therefore often skin once per frame in a <a class="term" data-term="compute-shader" data-forward href="glossary.html#compute-shader">compute shader</a>, write the bent vertices to a buffer, and let every pass read that with a plain vertex shader. Unity does this by default; Unreal does it when its Skin Cache is on.</p>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="displacement"><span class="step-num">6</span> Displacement: real bumps from a texture</h3>
-              <p><dfn class="term" data-term="displacement">Displacement</dfn> reads a height from a texture at each vertex's UV and pushes the vertex out along its normal by that much. Unlike a <a class="term" data-term="normal-map" data-forward href="glossary.html#normal-map">normal map</a>, which only changes the lighting (<a class="xref" data-ch="6.4">6.4</a>), displacement changes the real shape: silhouettes, shadows and intersections all show it.</p>
+              <p><dfn class="term" data-term="displacement">Displacement</dfn> reads a height from a texture at each vertex's UV and pushes the vertex out along its normal by that much. Unlike a <a class="term" data-term="normal-map" data-forward href="glossary.html#normal-map">normal map</a>, which only changes the lighting (<a class="xref" data-ch="6.4" href="06-4-normal-maps.html">6.4</a>), displacement changes the real shape: silhouettes, shadows and intersections all show it.</p>
               <p>The catch is that only vertices move. The texture's detail survives only where there are vertices to carry it, so displacement needs dense meshes, or a way to add vertices on the fly. Unreal's Nanite Tessellation does that for Nanite meshes, as programmable displacement at runtime.</p>
               <figure>
                 <div class="fig-frame">
@@ -377,7 +397,7 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Most vertex shader bugs come from the gap in step 7, where the image moved and something else did not.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-foliage-pops-out-at-the-screen-edge">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="The right edge of the screen. A tree stands just off screen inside a tight dashed bounding box, and leans its canopy onto the screen; the canopy is missing, drawn only as a dashed outline, because the box is off screen.">
                     <rect class="f-surface" x="0" y="0" width="150" height="130"/>
@@ -391,13 +411,13 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
                     <text class="t-small t-muted" x="10" y="122">visible, but not drawn</text>
                   </svg>
                 </div>
-                <h4>Foliage pops out at the screen edge</h4>
+                <h3>Foliage pops out at the screen edge</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The bounding box still fits the mesh as stored, so when wind leans it outside, the object is culled while part of it is still visible.</dd></div>
                   <div><dt>Ask for</dt><dd>Bounds expanded by the largest offset the shader can produce: Unreal's Max World Position Offset Displacement, Unity's <code>Renderer.localBounds</code>, Godot's <code>extra_cull_margin</code>.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-the-shadow-does-not-sway-with-the-tree">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A tree leaning to the right while its shadow on the ground is still straight and upright in shape.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -408,13 +428,13 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
                     <text class="t-small t-pix" x="12" y="118">straight shadow</text>
                   </svg>
                 </div>
-                <h4>The shadow does not sway with the tree</h4>
+                <h3>The shadow does not sway with the tree</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The shadow pass runs a vertex shader without the offset: a hand-written shader that borrows a stock shadow pass, <a class="term" data-term="baked-lighting" data-forward href="glossary.html#baked-lighting">baked lighting</a>, or a shadow cache told not to update.</dd></div>
                   <div><dt>Ask for</dt><dd>The same displacement in the shadow, depth and motion vector passes, and a decision on cached shadows, such as Unreal's Shadow Cache Invalidation Behavior.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-waves-that-look-flat">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A rippling surface whose silhouette waves but whose shading is one flat tone, with no light and dark on the slopes.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -422,13 +442,13 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
                     <text class="t-small t-muted mid" x="120" y="124">waves in shape, flat in light</text>
                   </svg>
                 </div>
-                <h4>Waves that look flat</h4>
+                <h3>Waves that look flat</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The shader moves positions but passes on the normals from the buffer, so lighting still sees a flat surface. The silhouette waves; the shading does not.</dd></div>
                   <div><dt>Ask for</dt><dd>Normals recomputed from the slope of the displacement in the same shader, checked in a normals debug view.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-smearing-on-swaying-foliage">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Leaves with smeared, half-transparent copies trailing behind them.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -441,13 +461,13 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
                     <text class="t-small t-pix" x="20" y="124">smeared trails</text>
                   </svg>
                 </div>
-                <h4>Smearing on swaying foliage</h4>
+                <h3>Smearing on swaying foliage</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Motion vectors are computed without the movement, so temporal anti-aliasing blends each leaf with the wrong history.</dd></div>
                   <div><dt>Ask for</dt><dd>Motion vectors that include the vertex offset, by evaluating the offset at last frame's time as well, and a check in the engine's motion vector view.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-wind-stutters-after-a-long-session">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A smooth sine curve and, over it, a stepped version of the same curve.">
                     <rect class="f-sunken" x="0" y="0" width="240" height="130"/>
@@ -455,7 +475,7 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
                     <text class="t-small t-pix" x="20" y="122">after 36 hours</text>
                   </svg>
                 </div>
-                <h4>Wind stutters after a long session</h4>
+                <h3>Wind stutters after a long session</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Time is passed as a 32-bit float. After 36.4 hours, 131,072 seconds, it can only step in 1/64 s, about one frame at 60 fps, so movement turns jerky. Wrapping time avoids that, but any wave whose period does not divide the wrap jumps when it happens; Godot wraps <code>TIME</code> every 3,600 s by default.</dd></div>
                   <div><dt>Ask for</dt><dd>Time wrapped on the CPU at a period every wave in the shader repeats on, or phase passed in instead of raw time.</dd></div>
@@ -471,7 +491,7 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
             <p>No engine asks you to write the transform yourself; it is generated from the material. What you add is movement, extra interpolators and the settings that keep the rest of the engine in step.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Moving vertices</th>
@@ -506,7 +526,7 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
                 </tbody>
               </table>
             </div>
-            <p class="stamp" id="engine-stamp">Names checked against the documentation for Unreal Engine 5.9 preview (5.8 was the current release), Unity 6.6 (Shader Graph 17.6) and Godot 4.7 in November 2026, and Godot's skinning shader in its source. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
+            <p class="stamp" id="engine-stamp">Names checked against the documentation for Unreal Engine 5.9, then in preview, Unity 6.6 (Shader Graph 17.6) and Godot 4.7 in November 2026, and Godot's skinning shader in its source. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
             <aside class="note" data-kind="warning">
               <p class="note-label">Borrowed shadow passes</p>
               <p>A hand-written shader often reuses another shader's shadow pass to save effort. That pass runs its own vertex shader, without your offset, so the shadow is cast by the mesh as stored. Whatever the tool, confirm in a frame capture that the shadow pass moves too.</p>
@@ -518,7 +538,7 @@ VertexOut main(VertexIn v)              <span class="c">// runs once per vertex:
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Vertex shader briefs go wrong when they ask for the look and forget the rest of the engine. Name the passes, the bounds and the budget in the brief.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when adding wind or other vertex animation</span></div>
               <pre class="prompt-body">Engine: Unity 6.6, URP, Shader Graph. Platforms: PC and PlayStation 5, 60 fps.
 Add wind to our 40 tree and bush meshes. Artists have painted vertex colour: red is how much each vertex bends (0 at the trunk base), green is a per-leaf phase.
@@ -537,7 +557,7 @@ Report the extra vertex shader cost in instructions and the total vertex count a
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when moving geometry vanishes or its shadow misbehaves</span></div>
               <pre class="prompt-body">Unreal Engine 5.8, Nanite foliage with World Position Offset wind. Two problems since we raised wind strength:
 - Tree tops disappear near the edges of the screen during strong gusts.
@@ -588,7 +608,7 @@ Explain the cause of each with reference to the material's Max World Position Of
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="5.3"></a> follows the vertex shader's output into the rasterizer: how a triangle becomes pixels, and how each pixel gets its blended values.</p>
+              <p><a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a> follows the vertex shader's output into the rasterizer: how a triangle becomes pixels, and how each pixel gets its blended values.</p>
             </div>
           </section>
 
@@ -605,7 +625,7 @@ Explain the cause of each with reference to the material's Max World Position Of
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="05-1-pipeline-overview.html" rel="prev"><span class="dir">Previous</span><span class="title">5.1 The pipeline in one picture</span></a><a href="05-3-rasterization.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">5.3 Rasterization</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -615,7 +635,6 @@ Explain the cause of each with reference to the material's Max World Position Of
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
 </body>
 </html>

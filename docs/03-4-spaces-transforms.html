@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>3.4 Spaces and transforms · Graphics Handbook</title>
   <meta name="description" content="Object, world, view, clip and screen space; the model, view and projection matrices; the view frustum, field of view and near and far planes; and the axis conventions that break imports between engines.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/03-4-spaces-transforms.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="3.4 Spaces and transforms">
+  <meta property="og:description" content="Object, world, view, clip and screen space; the model, view and projection matrices; the view frustum, field of view and near and far planes; and the axis conventions that break imports between engines.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/03-4-spaces-transforms.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">3.4</span> Spaces and transforms</h1>
             <p class="lead">Every corner of every model starts as numbers measured from the model's own origin and ends as a pixel position on screen. In between it passes through a short, fixed chain of coordinate spaces, each reached by one matrix multiply. Knowing that chain lets you read camera settings, untangle import problems and spot a whole family of shader bugs.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.3">3.3 Vectors you can see</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="4.4">4.4 Culling</a>, <a class="xref" data-ch="5.2">5.2 Vertex shaders</a>, <a class="xref" data-ch="5.5">5.5 Depth, stencil and blending</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.3" href="03-3-vectors.html">3.3 Vectors you can see</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="4.4" href="04-4-culling.html">4.4 Culling</a>, <a class="xref" data-ch="5.2" href="05-2-vertex-shaders.html">5.2 Vertex shaders</a>, <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth, stencil and blending</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Space stepper</dd></div>
             </dl>
           </header>
@@ -116,8 +130,8 @@
                   <line class="s-ink w15" x1="240" y1="166" x2="267" y2="166" marker-end="url(#pic-arr-k)"/>
                   <line class="s-ink w15" x1="240" y1="166" x2="240" y2="193" marker-end="url(#pic-arr-k)"/>
                   <circle class="f-ink" cx="240" cy="166" r="3"/>
-                  <text class="t-small t-muted end" x="234" y="160">origin</text>
-                  <text class="t-mono t-small t-strong" x="274" y="170">X</text>
+                  <text class="t-halo t-small t-muted end" x="234" y="160">origin</text>
+                  <text class="t-halo t-mono t-small t-strong" x="274" y="170">X</text>
                   <text class="t-mono t-small t-strong" x="246" y="206">Z</text>
                   <polygon class="f-acc-soft" fill-opacity="0.6" points="451,236 386.6,63.5 515.4,63.5"/>
                   <path class="s-acc dash" d="M386.6,63.5 L451,236 L515.4,63.5"/>
@@ -126,7 +140,7 @@
                   <line class="s-ink w15" x1="451" y1="236" x2="478" y2="236" marker-end="url(#pic-arr-k)"/>
                   <line class="s-ink w15" x1="451" y1="236" x2="451" y2="205" marker-end="url(#pic-arr-k)"/>
                   <text class="t-mono t-small t-strong" x="485" y="240">X</text>
-                  <text class="t-mono t-small t-strong" x="457" y="206">−Z</text>
+                  <text class="t-halo t-mono t-small t-strong" x="457" y="206">−Z</text>
                   <circle class="f-acc" cx="451" cy="236" r="4.5"/>
                   <rect class="f-acc-soft s-acc" fill-opacity="0.6" x="572" y="72" width="122" height="164"/>
                   <line class="s-acc w3" x1="572" y1="236" x2="694" y2="236"/>
@@ -169,6 +183,12 @@
                 <p>Keeping each concern in its own space means the crate's vertices never change, moving the camera touches one matrix, and changing resolution touches one more.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 200" role="img" aria-label="A plan of a room from above, with a desk, a keyboard, a stapler, a window and a person looking at the desk. Lines measure the stapler from the keyboard, from the window and from the person."><rect class="f-surface s-ink w2" x="20" y="16" width="300" height="168" rx="0"/><line class="s-surface w3" x1="20" y1="60" x2="20" y2="130"/><line class="s-geo w3" x1="17" y1="60" x2="17" y2="130"/><line class="s-geo" x1="23" y1="60" x2="23" y2="130"/><rect class="f-sunken s-strong" x="130" y="56" width="130" height="56" rx="2"/><rect class="f-muted" x="196" y="72" width="50" height="20" rx="2"/><rect class="f-pix" x="150" y="76" width="16" height="9" rx="2"/><line class="s-acc w2" x1="166" y1="80" x2="194" y2="80"/><line class="s-geo w15 dash" x1="26" y1="68" x2="150" y2="78"/><circle class="f-ink" cx="200" cy="152" r="5.4"/><path class="f-ink" d="M192.8,176 v-10.8 a7.2,6.6 0 0 1 14.4,0 v10.8 z"/><line class="s-lit w15" x1="196" y1="146" x2="166.6" y2="96"/><polygon class="f-lit" points="163,90 169.6,94.3 163.5,97.8"/><rect class="f-acc" x="338" y="22" width="10" height="10" rx="1"/><text class="t-strong t-small" x="354" y="31">object space</text><text class="t-small t-muted" x="354" y="46">from the keyboard</text><rect class="f-geo" x="338" y="66" width="10" height="10" rx="1"/><text class="t-strong t-small" x="354" y="75">world space</text><text class="t-small t-muted" x="354" y="90">from the window</text><rect class="f-lit" x="338" y="110" width="10" height="10" rx="1"/><text class="t-strong t-small" x="354" y="119">view space</text><text class="t-small t-muted" x="354" y="134">from your eyes</text><rect class="f-pix" x="338" y="154" width="10" height="10" rx="1"/><text class="t-strong t-small" x="354" y="163">screen space</text><text class="t-small t-muted" x="354" y="178">in a photo of it</text></svg>
+              </div>
+              <figcaption><b>One stapler, four true answers.</b> Each description measures from a different origin, and each suits a different question.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>A large share of the graphics bugs you will triage are space bugs: models imported lying on their backs or 100 times too large, lighting that turns with an object, effects that drift when the camera moves, distant surfaces that flicker. Each has a short, specific cause in this chapter. Camera feel, too, from field of view to how close the player can get to a wall, is set by numbers explained here.</p>
@@ -274,7 +294,7 @@
                 <div class="fold-body">
                   <p>A 3D position is written with a fourth number, w, set to 1: (x, y, z, 1). A direction gets w = 0. In the matrix, the first three columns say where the x, y and z axes end up, which handles rotation and scale; the fourth column holds the translation.</p>
                   <p class="formula">[ Xx  Yx  Zx  Tx ]   [ x ]<br>[ Xy  Yy  Zy  Ty ] × [ y ]<br>[ Xz  Yz  Zz  Tz ]   [ z ]<br>[ 0   0   0   1  ]   [ w ]</p>
-                  <p>Because the translation is multiplied by w, a <a class="term" data-term="point" href="glossary.html#point">point</a> (w = 1) moves and a direction (w = 0) only turns. That is the matrix form of the difference between points and <a class="term" data-term="vector" href="glossary.html#vector">vectors</a> from <a class="xref" data-ch="3.3">3.3</a>. Some engines and APIs write vectors as rows instead of columns, which flips the multiplication order on paper; the result is the same.</p>
+                  <p>Because the translation is multiplied by w, a <a class="term" data-term="point" href="glossary.html#point">point</a> (w = 1) moves and a direction (w = 0) only turns. That is the matrix form of the difference between points and <a class="term" data-term="vector" href="glossary.html#vector">vectors</a> from <a class="xref" data-ch="3.3" href="03-3-vectors.html">3.3</a>. Some engines and APIs write vectors as rows instead of columns, which flips the multiplication order on paper; the result is the same.</p>
                 </div>
               </details>
             </div>
@@ -424,10 +444,10 @@
                   <circle class="f-geo-soft s-geo w15" cx="240.1" cy="133.4" r="16"/>
                   <text class="t-small t-geo t-strong" x="260.1" y="135.4">inside: drawn</text>
                   <ellipse class="f-none s-pix w15 dash" cx="153.5" cy="247.8" rx="18" ry="11"/>
-                  <text class="t-small t-pix t-strong" x="177.5" y="265.8">outside: skipped</text>
+                  <text class="t-halo t-small t-pix t-strong" x="177.5" y="265.8">outside: skipped</text>
                   <polygon class="f-acc-soft s-acc w15" points="97.3,182 118.7,166.8 118.7,138 97.3,153.2"/>
                   <circle class="f-acc" cx="60" cy="160" r="5"/>
-                  <text class="t-small t-acc t-strong" x="52" y="182">camera</text>
+                  <text class="t-halo t-small t-acc t-strong" x="52" y="182">camera</text>
                   <line class="s-acc" x1="101.3" y1="151.2" x2="91.3" y2="131.2"/>
                   <text class="t-small t-acc t-strong end" x="89.3" y="127.2">near plane</text>
                   <text class="t-small t-acc t-strong end" x="353.4" y="41.8">far plane</text>
@@ -440,7 +460,7 @@
                   <line class="s-acc w3" x1="860" y1="46.3" x2="860" y2="273.7"/>
                   <line class="s-muted dash" x1="510" y1="160" x2="870" y2="160"/>
                   <path class="s-ink w15" d="M546.1,148.3 A38,38 0 0 1 546.1,171.7"/>
-                  <text class="t-small t-strong" x="580" y="126">field of view, 36°</text>
+                  <text class="t-halo t-small t-strong" x="580" y="126">field of view, 36°</text>
                   <circle class="f-acc" cx="510" cy="160" r="5"/>
                   <text class="t-small t-acc t-strong" x="506" y="186">camera</text>
                   <text class="t-small t-acc t-strong end" x="554" y="216.2">near</text>
@@ -449,7 +469,7 @@
                   <line class="s-muted" x1="560" y1="180.2" x2="560" y2="202.2"/>
                   </svg>
                 </div>
-                <figcaption><b>The frustum is everything the camera could possibly draw.</b> Its shape comes from the field of view, the aspect ratio and the near and far planes. Objects entirely outside it can be skipped before any drawing, which is the subject of <a class="xref" data-ch="4.4">4.4 Culling</a>.</figcaption>
+                <figcaption><b>The frustum is everything the camera could possibly draw.</b> Its shape comes from the field of view, the aspect ratio and the near and far planes. Objects entirely outside it can be skipped before any drawing, which is the subject of <a class="xref" data-ch="4.4" href="04-4-culling.html">4.4 Culling</a>.</figcaption>
               </figure>
               <details class="fold">
                 <summary><span class="fold-kind">Maths</span> Converting between vertical and horizontal field of view</summary>
@@ -463,7 +483,7 @@
             <div class="step">
               <h3 class="step-title" id="projection"><span class="step-num">6</span> View to clip: the projection matrix</h3>
               <p>The <dfn class="term" data-term="projection-matrix">projection matrix</dfn> holds the frustum's numbers and takes positions from view space into <dfn class="term" data-term="clip-space">clip space</dfn>. Its output has four numbers per vertex, x, y, z and w, and it is what a <a class="term" data-term="vertex-shader" data-forward href="glossary.html#vertex-shader">vertex shader</a> must hand to the GPU. The GPU uses them to cut triangles at the frustum's edges, which is where the name comes from.</p>
-              <p>The projection decides what kind of picture you get. A <dfn class="term" data-term="perspective-projection">perspective projection</dfn> makes lines of sight meet at the camera, so distant things look smaller, the way eyes and lenses work. An <dfn class="term" data-term="orthographic-projection">orthographic projection</dfn> keeps lines of sight parallel, so size never changes with distance. Its frustum is a plain box. Orthographic views suit 2D games, UI, isometric strategy games, level-editor views and the <a class="term" data-term="shadow-map" data-forward href="glossary.html#shadow-map">shadow maps</a> of a sun (<a class="xref" data-ch="7.4">7.4 Shadow maps</a>).</p>
+              <p>The projection decides what kind of picture you get. A <dfn class="term" data-term="perspective-projection">perspective projection</dfn> makes lines of sight meet at the camera, so distant things look smaller, the way eyes and lenses work. An <dfn class="term" data-term="orthographic-projection">orthographic projection</dfn> keeps lines of sight parallel, so size never changes with distance. Its frustum is a plain box. Orthographic views suit 2D games, UI, isometric strategy games, level-editor views and the <a class="term" data-term="shadow-map" data-forward href="glossary.html#shadow-map">shadow maps</a> of a sun (<a class="xref" data-ch="7.4" href="07-4-shadow-maps.html">7.4 Shadow maps</a>).</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 250" role="img" aria-label="Left, perspective: lines of sight from the top and bottom of two equal posts meet at the eye; on the image plane the far post, twice as far away, is half as tall. Right, orthographic: the lines of sight run parallel, and both posts are the same height on the image.">
@@ -529,7 +549,7 @@
                     <text class="t-mono t-small t-muted end" x="54" y="50">1</text>
                     <path class="s-pix dash" d="M150,89 H195 V134"/>
                     <circle class="f-pix" cx="195" cy="89" r="5"/>
-                    <text class="t-mono t-small t-pix t-strong" x="166" y="76">(0.5, 0.5)</text>
+                    <text class="t-tight t-mono t-small t-pix t-strong" x="166" y="76">(0.5, 0.5)</text>
 
                     <line class="s-acc w2" x1="300" y1="134" x2="404" y2="134" marker-end="url(#sc-arr)"/>
                     <text class="t-small t-acc t-strong mid" x="352" y="122">viewport</text>
@@ -637,7 +657,7 @@
                   <text class="t-small" x="630" y="238">for everything 10 m away or more.</text>
                   </svg>
                 </div>
-                <figcaption><b>Depth precision is spent close to the camera, and the near plane decides how much.</b> The curves show where the depth range goes for a standard projection. A tiny near plane wastes most of it on the space just in front of the lens, which shows up as flickering, overlapping surfaces in the distance. Modern engines also reverse the depth range to fight this; <a class="xref" data-ch="5.5">5.5 Depth, stencil and blending</a> covers how.</figcaption>
+                <figcaption><b>Depth precision is spent close to the camera, and the near plane decides how much.</b> The curves show where the depth range goes for a standard projection. A tiny near plane wastes most of it on the space just in front of the lens, which shows up as flickering, overlapping surfaces in the distance. Modern engines also reverse the depth range to fight this; <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth, stencil and blending</a> covers how.</figcaption>
               </figure>
               <details class="fold">
                 <summary><span class="fold-kind">Maths</span> The depth curve</summary>
@@ -809,7 +829,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Space and transform bugs have distinctive looks. These six account for most of what you will see.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-lying-on-its-back">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A figure lying flat on its back on the ground, with a dashed outline showing where it should be standing.">
                     <line class="s-strong" x1="16" y1="112" x2="224" y2="112"/>
@@ -819,13 +839,13 @@
                     <circle class="f-pix-soft s-pix w15" cx="190" cy="98" r="10"/>
                   </svg>
                 </div>
-                <h4>Lying on its back</h4>
+                <h3>Lying on its back</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The up axis was not converted between a Z-up source and a Y-up engine, or it was converted twice: once at export and again at import.</dd></div>
                   <div><dt>Ask for</dt><dd>One agreed place for the conversion, the exporter or the importer, written down, and a test asset with a clear top and front.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-hundred-times-too-small-or-too-big">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A doorway beside a tiny figure barely visible at its foot, labelled 1 percent.">
                     <line class="s-strong" x1="16" y1="112" x2="224" y2="112"/>
@@ -835,13 +855,13 @@
                     <text class="t-small t-pix t-strong" x="168" y="102">1%</text>
                   </svg>
                 </div>
-                <h4>A hundred times too small or too big</h4>
+                <h3>A hundred times too small or too big</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A unit mismatch: centimetres read as metres or the reverse. Physics then misbehaves too, because gravity and mass assume a scale.</dd></div>
                   <div><dt>Ask for</dt><dd>The importer's unit setting (Unity's Convert Units, Unreal's Convert Scene Unit) and a reference object of known size in every test level.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-mirrored-or-inside-out">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="The letter R beside its mirror image, and a box whose front faces are missing.">
                     <text class="t-muted" x="34" y="90" style="font-size:64px;font-weight:600">R</text>
@@ -851,13 +871,13 @@
                     <path class="s-pix dash" d="M144,58 L160,46 M194,58 L210,46 M194,108 L210,96 M144,108 L160,96"/>
                   </svg>
                 </div>
-                <h4>Mirrored, or inside out</h4>
+                <h3>Mirrored, or inside out</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A handedness change mirrored the model without reversing its winding, or a negative scale on an object flipped it. Text reads backwards; faces vanish.</dd></div>
                   <div><dt>Ask for</dt><dd>A check of the importer's axis settings, a search for negative scales in the scene, and a test asset with lettering on it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-lighting-turns-with-the-object">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A sun on the left. Two boxes turned to different angles both have their lit side on the same face, not the side towards the sun.">
                     <circle class="f-lit-soft s-lit w2" cx="26" cy="30" r="12"/>
@@ -865,28 +885,23 @@
                     <g transform="translate(184,72) rotate(-50)"><rect class="f-buf-lo" x="-26" y="-26" width="52" height="52"/><rect class="f-buf-hi" x="6" y="-26" width="20" height="52"/><rect class="s-strong" x="-26" y="-26" width="52" height="52"/></g>
                   </svg>
                 </div>
-                <h4>Lighting turns with the object</h4>
+                <h3>Lighting turns with the object</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A shader compared a normal in object space with a light direction in world space. It looks right until the object rotates.</dd></div>
                   <div><dt>Ask for</dt><dd>The space of every vector in the lighting code, named in the variable (<code>normalWS</code>, <code>lightDirWS</code>), and a test that spins the object.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-distant-surfaces-flicker">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two overlapping surfaces far away break up into an irregular striped pattern where each wins in turn.">
-                    <rect class="f-solid s-strong" x="20" y="34" width="200" height="62"/>
-                    <path class="f-pix-soft" d="M20,34 L44,34 L36,50 L58,50 L50,68 L76,68 L66,96 L20,96 Z"/>
-                    <path class="f-pix-soft" d="M96,34 L126,34 L116,58 L142,58 L132,80 L160,80 L152,96 L104,96 L112,72 L88,72 Z"/>
-                    <path class="f-pix-soft" d="M178,34 L220,34 L220,62 L198,62 L206,84 L186,84 L192,96 L170,96 Z"/>
-                  </svg>
+                  <img src="assets/img/fault/z-fighting.webp" width="480" height="260" loading="lazy" decoding="async" alt="A stone floor where patches of a second, red surface flicker through in jagged, striped areas.">
                 </div>
-                <h4>Distant surfaces flicker</h4>
+                <h3>Distant surfaces flicker</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Z-fighting: two surfaces closer together than the depth buffer can tell apart at that distance, usually because the near plane is very small.</dd></div>
-                  <div><dt>Ask for</dt><dd>The near and far planes in use and the largest near plane the camera can live with; then whether the engine uses reversed depth (<a class="xref" data-ch="5.5">5.5</a>).</dd></div>
+                  <div><dt>Ask for</dt><dd>The near and far planes in use and the largest near plane the camera can live with; then whether the engine uses reversed depth (<a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5</a>).</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-shaking-far-from-the-origin">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="An object drawn three times at slightly different positions, as if shaking, labelled 10 km from origin.">
                     <polygon class="f-none s-muted dash" points="86,30 150,30 150,94 86,94"/>
@@ -895,7 +910,7 @@
                     <text class="t-small t-pix t-strong" x="20" y="120">10 km from the origin</text>
                   </svg>
                 </div>
-                <h4>Shaking far from the origin</h4>
+                <h3>Shaking far from the origin</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>32-bit floats lose precision as numbers grow. About 10 km from the origin, positions can only land on a grid about 1 mm apart, and animation, physics and cameras start to jitter.</dd></div>
                   <div><dt>Ask for</dt><dd>The world's size against the engine's limits, and a plan: keeping play near the origin, moving the origin with the player, or 64-bit positions.</dd></div>
@@ -911,7 +926,7 @@
             <p>All three engines run the same chain. What differs is the axes, the units, how field of view is measured and what the importer converts for you.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Axes</th>
@@ -964,7 +979,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp" id="engine-stamp">Names and defaults checked against the documentation for Unreal Engine 5.9 preview and the Python API for 5.8, the current release, Unity 6.6 (6000.6) and 6.4 for the model importer, Godot 4.7, the glTF 2.0 specification and the Blender 4.5 LTS manual in November 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
+            <p class="stamp" id="engine-stamp">Names and defaults checked against the documentation for Unreal Engine 5.9, then in preview, and the Python API for 5.8, Unity 6.6 (6000.6) and 6.4 for the model importer, Godot 4.7, the glTF 2.0 specification and the Blender 4.5 LTS manual in November 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
             <aside class="note" data-kind="warning">
               <p class="note-label">Porting caveat</p>
               <p>A field of view of 90 in Unreal and 90 in Unity are different cameras: one is measured across the width, the other by default across the height. When moving a camera between engines, convert the angle, and check which axis each engine's "forward" is before copying any rotation values.</p>
@@ -976,7 +991,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about spaces name the engine, its conventions and the source tool, state the numbers in use, and ask the AI to say which space every value is in. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when imported models arrive rotated or at the wrong size</span></div>
               <pre class="prompt-body">We model in Blender 4.5 and import FBX into Unreal Engine 5. Props arrive lying on their backs and about 100 times too small. Characters look correct.
 
@@ -990,7 +1005,7 @@
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when distant surfaces flicker or the camera clips into walls</span></div>
               <pre class="prompt-body">Unity 6, URP, PC and consoles. Our third-person camera uses a near plane of 0.01 m and a far plane of 20,000 m. Distant terrain and buildings flicker where surfaces overlap, and we have had complaints about the camera seeing through walls when backed into corners.
 
@@ -1059,7 +1074,7 @@
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="3.5"></a> looks at the two processors that run this chain, the CPU that builds the matrices and the GPU that applies them, and the APIs between them.</p>
+              <p><a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPU, GPU and graphics APIs</a> looks at the two processors that run this chain, the CPU that builds the matrices and the GPU that applies them, and the APIs between them.</p>
             </div>
           </section>
 
@@ -1079,7 +1094,7 @@
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="03-3-vectors.html" rel="prev"><span class="dir">Previous</span><span class="title">3.3 Vectors you can see</span></a><a href="03-5-cpu-gpu-apis.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">3.5 CPU, GPU and graphics APIs</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -1089,7 +1104,6 @@
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/space-stepper.js"></script>

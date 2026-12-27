@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>4.4 Culling · Graphics Handbook</title>
   <meta name="description" content="How engines skip what the camera cannot see: bounding volumes, frustum, distance and small-object culling, occlusion culling with occluders and Hi-Z depth pyramids, potentially visible sets and portals, GPU culling and backface culling, what each costs and how culling breaks.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/04-4-culling.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="4.4 Culling">
+  <meta property="og:description" content="How engines skip what the camera cannot see: bounding volumes, frustum, distance and small-object culling, occlusion culling with occluders and Hi-Z depth pyramids, potentially visible sets and portals, GPU culling and backface culling, what each costs and how culling breaks.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/04-4-culling.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">4.4</span> Culling</h1>
             <p class="lead">The cheapest object to draw is the one you never send. Culling finds what the camera cannot see, because it is behind the camera, hidden behind a wall, or too small to matter, and skips it before it costs a draw call or any <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a> work.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.4">3.4 Spaces and transforms</a>, <a class="xref" data-ch="4.3">4.3 Draw calls, batching and instancing</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="4.5">4.5 Level of detail</a>, <a class="xref" data-ch="5.4">5.4 Pixel shaders and overdraw</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a>, <a class="xref" data-ch="4.3" href="04-3-draw-calls.html">4.3 Draw calls, batching and instancing</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="4.5" href="04-5-level-of-detail.html">4.5 Level of detail</a>, <a class="xref" data-ch="5.4" href="05-4-pixel-shaders.html">5.4 Pixel shaders and overdraw</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Culling map</dd></div>
             </dl>
           </header>
@@ -102,6 +116,12 @@
                 <p>Culling lets a level be large, because only the part in view costs anything.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 190" role="img" aria-label="A theatre from above. Sightlines fan out from the audience. Pieces of set inside the fan are solid. Pieces outside it or behind a wall are only dashed outlines."><polygon class="f-acc-soft" points="60,95 440,8 440,182"/><line class="s-acc dash" x1="60" y1="95" x2="440" y2="8"/><line class="s-acc dash" x1="60" y1="95" x2="440" y2="182"/><circle class="f-ink" cx="40" cy="52" r="4.05"/><path class="f-ink" d="M34.6,70 v-8.1 a5.4,4.95 0 0 1 10.8,0 v8.1 z"/><circle class="f-ink" cx="40" cy="84" r="4.05"/><path class="f-ink" d="M34.6,102 v-8.1 a5.4,4.95 0 0 1 10.8,0 v8.1 z"/><circle class="f-ink" cx="40" cy="116" r="4.05"/><path class="f-ink" d="M34.6,134 v-8.1 a5.4,4.95 0 0 1 10.8,0 v8.1 z"/><rect class="f-ink" x="240" y="62" width="14" height="66" rx="1"/><rect class="f-geo s-geo" x="180" y="88" width="22" height="22" rx="2"/><circle class="f-geo" cx="212" cy="72" r="8"/><rect class="f-geo s-geo" x="330" y="34" width="26" height="26" rx="2"/><circle class="f-geo" cx="372" cy="150" r="11"/><rect class="s-pix w15 dash" x="300" y="80" width="30" height="30" rx="2"/><rect class="s-pix w15 dash" x="350" y="84" width="40" height="22" rx="2"/><rect class="s-pix w15 dash" x="170" y="14" width="40" height="22" rx="2"/><rect class="s-pix w15 dash" x="110" y="152" width="36" height="22" rx="2"/><rect class="s-pix w15 dash" x="230" y="158" width="40" height="18" rx="2"/><text class="mid t-small t-pix" x="345" y="126">behind the wall: empty</text><text class="t-small t-pix" x="228" y="30">offstage: not built</text><text class="t-small t-strong" x="262" y="72">wall</text></svg>
+              </div>
+              <figcaption><b>Built only where the audience looks.</b> The set stops at the edge of the sightlines and behind the walls. Culling draws the same line every frame.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Culling is where level design meets performance. A layout with walls, corners and rooms hides most of itself and runs fast; a wide-open vista with long sightlines gives culling little to remove. Some culling needs authoring and build steps, such as marking occluders or baking visibility data. And when culling goes wrong, it is visible: objects pop in late, vanish at the screen edge, or shadows disappear.</p>
@@ -143,12 +163,12 @@
                     <line class="s-acc w2" x1="420" y1="150.3" x2="420" y2="169.7"/>
                     <line class="s-acc w2" x1="760" y1="39.8" x2="760" y2="280.2"/>
                     <circle class="f-acc" cx="390" cy="160" r="6"/>
-                    <text class="t-small t-acc" x="398" y="188">near plane</text>
-                    <text class="t-small t-acc end" x="754" y="272">far plane</text>
+                    <text class="t-tight t-small t-acc" x="398" y="188">near plane</text>
+                    <text class="t-halo t-small t-acc end" x="754" y="272">far plane</text>
                     <circle class="f-acc s-acc" cx="560" cy="160" r="26"/>
-                    <text class="t-small t-strong mid" x="560" y="208">inside: kept</text>
+                    <text class="t-halo on-acc-soft t-small t-strong mid" x="560" y="208">inside: kept</text>
                     <circle class="f-acc s-acc" cx="640" cy="72" r="22"/>
-                    <text class="t-small t-strong" x="668" y="64">crosses the edge:</text>
+                    <text class="t-halo t-small t-strong" x="668" y="64">crosses the edge:</text>
                     <text class="t-small t-strong" x="668" y="79">kept</text>
                     <circle class="f-line s-strong" cx="520" cy="62" r="18"/>
                     <line class="s-pix w15 dash" x1="520" y1="62" x2="535.6" y2="109.7"/>
@@ -167,7 +187,7 @@
 
             <div class="step">
               <h3 class="step-title" id="frustum"><span class="step-num">2</span> Frustum culling: is it in view at all?</h3>
-              <p>The camera sees the inside of its <a class="term" data-term="frustum" href="glossary.html#frustum">view frustum</a>, the cut-off pyramid of <a class="xref" data-ch="3.4">3.4 Spaces and transforms</a>, bounded by six planes: left, right, top, bottom, near and far. <dfn class="term" data-term="frustum-culling">Frustum culling</dfn> tests each object's bounding volume against those planes and skips anything wholly outside one of them. For a camera with a 90° view, it typically removes everything behind and beside the camera: often more than half the level.</p>
+              <p>The camera sees the inside of its <a class="term" data-term="frustum" href="glossary.html#frustum">view frustum</a>, the cut-off pyramid of <a class="xref" data-ch="3.4" href="03-4-spaces-transforms.html">3.4 Spaces and transforms</a>, bounded by six planes: left, right, top, bottom, near and far. <dfn class="term" data-term="frustum-culling">Frustum culling</dfn> tests each object's bounding volume against those planes and skips anything wholly outside one of them. For a camera with a 90° view, it typically removes everything behind and beside the camera: often more than half the level.</p>
               <p>Testing tens of thousands of objects one by one adds up, so engines group objects in space, into grids, trees of boxes or bounding volume hierarchies, and test the groups first. A group wholly outside the view rejects everything in it with one test. A group wholly inside accepts everything in it with no further tests. Only the groups crossing an edge need their objects tested one by one.</p>
               <figure>
                 <div class="fig-frame">
@@ -178,7 +198,7 @@
 <g clip-path="url(#grid-clip)"><polygon class="f-acc-soft" opacity="0.45" points="36,100 872,-233.2 921.6,260.5"/><line class="s-acc w15" x1="36" y1="100" x2="872" y2="-233.2"/><line class="s-acc w15" x1="36" y1="100" x2="921.6" y2="260.5"/></g>
 <circle class="f-strong s-ink" cx="43" cy="79" r="5"/><circle class="f-strong s-ink" cx="57" cy="74.8" r="5"/><circle class="f-strong s-ink" cx="30.1" cy="79.4" r="5"/><circle class="f-strong s-ink" cx="100.6" cy="53.8" r="5"/><circle class="f-acc s-ink" cx="119.8" cy="74.2" r="5"/><circle class="f-strong s-ink" cx="118.3" cy="52.3" r="5"/><circle class="f-acc s-ink" cx="186.9" cy="76.2" r="5"/><circle class="f-acc s-ink" cx="182.7" cy="56.8" r="5"/><circle class="f-acc s-ink" cx="192.9" cy="77.6" r="5"/><circle class="f-acc" cx="264.6" cy="59.8" r="4"/><circle class="f-acc" cx="267.8" cy="77.4" r="4"/><circle class="f-acc" cx="259" cy="77.8" r="4"/><circle class="f-acc" cx="358.6" cy="68.7" r="4"/><circle class="f-acc" cx="323" cy="84.6" r="4"/><circle class="f-acc" cx="320.5" cy="66.4" r="4"/><circle class="f-acc" cx="414.4" cy="64.1" r="4"/><circle class="f-acc" cx="394.9" cy="58.7" r="4"/><circle class="f-acc" cx="414.5" cy="64.2" r="4"/><circle class="f-acc" cx="495.1" cy="56.9" r="4"/><circle class="f-acc" cx="490.8" cy="67.5" r="4"/><circle class="f-acc" cx="480.3" cy="75.3" r="4"/><circle class="f-acc" cx="557.9" cy="60" r="4"/><circle class="f-acc" cx="549.6" cy="77.7" r="4"/><circle class="f-acc" cx="542.7" cy="55.7" r="4"/><circle class="f-strong s-ink" cx="31" cy="129.3" r="5"/><circle class="f-strong s-ink" cx="79.5" cy="125.6" r="5"/><circle class="f-strong s-ink" cx="44.8" cy="132" r="5"/><circle class="f-strong s-ink" cx="141" cy="124" r="5"/><circle class="f-acc s-ink" cx="135" cy="115.2" r="5"/><circle class="f-strong s-ink" cx="137.2" cy="128.1" r="5"/><circle class="f-acc s-ink" cx="208.4" cy="111.4" r="5"/><circle class="f-acc s-ink" cx="207.1" cy="109.1" r="5"/><circle class="f-strong s-ink" cx="183.8" cy="128.7" r="5"/><circle class="f-acc s-ink" cx="258.7" cy="118.1" r="5"/><circle class="f-acc s-ink" cx="282.4" cy="108.4" r="5"/><circle class="f-acc s-ink" cx="278.9" cy="107.3" r="5"/><circle class="f-acc s-ink" cx="338.3" cy="126.1" r="5"/><circle class="f-acc s-ink" cx="345.9" cy="106.4" r="5"/><circle class="f-acc s-ink" cx="359.9" cy="136" r="5"/><circle class="f-acc" cx="389.2" cy="126.6" r="4"/><circle class="f-acc" cx="419.7" cy="139.9" r="4"/><circle class="f-acc" cx="386.9" cy="108.7" r="4"/><circle class="f-acc" cx="470.5" cy="130.9" r="4"/><circle class="f-acc" cx="474.7" cy="137.3" r="4"/><circle class="f-acc" cx="469.8" cy="122" r="4"/><circle class="f-acc" cx="523.9" cy="107.5" r="4"/><circle class="f-acc" cx="562.7" cy="119" r="4"/><circle class="f-acc" cx="556.1" cy="139" r="4"/><circle class="f-strong" cx="67.2" cy="190.7" r="4"/><circle class="f-strong" cx="74.8" cy="173.9" r="4"/><circle class="f-strong" cx="31.8" cy="192.2" r="4"/><circle class="f-strong" cx="130.1" cy="191.8" r="4"/><circle class="f-strong" cx="109.9" cy="197.7" r="4"/><circle class="f-strong" cx="117.9" cy="162.9" r="4"/><circle class="f-strong" cx="196.8" cy="173.4" r="4"/><circle class="f-strong" cx="193.2" cy="174" r="4"/><circle class="f-strong" cx="177.9" cy="179.3" r="4"/><circle class="f-strong" cx="275.4" cy="167.5" r="4"/><circle class="f-strong" cx="268.7" cy="180" r="4"/><circle class="f-strong" cx="282" cy="186.3" r="4"/><circle class="f-strong s-ink" cx="340.5" cy="169.9" r="5"/><circle class="f-strong s-ink" cx="314" cy="197.7" r="5"/><circle class="f-strong s-ink" cx="331.9" cy="181.5" r="5"/><circle class="f-strong s-ink" cx="413.6" cy="193.2" r="5"/><circle class="f-strong s-ink" cx="414" cy="171.6" r="5"/><circle class="f-strong s-ink" cx="419.2" cy="173.7" r="5"/><circle class="f-strong s-ink" cx="496.8" cy="189" r="5"/><circle class="f-strong s-ink" cx="497.8" cy="196.1" r="5"/><circle class="f-acc s-ink" cx="475.3" cy="169.8" r="5"/><circle class="f-strong s-ink" cx="537.8" cy="194.2" r="5"/><circle class="f-acc s-ink" cx="553.9" cy="167.5" r="5"/><circle class="f-strong s-ink" cx="552.4" cy="193.7" r="5"/><circle class="f-strong" cx="44.7" cy="219.6" r="4"/><circle class="f-strong" cx="65" cy="221.9" r="4"/><circle class="f-strong" cx="79" cy="234.7" r="4"/><circle class="f-strong" cx="119.4" cy="247.4" r="4"/><circle class="f-strong" cx="149.9" cy="247.9" r="4"/><circle class="f-strong" cx="149.2" cy="230.6" r="4"/><circle class="f-strong" cx="176.5" cy="227.6" r="4"/><circle class="f-strong" cx="179" cy="220.6" r="4"/><circle class="f-strong" cx="203.5" cy="236.2" r="4"/><circle class="f-strong" cx="248.1" cy="244.7" r="4"/><circle class="f-strong" cx="260.1" cy="233.2" r="4"/><circle class="f-strong" cx="264.9" cy="221.4" r="4"/><circle class="f-strong" cx="349.9" cy="239" r="4"/><circle class="f-strong" cx="321.3" cy="229.4" r="4"/><circle class="f-strong" cx="311.3" cy="220.7" r="4"/><circle class="f-strong" cx="383" cy="238.2" r="4"/><circle class="f-strong" cx="422.8" cy="238.3" r="4"/><circle class="f-strong" cx="423.2" cy="233.9" r="4"/><circle class="f-strong" cx="466.9" cy="249.5" r="4"/><circle class="f-strong" cx="477.5" cy="249.2" r="4"/><circle class="f-strong" cx="460.3" cy="234.4" r="4"/><circle class="f-strong" cx="551.3" cy="221.8" r="4"/><circle class="f-strong" cx="547.9" cy="219.8" r="4"/><circle class="f-strong" cx="552.8" cy="244.1" r="4"/>
 <circle class="f-acc" cx="36" cy="100" r="7"/>
-<rect class="f-line s-strong" x="610" y="48" width="16" height="12"/><text class="t-small" x="634" y="58">12 cells wholly outside: rejected with one test each</text>
+<rect class="f-line s-strong" x="610" y="48" width="16" height="12"/><text class="t-tight t-small" x="634" y="58">12 cells wholly outside: rejected with one test each</text>
 <rect class="f-acc-soft s-strong" x="610" y="74" width="16" height="12"/><text class="t-small" x="634" y="84">8 cells wholly inside: all kept, no more tests</text>
 <rect class="f-surface s-strong" x="610" y="100" width="16" height="12"/><text class="t-small" x="634" y="110">12 cells on the edge: test each object</text>
 <text class="t-head" x="610" y="156">68 tests</text>
@@ -235,7 +255,7 @@
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
-                <p>Distant objects are usually swapped for simpler versions before they are culled, which is <a class="term" data-term="lod" data-forward href="glossary.html#lod">level of detail</a>, the subject of <a class="xref" data-ch="4.5">4.5</a>. Culling is the last step of that chain: the version with nothing in it.</p>
+                <p>Distant objects are usually swapped for simpler versions before they are culled, which is <a class="term" data-term="lod" data-forward href="glossary.html#lod">level of detail</a>, the subject of <a class="xref" data-ch="4.5" href="04-5-level-of-detail.html">4.5</a>. Culling is the last step of that chain: the version with nothing in it.</p>
               </aside>
             </div>
 
@@ -261,7 +281,7 @@
                     <rect class="f-acc s-acc" x="440" y="10" width="30" height="230"/>
                     <text class="t-small t-strong t-acc end" x="434" y="70">tower: top</text>
                     <text class="t-small t-strong t-acc end" x="434" y="85">shows, drawn</text>
-                    <text class="t-small t-muted" x="230" y="100">line of sight over the wall</text>
+                    <text class="t-halo t-small t-muted" x="230" y="100">line of sight over the wall</text>
 
                     <line class="s-line" x1="545" y1="14" x2="545" y2="266"/>
 
@@ -271,9 +291,9 @@
                     <rect class="f-solid s-strong" x="570" y="130" width="310" height="110"/>
                     <polygon class="s-pix dash" points="636,176 690,148 744,176"/>
                     <rect class="s-pix dash" x="644" y="176" width="92" height="44"/>
-                    <text class="t-small t-strong mid" x="690" y="200">house, behind the wall</text>
+                    <text class="t-small t-strong mid" x="690" y="248">house, behind the wall</text>
                     <text class="t-small t-strong" x="824" y="104">tower</text>
-                    <text class="t-small t-muted" x="570" y="262">Only occluders are drawn into the small depth buffer used for the test.</text>
+                    <text class="t-tight t-small t-muted" x="570" y="262">Only occluders are drawn into the small depth buffer used for the test.</text>
                   </svg>
                 </div>
                 <figcaption><b>An occludee is culled only when it is hidden everywhere.</b> The house sits wholly in the zone the wall hides, so it is skipped. The tower's top rises above the wall's line of sight, so the whole tower is drawn. Large, solid occluders close to the camera hide the most.</figcaption>
@@ -290,7 +310,7 @@
                   <svg class="dg is-wide" viewBox="0 0 900 280" role="img" aria-label="A 16 by 8 depth buffer with far sky above and a near wall across its lower half, and its pyramid of 8 by 4, 4 by 2 and 2 by 1 texels, each texel keeping the farthest of the four below it. Object A, a crate behind the wall, covers 5 by 3 texels and is tested against 2 texels at level 2, whose farthest depth is 0.44; its nearest depth of 0.60 is farther, so it is hidden. Object B, a tower rising above the wall, is tested against 4 texels at level 2 that reach the sky at depth 1.00, so it is drawn.">
 <text class="t-caps" x="20" y="22">DEPTH BUFFER AND ITS PYRAMID · EACH TEXEL KEEPS THE FARTHEST OF THE FOUR BELOW IT</text>
 <rect class="f-buf-lo" x="20" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="20" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="42" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="42" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="64" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="64" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="86" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="86" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="108" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="108" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="130" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="130" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="152" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="152" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="174" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="174" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="196" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="196" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="218" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="218" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="240" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="240" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="262" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="262" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="284" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="284" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="306" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="306" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="328" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="328" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="350" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="350" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="20" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="20" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="42" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="42" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="64" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="64" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="86" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="86" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="108" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="108" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="130" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="130" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="152" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="152" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="174" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="174" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="196" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="196" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="218" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="218" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="240" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="240" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="262" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="262" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="284" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="284" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="306" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="306" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="328" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="328" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="350" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="350" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="20" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="20" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="42" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="42" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="64" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="64" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="86" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="86" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="108" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="108" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="130" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="130" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="152" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="152" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="174" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="174" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="196" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="196" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="218" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="218" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="240" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="240" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="262" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="262" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="284" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="284" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="306" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="306" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="328" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="328" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="350" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="350" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="20" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="20" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="42" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="42" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="64" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="64" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="86" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="86" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="108" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="108" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="130" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="130" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="152" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="152" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="174" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="174" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="196" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="196" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="218" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="218" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="240" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="240" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="262" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="262" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="284" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="284" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="306" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="306" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="328" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="328" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="350" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="350" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="20" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.82" x="20" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="42" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.82" x="42" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="64" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="64" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="86" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.34" x="86" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="108" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.40" x="108" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="130" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.32" x="130" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="152" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.38" x="152" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="174" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="174" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="196" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.36" x="196" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="218" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="218" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="240" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.34" x="240" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="262" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.40" x="262" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="284" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.32" x="284" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="306" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.38" x="306" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="328" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.82" x="328" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="350" y="128" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.82" x="350" y="128" width="22.3" height="22.3"/><rect class="f-buf-lo" x="20" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.78" x="20" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="42" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.78" x="42" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="64" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.38" x="64" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="86" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="86" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="108" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.36" x="108" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="130" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="130" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="152" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.34" x="152" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="174" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.40" x="174" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="196" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.32" x="196" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="218" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.38" x="218" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="240" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="240" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="262" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.36" x="262" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="284" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="284" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="306" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.34" x="306" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="328" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.78" x="328" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="350" y="150" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.78" x="350" y="150" width="22.3" height="22.3"/><rect class="f-buf-lo" x="20" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.74" x="20" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="42" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.74" x="42" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="64" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.34" x="64" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="86" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.40" x="86" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="108" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.32" x="108" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="130" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.38" x="130" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="152" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="152" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="174" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.36" x="174" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="196" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="196" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="218" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.34" x="218" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="240" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.40" x="240" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="262" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.32" x="262" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="284" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.38" x="284" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="306" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="306" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="328" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.74" x="328" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="350" y="172" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.74" x="350" y="172" width="22.3" height="22.3"/><rect class="f-buf-lo" x="20" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.70" x="20" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="42" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.70" x="42" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="64" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="64" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="86" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.36" x="86" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="108" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="108" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="130" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.34" x="130" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="152" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.40" x="152" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="174" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.32" x="174" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="196" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.38" x="196" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="218" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="218" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="240" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.36" x="240" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="262" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="262" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="284" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.34" x="284" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="306" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.40" x="306" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="328" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.70" x="328" y="194" width="22.3" height="22.3"/><rect class="f-buf-lo" x="350" y="194" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.70" x="350" y="194" width="22.3" height="22.3"/><rect class="s-strong" x="20" y="40" width="352" height="176"/>
-<text class="t-small t-muted" x="20" y="232">level 0 · 16 × 8</text>
+<text class="t-tight t-small t-muted" x="20" y="232">level 0 · 16 × 8</text>
 <rect class="f-buf-lo" x="400" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="400" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="422" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="422" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="444" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="444" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="466" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="466" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="488" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="488" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="510" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="510" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="532" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="532" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="554" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="554" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="400" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="400" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="422" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="422" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="444" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="444" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="466" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="466" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="488" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="488" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="510" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="510" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="532" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="532" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="554" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="554" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="400" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.82" x="400" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="422" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="422" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="444" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="444" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="466" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="466" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="488" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="488" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="510" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="510" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="532" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="532" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="554" y="84" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.82" x="554" y="84" width="22.3" height="22.3"/><rect class="f-buf-lo" x="400" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.74" x="400" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="422" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="422" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="444" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="444" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="466" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="466" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="488" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="488" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="510" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.42" x="510" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="532" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="532" y="106" width="22.3" height="22.3"/><rect class="f-buf-lo" x="554" y="106" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.74" x="554" y="106" width="22.3" height="22.3"/><rect class="s-strong" x="400" y="40" width="176" height="88"/>
 <text class="t-small t-muted" x="400" y="144">level 1 · 8 × 4</text>
 <rect class="f-buf-lo" x="600" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="600" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="622" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="622" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="644" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="644" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="666" y="40" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="1.00" x="666" y="40" width="22.3" height="22.3"/><rect class="f-buf-lo" x="600" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.82" x="600" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="622" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="622" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="644" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.44" x="644" y="62" width="22.3" height="22.3"/><rect class="f-buf-lo" x="666" y="62" width="22.3" height="22.3"/><rect class="f-buf-hi" opacity="0.82" x="666" y="62" width="22.3" height="22.3"/><rect class="s-strong" x="600" y="40" width="88" height="44"/>
@@ -305,9 +325,9 @@
 <text class="t-small" x="400" y="186">Covers 5 × 3 texels, so it is tested at level 2: 2 texels.</text>
 <text class="t-small" x="400" y="202">Its nearest depth 0.60 is farther than their farthest, 0.44: hidden.</text>
 <text class="t-strong t-acc" x="400" y="230">B · a tower rising above it</text>
-<text class="t-small" x="400" y="248">Covers 2 × 5 texels; at level 2 its 4 texels reach the sky,</text>
-<text class="t-small" x="400" y="264">farthest depth 1.00. Its 0.55 is nearer, so it may be visible: drawn.</text>
-<text class="t-small t-muted" x="20" y="250">Dark is near, light is far. Depth runs from 0 at the camera to 1 at the far plane.</text>
+<text class="t-tight t-small" x="400" y="248">Covers 2 × 5 texels; at level 2 its 4 texels reach the sky,</text>
+<text class="t-tight t-small" x="400" y="264">farthest depth 1.00. Its 0.55 is nearer, so it may be visible: drawn.</text>
+<text class="t-tight t-small t-muted" x="20" y="250">Dark is near, light is far. Depth runs from 0 at the camera to 1 at the far plane.</text>
 
                   </svg>
                 </div>
@@ -367,7 +387,7 @@
 
             <div class="step">
               <h3 class="step-title" id="gpu-culling"><span class="step-num">7</span> Culling on the GPU</h3>
-              <p>The renderers of <a class="xref" data-ch="4.3">4.3</a> that keep the scene in GPU memory cull there too. In <dfn class="term" data-term="gpu-culling">GPU culling</dfn>, a <a class="term" data-term="compute-shader" data-forward href="glossary.html#compute-shader">compute shader</a> tests every instance, or every small cluster of triangles, against the frustum and the depth pyramid, then writes the survivors for <a class="term" data-term="indirect-drawing" href="glossary.html#indirect-drawing">indirect draws</a>. Thousands of GPU threads test thousands of objects at once, and the CPU never sees the list.</p>
+              <p>The renderers of <a class="xref" data-ch="4.3" href="04-3-draw-calls.html">4.3</a> that keep the scene in GPU memory cull there too. In <dfn class="term" data-term="gpu-culling">GPU culling</dfn>, a <a class="term" data-term="compute-shader" data-forward href="glossary.html#compute-shader">compute shader</a> tests every instance, or every small cluster of triangles, against the frustum and the depth pyramid, then writes the survivors for <a class="term" data-term="indirect-drawing" href="glossary.html#indirect-drawing">indirect draws</a>. Thousands of GPU threads test thousands of objects at once, and the CPU never sees the list.</p>
               <p>There is a chicken-and-egg problem. Hi-Z needs a depth buffer, but the depth buffer comes from drawing the scene. A common answer is to cull in two passes, using last frame's depth first and this frame's depth to catch the rest. Unity's documentation for its <a class="term" data-term="urp" href="glossary.html#urp">URP</a> GPU occlusion culling describes the same principle: it tests against depth from the current and previous frames and renders objects found unoccluded in either.</p>
               <figure>
                 <div class="fig-frame">
@@ -392,7 +412,7 @@
                     <rect class="f-surface s-strong" x="458" y="40" width="128" height="86" rx="6"/>
                     <text class="t-strong" x="470" y="62">Build this</text>
                     <text class="t-strong" x="470" y="78">frame's pyramid</text>
-                    <text class="t-small" x="470" y="98">from what was drawn</text>
+                    <text class="t-tight t-small" x="470" y="98">from what was drawn</text>
                     <rect class="f-acc-soft s-acc" x="602" y="40" width="128" height="86" rx="6"/>
                     <text class="t-strong" x="614" y="62">Retest only the</text>
                     <text class="t-strong" x="614" y="78">rejected ones</text>
@@ -418,7 +438,7 @@
 
             <div class="step">
               <h3 class="step-title" id="backface"><span class="step-num">8</span> The last test: back faces</h3>
-              <p>Everything so far skips whole objects. The GPU adds one more test, for every triangle. <a class="xref" data-ch="4.1">4.1 Meshes</a> showed that the order of a triangle's corners, its <a class="term" data-term="winding-order" href="glossary.html#winding-order">winding order</a>, tells its front from its back. Once the vertices are on screen, a front-facing triangle's corners go one way round and a back-facing triangle's go the other. <dfn class="term" data-term="backface-culling">Backface culling</dfn> skips the back-facing ones. On a closed mesh they are always hidden behind the front, and they are about half its triangles.</p>
+              <p>Everything so far skips whole objects. The GPU adds one more test, for every triangle. <a class="xref" data-ch="4.1" href="04-1-meshes.html">4.1 Meshes</a> showed that the order of a triangle's corners, its <a class="term" data-term="winding-order" href="glossary.html#winding-order">winding order</a>, tells its front from its back. Once the vertices are on screen, a front-facing triangle's corners go one way round and a back-facing triangle's go the other. <dfn class="term" data-term="backface-culling">Backface culling</dfn> skips the back-facing ones. On a closed mesh they are always hidden behind the front, and they are about half its triangles.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 260" role="img" aria-label="Left: two triangles on screen with their corners numbered. One goes 0, 1, 2 anticlockwise and faces the camera, so it is kept; the other goes clockwise and faces away, so it is skipped. Middle: a closed outline seen from a camera; the 8 edges of 16 facing the camera are kept, the rest face away. Right: where the test happens: after the vertex shader has run for every vertex, before rasterisation and pixel shading.">
@@ -432,13 +452,13 @@
                     <path class="s-acc w15" d="M124,182 L102,138" marker-end="url(#bf-arr)"/>
                     <path class="s-acc w15" d="M80,132 L58,176" marker-end="url(#bf-arr)"/>
                     <text class="t-mono t-strong" x="28" y="216">0</text><text class="t-mono t-strong" x="144" y="216">1</text><text class="t-mono t-strong" x="86" y="94">2</text>
-                    <text class="t-small t-strong mid" x="90" y="238">anticlockwise: front, kept</text>
+                    <text class="t-tight t-small t-strong mid" x="90" y="238">anticlockwise: front, kept</text>
                     <polygon class="f-surface s-muted dash" points="180,200 230,100 280,200"/>
                     <path class="s-muted w15" d="M198,180 L218,140" marker-end="url(#bf-arr-m)"/>
                     <path class="s-muted w15" d="M242,140 L262,180" marker-end="url(#bf-arr-m)"/>
                     <path class="s-muted w15" d="M256,190 H204" marker-end="url(#bf-arr-m)"/>
                     <text class="t-mono t-strong" x="168" y="216">0</text><text class="t-mono t-strong" x="226" y="94">1</text><text class="t-mono t-strong" x="284" y="216">2</text>
-                    <text class="t-small t-strong mid" x="230" y="238">clockwise: back, skipped</text>
+                    <text class="t-tight t-small t-strong mid" x="230" y="238">clockwise: back, skipped</text>
 
                     <line class="s-line" x1="316" y1="14" x2="316" y2="246"/>
 
@@ -509,7 +529,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Culling bugs are among the most visible in rendering, because the symptom is something appearing or vanishing. These are the common ones.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-objects-vanish-at-the-screen-edge">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A screen whose right edge cuts through a tree; the tree's canopy is missing even though its trunk is still on screen.">
                     <rect class="f-sunken s-strong" x="14" y="14" width="190" height="104"/>
@@ -519,13 +539,13 @@
                     <text class="t-small t-pix" x="120" y="30">canopy gone</text>
                   </svg>
                 </div>
-                <h4>Objects vanish at the screen edge</h4>
+                <h3>Objects vanish at the screen edge</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The bounding volume is smaller than what is drawn. Shaders that move vertices, such as wind on trees, or animation that reaches outside the <a class="term" data-term="bind-pose" data-forward href="glossary.html#bind-pose">bind pose</a>, push geometry beyond its bounds, so the object is culled while part of it is still on screen.</dd></div>
                   <div><dt>Ask for</dt><dd>The bounds drawn in a debug view, and the engine's bounds scale or extension set for animated and shader-deformed meshes.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-things-pop-in-a-frame-late">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A corner of a wall with a character half-drawn appearing from behind it, with motion lines showing the camera turning quickly.">
                     <rect class="f-solid s-strong" x="20" y="20" width="90" height="98"/>
@@ -535,13 +555,13 @@
                     <text class="t-small t-pix" x="150" y="112">a frame late</text>
                   </svg>
                 </div>
-                <h4>Things pop in a frame late</h4>
+                <h3>Things pop in a frame late</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Occlusion results from the previous frame. An object hidden last frame is skipped this frame, even though it has just come into view round a corner.</dd></div>
                   <div><dt>Ask for</dt><dd>A two-pass occlusion test or a conservative margin, and a test at full speed on the target device, where frame rates and camera speeds are real.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-shadows-disappear">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A screen showing the ground with a long shadow that suddenly ends, because the object casting it is just off screen.">
                     <rect class="f-sunken s-strong" x="14" y="14" width="160" height="104"/>
@@ -551,13 +571,13 @@
                     <text class="t-small t-muted" x="176" y="120">off screen</text>
                   </svg>
                 </div>
-                <h4>Shadows disappear</h4>
+                <h3>Shadows disappear</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>A <a class="term" data-term="shadow-caster" data-forward href="glossary.html#shadow-caster">shadow caster</a> was culled against the camera's view instead of the light's. The object is off screen, but its shadow falls into view.</dd></div>
                   <div><dt>Ask for</dt><dd>Shadow casters culled against each light's own frustum or cascade, and the setting that controls shadow-caster culling distance checked.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-something-visible-is-missing">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A street of buildings with an empty gap where one building should stand.">
                     <rect class="f-solid s-strong" x="16" y="40" width="46" height="78"/>
@@ -567,13 +587,13 @@
                     <text class="t-small t-pix mid" x="142" y="80">gone</text>
                   </svg>
                 </div>
-                <h4>Something visible is missing</h4>
+                <h3>Something visible is missing</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Stale or over-simplified visibility data. A level was edited after the occlusion bake, or simplified occluders poke out beyond the real walls and hide things that should show.</dd></div>
                   <div><dt>Ask for</dt><dd>The bake run as part of every build, a check that fails when baked data is older than the level, and simpler occluders kept inside the real geometry.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-thin-surfaces-vanish-from-behind">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A flag on a pole, drawn solid from one side, and from the other side only a dashed outline where the flag should be.">
                     <line class="s-ink w2" x1="40" y1="20" x2="40" y2="118"/>
@@ -584,13 +604,13 @@
                     <text class="t-small t-pix mid" x="132" y="84">behind</text>
                   </svg>
                 </div>
-                <h4>Thin surfaces vanish from behind</h4>
+                <h3>Thin surfaces vanish from behind</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Backface culling on a surface with no back, such as a leaf, a flag or a sheet of paper, or a winding order flipped by mirroring or import.</dd></div>
                   <div><dt>Ask for</dt><dd>Two-sided materials on exactly those surfaces, and a check of the import's handedness and any negative scales.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-occlusion-culling-made-it-slower">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two frame-time bars: with occlusion culling on, the bar is longer than with it off, because the culling cost outweighs what it saves.">
                     <text class="t-small" x="14" y="44">off</text>
@@ -601,7 +621,7 @@
                     <text class="t-small t-pix" x="168" y="116">culling cost</text>
                   </svg>
                 </div>
-                <h4>Occlusion culling made it slower</h4>
+                <h3>Occlusion culling made it slower</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>An open scene with few occluders. The tests and the occluder rendering cost more than the little they remove.</dd></div>
                   <div><dt>Ask for</dt><dd>Frame timings with occlusion on and off from the views players use, and occlusion limited to the areas where it pays.</dd></div>
@@ -617,7 +637,7 @@
             <p>All three engines do frustum and backface culling automatically. They differ in their occlusion tools and in what you must author or bake.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 (URP, HDRP)</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6 (URP, HDRP)</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Order of stages</th>
@@ -670,7 +690,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about culling name the viewpoints that matter, give the counts before and after each stage, and ask for the cost of culling as well as its savings. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when a dense level sends too much to the GPU</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.7, no Nanite on props. Target: PlayStation 5 at 60 fps.
 Our old-town level has 38,000 actors. From the market square, stat InitViews shows about 9,000 visible primitives, and draw calls run near 5,000. The square is ringed by tall buildings, so most of the town should be hidden from it.
@@ -686,7 +706,7 @@ Our old-town level has 38,000 actors. From the market square, stat InitViews sho
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when objects pop in or vanish</span></div>
               <pre class="prompt-body">Unity 6.6, URP, GPU Resident Drawer with GPU occlusion on. Two problems since we enabled them:
 1. Enemies rounding a corner at sprint speed appear one frame late.
@@ -745,7 +765,7 @@ For each, tell me which culling stage removes the object and why. Check the tree
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="4.5"></a> covers what happens to the objects that survive culling but are far away: drawing them with fewer triangles.</p>
+              <p><a class="xref" data-ch="4.5" href="04-5-level-of-detail.html">4.5 Level of detail</a> covers what happens to the objects that survive culling but are far away: drawing them with fewer triangles.</p>
             </div>
           </section>
 
@@ -766,7 +786,7 @@ For each, tell me which culling stage removes the object and why. Check the tree
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="04-3-draw-calls.html" rel="prev"><span class="dir">Previous</span><span class="title">4.3 Draw calls, batching and instancing</span></a><a href="04-5-level-of-detail.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">4.5 Level of detail</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -776,7 +796,6 @@ For each, tell me which culling stage removes the object and why. Check the tree
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/culling-map.js"></script>

@@ -332,11 +332,15 @@
       if (state.indexed) {
         ibLabel.textContent = "Index buffer: " + mesh.tris.length * 3 + " indices × " + state.indexBits / 8 + " B";
         mesh.tris.forEach(function (tri, t) {
-          var btn = h("button", { type: "button", class: "index-tri", "aria-label": "Triangle " + String.fromCharCode(65 + t) + ": rows " + tri.join(", ") }, [
-            h("span", { class: "tri-name", text: String.fromCharCode(65 + t) })
+          // The spoken name comes from the content: "Triangle A, rows 0 1 2".
+          var btn = h("button", { type: "button", class: "index-tri" }, [
+            h("span", { class: "visually-hidden", text: "Triangle " }),
+            h("span", { class: "tri-name", text: String.fromCharCode(65 + t) }),
+            h("span", { class: "visually-hidden", text: ", rows " })
           ]);
           tri.forEach(function (v) {
             var cell = h("span", { text: String(v) });
+            btn.appendChild(document.createTextNode(" "));
             btn.appendChild(cell);
             hotTargets.push({ kind: "class", node: cell, test: function (hh) { return !!hh && hh.kind === "vertex" && hh.id === v; } });
           });

@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>5.4 Pixel shaders and overdraw · Graphics Handbook</title>
   <meta name="description" content="What a pixel shader does, why frames shade far more pixels than the screen has, and how early-Z, draw order, depth pre-passes, 2 × 2 quads and foliage cards change the bill.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/05-4-pixel-shaders.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="5.4 Pixel shaders and overdraw">
+  <meta property="og:description" content="What a pixel shader does, why frames shade far more pixels than the screen has, and how early-Z, draw order, depth pre-passes, 2 × 2 quads and foliage cards change the bill.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/05-4-pixel-shaders.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">5.4</span> Pixel shaders and overdraw</h1>
             <p class="lead">The pixel shader is the small program that colours every covered pixel. A frame usually runs it more times than the screen has pixels, and the gap between the two, overdraw, is one of the most common reasons a game misses its frame budget.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.3">5.3 Rasterization</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.5">5.5 Depth, stencil and blending</a>, <a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="11.2">11.2 Where GPU time goes</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth, stencil and blending</a>, <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="11.2" href="11-2-gpu-time.html">11.2 Where GPU time goes</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Overdraw heat map</dd></div>
             </dl>
@@ -54,7 +68,7 @@
           <!-- ============ 2. In plain words ============ -->
           <section class="beat" id="plain" data-beat="plain">
             <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
-            <p>The rasterizer from <a class="xref" data-ch="5.3">5.3</a> turns each triangle into <dfn class="term" data-term="fragment">fragments</dfn>, one per covered pixel. The pixel shader then runs once for every fragment and decides its colour: it reads textures, works out lighting and returns a result. If three surfaces cover the same pixel, the shader may run three times there and only one answer survives.</p>
+            <p>The rasterizer from <a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3</a> turns each triangle into <dfn class="term" data-term="fragment">fragments</dfn>, one per covered pixel. The pixel shader then runs once for every fragment and decides its colour: it reads textures, works out lighting and returns a result. If three surfaces cover the same pixel, the shader may run three times there and only one answer survives.</p>
             <p>Shading the same pixel more than once is overdraw. Some of it is wasted work that the GPU can avoid by drawing near things first or by working out what is visible before shading anything. Some of it cannot be avoided: you see through smoke, glass and foliage edges, so every layer must be shaded and mixed.</p>
             <div class="analogy">
               <div>
@@ -68,6 +82,12 @@
                 <p>Early depth testing, sensible draw order and pre-passes keep opaque scenes close to one run per pixel, so the budget goes on the layers you can actually see.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="A mural on a wall. Opaque posters hide half of it, and the painting beneath them is marked as wasted. A sheet of tracing paper lets the mural show through."><rect class="f-geo-soft s-strong" x="20" y="18" width="440" height="112" rx="0"/><path class="f-geo" d="M20,130 L20,96 C70,60 110,110 160,80 S250,60 300,92 S400,70 460,88 V130 z"/><circle class="f-lit" cx="410" cy="46" r="15"/><rect class="f-surface s-ink w15" x="76" y="30" width="84" height="88" rx="0"/><rect class="f-surface s-ink w15" x="178" y="30" width="84" height="88" rx="0"/><text class="mid t-strong" x="118" y="70">poster</text><text class="mid t-tight t-pix" x="118" y="88">wasted paint</text><text class="mid t-strong" x="220" y="70">poster</text><text class="mid t-tight t-pix" x="220" y="88">wasted paint</text><rect class="f-bg s-strong dash" x="306" y="26" width="74" height="92" rx="0"/><rect class="f-geo" x="306" y="84" width="74" height="34" opacity=".45"/><text class="mid t-small" x="343" y="56">tracing</text><text class="mid t-small" x="343" y="71">paper</text><text class="mid t-small t-muted" x="119" y="152">opaque: hides what is behind</text><text class="mid t-small t-muted" x="343" y="152">transparent: costs twice</text><text class="mid t-strong t-small" x="220" y="170">overdraw</text></svg>
+              </div>
+              <figcaption><b>Paint under a poster is wasted.</b> Knowing first where the posters hang saves the work. Tracing paper cannot save any, because you see through it.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Pixel shading cost is resolution × overdraw × shader cost. Two of those three are content decisions: how many particles an effect stacks, how much of a foliage card is empty, how expensive a material is. Every engine has a view that shows overdraw and shader cost as a heat map, and reading one is a skill worth having before you sign off an effect, a forest or a new material.</p>
@@ -107,7 +127,7 @@
 
             <div class="step">
               <h3 class="step-title" id="early-z"><span class="step-num">3</span> Early-Z: skip what is already hidden</h3>
-              <p>The <a class="term" data-term="depth-buffer" data-forward href="glossary.html#depth-buffer">depth buffer</a> stores, for every pixel, how far away the nearest surface drawn so far is (<a class="xref" data-ch="5.5">5.5</a> covers it in full). The depth test compares each new fragment against it and throws away fragments that are further away. Logically this test happens after the pixel shader. <dfn class="term" data-term="early-z">Early-Z</dfn> is the GPU running it before the shader instead, whenever the result cannot change, so hidden fragments cost almost nothing.</p>
+              <p>The <a class="term" data-term="depth-buffer" data-forward href="glossary.html#depth-buffer">depth buffer</a> stores, for every pixel, how far away the nearest surface drawn so far is (<a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5</a> covers it in full). The depth test compares each new fragment against it and throws away fragments that are further away. Logically this test happens after the pixel shader. <dfn class="term" data-term="early-z">Early-Z</dfn> is the GPU running it before the shader instead, whenever the result cannot change, so hidden fragments cost almost nothing.</p>
               <p>Early-Z only helps if near things are drawn before far things, so renderers try to draw opaque objects roughly front to back. It also needs the shader to behave. A shader that can discard pixels, such as a leaf cut-out, means the GPU cannot write depth until the shader has decided; it can still test early, but its own pixels block nothing until they are shaded. A shader that writes its own depth turns early testing off completely.</p>
               <figure>
                 <div class="fig-frame">
@@ -126,7 +146,7 @@
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 282" role="img" aria-label="Illustrative bars of GPU time. Busy scene with expensive shaders: 2.4 ms without a pre-pass, 1.4 ms with one, made of 0.4 ms depth only and 1.0 ms of shading. Simple scene with cheap shaders and little overdraw: 0.6 ms without a pre-pass, 0.9 ms with one, so the pre-pass loses.">
-                  <text class="t-caps" x="20" y="24">ILLUSTRATIVE GPU TIME FOR THE OPAQUE SCENE</text><text class="t-strong" x="20" y="64">Busy scene, no pre-pass</text><rect class="f-acc-soft s-acc" x="290" y="44" width="480" height="30"/><text class="t-small" x="298" y="63">base pass, 2.4 screens shaded</text><text class="t-mono t-strong t-muted" x="778" y="64">2.4 ms</text><text class="t-strong" x="20" y="114">Busy scene, with pre-pass</text><rect class="f-surface s-strong" x="290" y="94" width="80" height="30"/><text class="t-small" x="298" y="113">depth only</text><rect class="f-acc-soft s-acc" x="370" y="94" width="200" height="30"/><text class="t-small" x="378" y="113">base pass, 1 screen</text><text class="t-mono t-strong t-acc" x="578" y="114">1.4 ms</text><text class="t-strong" x="20" y="178">Simple scene, no pre-pass</text><rect class="f-acc-soft s-acc" x="290" y="158" width="120" height="30"/><text class="t-small" x="298" y="177">base pass, 1.2 screens</text><text class="t-mono t-strong t-acc" x="418" y="178">0.6 ms</text><text class="t-strong" x="20" y="228">Simple scene, with pre-pass</text><rect class="f-surface s-strong" x="290" y="208" width="80" height="30"/><text class="t-small" x="298" y="227">depth only</text><rect class="f-acc-soft s-acc" x="370" y="208" width="100" height="30"/><text class="t-small" x="378" y="227">base, 1 screen</text><text class="t-mono t-strong t-muted" x="478" y="228">0.9 ms</text><line class="s-line" x1="20" y1="152" x2="880" y2="152"/><text class="t-small t-muted" x="20" y="270">Assumes one screen of opaque shading costs 1.0 ms in the busy scene, 0.5 ms in the simple one, and that drawing depth only costs 0.4 ms.</text>
+                  <text class="t-caps" x="20" y="24">ILLUSTRATIVE GPU TIME FOR THE OPAQUE SCENE</text><text class="t-strong" x="20" y="64">Busy scene, no pre-pass</text><rect class="f-acc-soft s-acc" x="290" y="44" width="480" height="30"/><text class="t-small" x="298" y="63">base pass, 2.4 screens shaded</text><text class="t-mono t-strong t-muted" x="778" y="64">2.4 ms</text><text class="t-strong" x="20" y="114">Busy scene, with pre-pass</text><rect class="f-surface s-strong" x="290" y="94" width="80" height="30"/><text class="t-small" x="298" y="113">depth only</text><rect class="f-acc-soft s-acc" x="370" y="94" width="200" height="30"/><text class="t-small" x="378" y="113">base pass, 1 screen</text><text class="t-mono t-strong t-acc" x="578" y="114">1.4 ms</text><text class="t-strong" x="20" y="178">Simple scene, no pre-pass</text><rect class="f-acc-soft s-acc" x="290" y="158" width="120" height="30"/><text class="t-tight t-small" x="298" y="177">base pass, 1.2 screens</text><text class="t-tight t-mono t-strong t-acc" x="418" y="178">0.6 ms</text><text class="t-strong" x="20" y="228">Simple scene, with pre-pass</text><rect class="f-surface s-strong" x="290" y="208" width="80" height="30"/><text class="t-small" x="298" y="227">depth only</text><rect class="f-acc-soft s-acc" x="370" y="208" width="100" height="30"/><text class="t-small" x="378" y="227">base, 1 screen</text><text class="t-mono t-strong t-muted" x="478" y="228">0.9 ms</text><line class="s-line" x1="20" y1="152" x2="880" y2="152"/><text class="t-small t-muted" x="20" y="270">Assumes one screen of opaque shading costs 1.0 ms in the busy scene, 0.5 ms in the simple one, and that drawing depth only costs 0.4 ms.</text>
                   </svg>
                 </div>
                 <figcaption><b>A pre-pass trades geometry work for shading work.</b> The numbers are illustrative. In a busy scene with costly materials the pre-pass saves a millisecond; in a simple scene with cheap materials it adds 0.3 ms. Measure both on your target before deciding.</figcaption>
@@ -144,7 +164,7 @@
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
-                <p>The demo tests one sample per pixel and treats early-Z as perfect. Real GPUs reject hidden fragments a block at a time and shade in 2 × 2 quads (step 7), and tile-based mobile GPUs order the work differently (<a class="xref" data-ch="3.5">3.5</a>). The pattern is the same: order and pre-passes help opaque surfaces, and nothing removes visible layers.</p>
+                <p>The demo tests one sample per pixel and treats early-Z as perfect. Real GPUs reject hidden fragments a block at a time and shade in 2 × 2 quads (step 7), and tile-based mobile GPUs order the work differently (<a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5</a>). The pattern is the same: order and pre-passes help opaque surfaces, and nothing removes visible layers.</p>
               </aside>
             </div>
 
@@ -179,7 +199,7 @@
             <div class="step">
               <h3 class="step-title" id="derivatives"><span class="step-num">8</span> Derivatives choose the mip level</h3>
               <p>Within a quad, every pixel has a neighbour to its right or left and one above or below. Subtracting their values gives <dfn class="term" data-term="screen-space-derivatives">screen-space derivatives</dfn>: how fast a value changes from one pixel to the next. <a class="term" data-term="hlsl" data-forward href="glossary.html#hlsl">HLSL</a> calls them <code>ddx</code> and <code>ddy</code>, <a class="term" data-term="glsl" data-forward href="glossary.html#glsl">GLSL</a> <code>dFdx</code> and <code>dFdy</code>.</p>
-              <p>Texture sampling uses them automatically. If neighbouring pixels land four texels apart in a texture, reading it at full size would skip detail and sparkle, so the sampler reads a smaller copy, a mip level, where they land about one texel apart. <a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a> covers mips properly. For now, the point is that derivatives are why quads exist, and why a texture read inside a branch that only some pixels of a quad take can pick the wrong mip.</p>
+              <p>Texture sampling uses them automatically. If neighbouring pixels land four texels apart in a texture, reading it at full size would skip detail and sparkle, so the sampler reads a smaller copy, a mip level, where they land about one texel apart. <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a> covers mips properly. For now, the point is that derivatives are why quads exist, and why a texture read inside a branch that only some pixels of a quad take can pick the wrong mip.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 266" role="img" aria-label="Left: a 2 by 2 quad whose pixels have UVs 0.250 and 0.266 across and 0.500 and 0.516 down, so the derivatives are about 0.0156 each way. Middle: in a 256 by 256 texture that is 4 texels between neighbouring pixels. Right: the mip chain 256, 128, 64, 32, 16; the sampler picks mip 2, 64 by 64, where neighbours are 1 texel apart.">
@@ -239,7 +259,7 @@
             </ul>
             <aside class="note" data-kind="lead">
               <p class="note-label">In proportion</p>
-              <p>Vertex work grows with triangle count and pixel work grows with resolution and overdraw. When a frame is too slow on the GPU, lowering the <a class="term" data-term="internal-resolution" data-forward href="glossary.html#internal-resolution">internal resolution</a> is usually the first lever engines pull, which is why upscalers exist (<a class="xref" data-ch="9.3">9.3</a>). The second lever is content: fewer, smaller and cheaper transparent layers, and foliage cards that fit their leaves.</p>
+              <p>Vertex work grows with triangle count and pixel work grows with resolution and overdraw. When a frame is too slow on the GPU, lowering the <a class="term" data-term="internal-resolution" data-forward href="glossary.html#internal-resolution">internal resolution</a> is usually the first lever engines pull, which is why upscalers exist (<a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3</a>). The second lever is content: fewer, smaller and cheaper transparent layers, and foliage cards that fit their leaves.</p>
             </aside>
           </section>
 
@@ -248,7 +268,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Pixel shading problems rarely look wrong on screen. They show up as <a class="term" data-term="frame-time" href="glossary.html#frame-time">frame time</a> that jumps with the camera, the effect or the resolution. These five patterns cover most of them.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-frame-rate-drops-inside-smoke-and-explosions">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A cloud of overlapping smoke puffs filling the view, with a frame rate counter reading 38 fps in red.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -262,13 +282,13 @@
                     <text class="t-mono t-small t-pix t-strong mid" x="201" y="25">38 fps</text>
                   </svg>
                 </div>
-                <h4>Frame rate drops inside smoke and explosions</h4>
+                <h3>Frame rate drops inside smoke and explosions</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Many large transparent particles stacked in front of the camera. Every layer is shaded at every pixel it covers, and close-up particles cover a lot of pixels.</dd></div>
                   <div><dt>Ask for</dt><dd>An overdraw or shader complexity view of the worst moment, then fewer or smaller particles, sprites trimmed to their shape, cheaper materials or lower-resolution rendering for the effect.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-forests-cost-far-more-than-their-triangle-count-suggests">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Several overlapping square leaf cards with dotted outlines and leaf shapes inside, next to a tall GPU time bar.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -283,13 +303,13 @@
                     <text class="t-small t-muted mid" x="187" y="10">GPU</text>
                   </svg>
                 </div>
-                <h4>Forests cost far more than their triangle count suggests</h4>
+                <h3>Forests cost far more than their triangle count suggests</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Alpha-tested leaf cards: the shader runs across every card, and discarded pixels block nothing behind them, so the empty corners are shaded layer after layer.</dd></div>
                   <div><dt>Ask for</dt><dd>The ratio of card area to leaf area, cards trimmed closer to the leaves, cut-outs in the depth pre-pass, and simpler distant tree LODs or impostors.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-gpu-time-follows-resolution-not-what-is-on-screen">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two GPU time bars: a short one labelled 1080p and one about four times taller labelled 4K.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -300,13 +320,13 @@
                     <text class="t-small mid" x="160" y="126">4K</text>
                   </svg>
                 </div>
-                <h4>GPU time follows resolution, not what is on screen</h4>
+                <h3>GPU time follows resolution, not what is on screen</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The frame is limited by pixel work: expensive materials, full-screen passes or heavy overdraw. Pixel work scales with pixel count, so 4K costs about four times 1080p.</dd></div>
                   <div><dt>Ask for</dt><dd>A GPU capture with per-pass timings at two resolutions, the most expensive materials by screen area, and a resolution-scaling plan for the target hardware.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-turning-on-the-depth-pre-pass-made-it-slower">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two frame time bars, the one labelled with pre-pass taller than the one labelled without.">
                     <rect class="f-surface" x="0" y="0" width="240" height="130"/>
@@ -318,13 +338,13 @@
                     <text class="t-small mid" x="160" y="120">with pre-pass</text>
                   </svg>
                 </div>
-                <h4>Turning on the depth pre-pass made it slower</h4>
+                <h3>Turning on the depth pre-pass made it slower</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Little overdraw, cheap shaders or very heavy geometry: drawing everything twice costs more than the shading it saves. Unity, for one, does not use depth priming on tile-based mobile GPUs at all.</dd></div>
                   <div><dt>Ask for</dt><dd>Timings with and without the pre-pass in typical and worst-case views on each target, and a per-platform setting if they disagree.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-thin-line-of-blur-or-noise-along-a-texture-seam">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A brick texture with a thin vertical stripe of blurred, featureless colour running through it.">
                     <rect class="f-lit-soft" x="0" y="0" width="240" height="130"/>
@@ -332,7 +352,7 @@
                     <rect class="f-muted" fill-opacity="0.55" x="116" y="0" width="5" height="130"/>
                   </svg>
                 </div>
-                <h4>A thin line of blur or noise along a texture seam</h4>
+                <h3>A thin line of blur or noise along a texture seam</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>UVs jump inside a 2 × 2 quad, for example where a shader wraps them with <code>frac()</code>, or a texture is read inside a branch only some of the quad takes. The derivatives are wrong, so the sampler picks the wrong mip.</dd></div>
                   <div><dt>Ask for</dt><dd>Explicit gradients or an explicit mip level at the seam (<code>SampleGrad</code> or <code>SampleLevel</code> in HLSL), or texture reads moved out of divergent branches.</dd></div>
@@ -348,7 +368,7 @@
             <p>The engines differ in the views they give you, whether a depth pre-pass is on by default, and how cut-out materials are handled.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Overdraw view</th>
@@ -395,7 +415,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about pixel cost give the frame time and where it goes, say what the heat map views show, and ask for estimates and a way to measure. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when an effect drops the frame rate close up</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.7, deferred. Target: PS5 at 60 fps, 1440p internal resolution.
 When the camera is close to our large explosion, GPU frame time rises from 14 ms to 23 ms. The effect has 6 emitters and up to 400 particles, mostly large soft smoke sprites with a lit translucent material. Shader Complexity shows the explosion white, and Quad Overdraw shows 10 or more layers at its centre.
@@ -411,7 +431,7 @@ When the camera is close to our large explosion, GPU frame time rises from 14 ms
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Investigation</span><span class="use-when">Use when foliage-heavy views are GPU-bound</span></div>
               <pre class="prompt-body">Engine: Godot 4.7, Forward+ renderer. Our forest runs at 45 fps on our minimum-spec PC while an open field runs at 90. Trees use StandardMaterial3D with Transparency set to Alpha Scissor on leaf cards; Display Overdraw shows the canopy as the brightest part of the screen.
 
@@ -465,7 +485,7 @@ Find where the GPU time goes. Report: whether the depth pre-pass is on, the aver
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="5.5"></a> opens up the depth test, stencil and blending that decide what each shaded fragment finally does to the image.</p>
+              <p><a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth, stencil and blending</a> opens up the depth test, stencil and blending that decide what each shaded fragment finally does to the image.</p>
             </div>
           </section>
 
@@ -485,7 +505,7 @@ Find where the GPU time goes. Report: whether the depth pre-pass is on, the aver
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="05-3-rasterization.html" rel="prev"><span class="dir">Previous</span><span class="title">5.3 Rasterization</span></a><a href="05-5-depth-blending.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">5.5 Depth, stencil and blending</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -495,7 +515,6 @@ Find where the GPU time goes. Report: whether the depth pre-pass is on, the aver
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/overdraw-heatmap.js"></script>

@@ -17,6 +17,8 @@ import vm from "node:vm";
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const DOCS = join(ROOT, "docs");
 export const DATA_DIR = join(DOCS, "assets", "js", "data");
+/** Where GitHub Pages serves docs/. Used only in tags that need full addresses. */
+export const SITE_URL = "https://digster.github.io/graphics-handbook/";
 
 /** Evaluates the browser data scripts and returns { nav, glossary }. */
 export function loadData() {
@@ -76,6 +78,11 @@ export function readPage(file) {
 }
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", middot: "·", times: "×", rarr: "→", minus: "−" };
+
+/** Text made safe for HTML content and double-quoted attributes. */
+export function escapeHtml(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
 
 /** Strips tags and decodes the few entities the pages use. */
 export function textOf(html) {
@@ -142,4 +149,43 @@ export function compareNum(a, b) {
   const [x1, x2] = a.split(".").map(Number);
   const [y1, y2] = b.split(".").map(Number);
   return x1 - y1 || x2 - y2;
+}
+
+/** Every "How it breaks" card: [{ id, title, cause, ask, looks, thumb }]. */
+export function symptomsIn(html) {
+  return [...html.matchAll(/<article class="symptom"(?: id="([^"]+)")?>([\s\S]*?)<\/article>/g)].map(([, id, body]) => {
+    const dds = [...body.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((m) => m[1]);
+    const svg = (body.match(/<svg[\s\S]*?<\/svg>/) || [""])[0];
+    return {
+      id,
+      title: textOf((body.match(/<h3>([\s\S]*?)<\/h3>/) || ["", ""])[1]),
+      cause: textOf(dds[0] || ""),
+      ask: textOf(dds[1] || ""),
+      // A thumbnail is a drawing (described by aria-label) or a photograph of
+      // the courtyard renderer with a fault switched on (described by alt).
+      looks: textOf(attr(svg.slice(0, svg.indexOf(">") + 1), "aria-label") || attr((body.match(/<img[^>]*>/) || [""])[0], "alt") || ""),
+      thumb: (body.match(/<div class="thumb">([\s\S]*?)<\/div>/) || ["", ""])[1].trim(),
+    };
+  });
+}
+
+/** Every "Say it to your AI" brief: [{ id, kind, when, body, why }]. */
+export function briefsIn(html) {
+  return [...html.matchAll(/<div class="prompt"(?: id="([^"]+)")?>\s*<div class="prompt-head">([\s\S]*?)<\/div>\s*<pre class="prompt-body">([\s\S]*?)<\/pre>([\s\S]*?)(?=<div class="prompt"|<h3|<\/section>)/g)].map(([, id, head, body, rest]) => ({
+    id,
+    kind: firstText(head, "span", "label"),
+    when: firstText(head, "span", "use-when"),
+    body: body.trim(),
+    why: (rest.match(/<(ul|ol)[^>]*class="[^"]*prompt-why[^"]*"[^>]*>[\s\S]*?<\/\1>/) || [""])[0],
+  }));
+}
+
+/** Every "Check yourself" question: [{ question, answer }], as HTML with
+    glossary links flattened (the glossary cards belong to the chapter). */
+export function questionsIn(html) {
+  const list = (html.match(/<ol class="quiz">([\s\S]*?)<\/ol>\s*<h3/) || ["", ""])[1];
+  return [...list.matchAll(/<p class="q">([\s\S]*?)<\/p>\s*<details><summary>[\s\S]*?<\/summary>([\s\S]*?)<\/details>/g)].map((m) => ({
+    question: m[1].trim(),
+    answer: m[2].trim().replace(/\sdata-forward(="")?/g, ""),
+  }));
 }

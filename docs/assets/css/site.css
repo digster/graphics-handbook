@@ -168,6 +168,12 @@ svg {
   display: none !important;
 }
 
+/* Hidden labels are positioned, so without this they escape the scrolling
+   table they sit in and make the whole page scroll sideways on a phone. */
+.table-wrap {
+  position: relative;
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -375,6 +381,16 @@ body::before {
   font-variant-numeric: tabular-nums;
 }
 
+a.progress {
+  text-decoration: none;
+  padding: 0.3rem;
+  border-radius: var(--radius-m);
+}
+
+a.progress:hover {
+  color: var(--ink);
+}
+
 .progress svg {
   width: 22px;
   height: 22px;
@@ -554,8 +570,9 @@ body::before {
 
 @media (min-width: 1024px) {
   .main {
-    padding-left: clamp(24px, 4vw, 56px);
-    padding-right: clamp(24px, 4vw, 56px);
+    /* Narrow gutters: every pixel here makes the diagrams' labels larger. */
+    padding-left: clamp(20px, 2.5vw, 44px);
+    padding-right: clamp(20px, 2.5vw, 44px);
   }
 }
 
@@ -612,6 +629,18 @@ body::before {
   color: var(--muted);
   text-decoration: none;
   line-height: 1.35;
+}
+
+/* The numbered steps inside "How it works", one level in. */
+.rail-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--sp-1);
+}
+
+.rail-steps a {
+  padding-left: 1.6rem;
+  font-size: var(--fs-xs);
 }
 
 .rail-toc a:hover {
@@ -755,6 +784,11 @@ dialog.sheet.is-nav {
   fill: none;
   stroke-width: 1.8;
   stroke-linecap: round;
+}
+
+.sheet-head > .icon-btn:last-child {
+  margin-left: auto;
+  flex: none;
 }
 
 .sheet-body {
@@ -924,7 +958,7 @@ figure {
   background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-l);
-  padding: var(--sp-4);
+  padding: 0.8rem;
   overflow-x: auto;
 }
 
@@ -948,6 +982,70 @@ figcaption b {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: var(--sp-4);
+}
+
+/* A frame whose content continues past its edge fades out there. Set by
+   shell.js, which also makes the frame reachable by keyboard. */
+.has-more-right {
+  mask-image: linear-gradient(to right, var(--shade) calc(100% - 2.2rem), transparent);
+}
+
+.has-more-left {
+  mask-image: linear-gradient(to left, var(--shade) calc(100% - 2.2rem), transparent);
+}
+
+.has-more-left.has-more-right {
+  mask-image: linear-gradient(to right, transparent, var(--shade) 2.2rem, var(--shade) calc(100% - 2.2rem), transparent);
+}
+
+.enlarge-btn {
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0.35rem 0.4rem;
+  margin: -0.35rem 0 -0.35rem 0.3rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.enlarge-btn svg {
+  width: 13px;
+  height: 13px;
+  margin-right: 0.3rem;
+  vertical-align: -1px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.enlarge-btn:hover {
+  text-decoration: underline;
+}
+
+dialog.zoom-sheet {
+  width: calc(100vw - 24px);
+  max-width: 1600px;
+  max-height: calc(100vh - 24px);
+}
+
+.zoom-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.zoom-stage {
+  overflow: auto;
+  max-height: calc(100vh - 24px - 62px);
+  padding: var(--sp-4);
+}
+
+/* Big enough to read every label, even on a phone, where it pans. */
+.zoom-stage > svg.dg.is-wide {
+  min-width: 1150px;
 }
 
 /* Callout notes. data-kind sets the label colour. */
@@ -1109,6 +1207,377 @@ details.fold .fold-body p {
   white-space: nowrap;
 }
 
+/* Figures made of words: tables, cards, checklists and code. They are HTML
+   rather than drawings so the text stays full size, wraps on phones, and can
+   be selected and copied. */
+.fig-title,
+.fig-table caption {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+}
+
+.fig-table caption {
+  padding: var(--sp-3) 0.9rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.fig-table thead th {
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  white-space: normal;
+}
+
+.fig-table th,
+.fig-table td {
+  min-width: 8.5rem;
+}
+
+.fig-table small,
+.fig-cards small,
+.check-head small {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Row names stay in view while a wide table scrolls sideways. */
+.fig-table tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.fig-table tbody tr:nth-child(odd) > * {
+  background: color-mix(in srgb, var(--sunken) 55%, var(--surface));
+}
+
+.fig-table.is-center th:not(:first-child),
+.fig-table.is-center td:not(:first-child, :last-child),
+.fig-table .is-mark {
+  min-width: 5.5rem;
+}
+
+.fig-table.is-dense {
+  font-size: var(--fs-sm);
+}
+
+/* Option, setting, what it changes, chapter, then three meters. */
+.fig-table.is-menu th,
+.fig-table.is-menu td {
+  min-width: 5.5rem;
+}
+
+.fig-table.is-menu th:nth-child(3),
+.fig-table.is-menu td:nth-child(3) {
+  min-width: 13rem;
+}
+
+.fig-table small > code {
+  font-size: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow-wrap: normal;
+}
+
+.fig-cards .label {
+  display: block;
+}
+
+.fig-note {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  max-width: 76ch;
+}
+
+/* A filled, half or empty circle; its meaning is also in hidden text. */
+.mark {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  vertical-align: -0.08em;
+}
+
+.mark[data-mark="yes"],
+.mark[data-mark="main"] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.mark[data-mark="part"] {
+  border-color: var(--accent);
+  background: linear-gradient(to right, var(--accent) 50%, transparent 50%);
+}
+
+.mark[data-mark="also"] {
+  border-color: var(--accent);
+}
+
+.mark[data-mark="via"] {
+  border-color: var(--accent);
+  border-style: dotted;
+}
+
+.mark[data-mark="old"] {
+  border-color: var(--muted);
+  background: linear-gradient(135deg, transparent 42%, var(--muted) 42% 58%, transparent 58%);
+}
+
+.raci {
+  display: inline-block;
+  min-width: 1.9rem;
+  padding: 0.05rem 0.4rem;
+  text-align: center;
+  text-decoration: none;
+  border-radius: var(--radius-s);
+}
+
+.raci[data-role^="A"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.raci[data-role="R"] {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.raci[data-role="I"] {
+  color: var(--muted);
+}
+
+.fig-cards,
+.tick-list,
+.check-col ul,
+.check-col ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.fig-cards,
+.check-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: var(--sp-4);
+}
+
+.fig-cards > li {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: var(--fs-md);
+}
+
+.card-refs {
+  float: right;
+  font-size: var(--fs-sm);
+  padding-left: var(--sp-2);
+}
+
+.tick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--sp-3) var(--sp-5);
+}
+
+.tick-list li {
+  position: relative;
+  margin: 0;
+  padding-left: 1.7rem;
+  font-size: var(--fs-md);
+}
+
+.tick-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 0.95em;
+  height: 0.95em;
+  border: 1.5px solid var(--accent);
+  border-radius: 3px;
+}
+
+.tick-list b,
+.check-col li > b {
+  display: block;
+}
+
+.tick-list span,
+.check-col li > span {
+  color: var(--muted);
+}
+
+.tick-list.is-tight {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
+.check-col {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.check-head.check-head {
+  margin: 0;
+  font-size: 1.05rem;
+  padding-bottom: var(--sp-2);
+  border-bottom: 2px solid var(--accent);
+}
+
+.check-col > ol,
+.check-col > ul:not(.tick-list) {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.check-col > ul.plain {
+  gap: var(--sp-1);
+}
+
+.check-col li {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.check-col > ol > li {
+  display: grid;
+  gap: var(--sp-1);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.report-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+
+@media (min-width: 720px) {
+  .report-pair {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  }
+}
+
+.report-raw {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+}
+
+/* Code with its explanation alongside, one row per idea. */
+.code-notes {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  overflow: hidden;
+  counter-reset: line;
+}
+
+.code-notes pre {
+  margin: 0;
+  font-size: 0.78rem;
+  padding: 0.35rem var(--sp-4);
+  min-width: 0;
+}
+
+.code-notes.is-plain {
+  overflow-x: auto;
+}
+
+.code-notes.is-plain pre {
+  overflow: visible;
+  width: max-content;
+  padding-block: var(--sp-3);
+}
+
+.ln {
+  counter-increment: line;
+}
+
+.ln::before {
+  content: counter(line);
+  display: inline-block;
+  width: 1.6rem;
+  margin-right: 0.8rem;
+  text-align: right;
+  color: var(--muted);
+}
+
+.code-notes .c {
+  color: var(--muted);
+}
+
+.cn-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-left: 4px solid transparent;
+}
+
+.cn-row p {
+  padding: 0.35rem var(--sp-4) 0.5rem;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.cn-row p:empty {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .cn-row {
+    grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr);
+  }
+}
+
+.cn-row[data-tone="acc"] { border-left-color: var(--accent); background: var(--accent-soft); }
+.cn-row[data-tone="lit"] { border-left-color: var(--lit); background: var(--lit-soft); }
+.cn-row[data-tone="geo"] { border-left-color: var(--geo); background: var(--geo-soft); }
+.cn-row[data-tone="pix"] { border-left-color: var(--pix); background: var(--pix-soft); }
+.cn-row[data-tone="solid"] { border-left-color: var(--line-strong); background: var(--sunken); }
+
+.reveal-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.reveal-list li {
+  margin: 0;
+  max-width: none;
+}
+
+.reveal-list summary {
+  cursor: pointer;
+  color: var(--accent);
+  width: fit-content;
+}
+
+.reveal-list p {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-md);
+}
+
 /* Tables. Wide tables scroll inside their wrapper, never the page. */
 .table-wrap {
   overflow-x: auto;
@@ -1146,6 +1615,11 @@ thead th {
   white-space: nowrap;
 }
 
+/* The empty corner above a column of row headings. */
+thead td {
+  border-bottom-color: var(--line-strong);
+}
+
 tbody th {
   font-weight: 600;
 }
@@ -1162,7 +1636,7 @@ table.is-wide {
 }
 
 table.engines td,
-table.engines th {
+table.engines thead th {
   min-width: 190px;
 }
 
@@ -1204,13 +1678,68 @@ table.engines tbody th {
   background: var(--sunken);
 }
 
+/* One or two captures of the renderer, side by side where there is room. */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--sp-3);
+}
+.shots:has(> :nth-child(4)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.shots > div {
+  display: grid;
+  gap: var(--sp-1);
+  max-width: 560px;
+}
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-s);
+}
+.shots span {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* The drawing under an everyday comparison: small, icon-like, few words. */
+.vignette .fig-frame > svg.dg {
+  max-width: 600px;
+  margin-inline: auto;
+}
+
+/* On a phone the whole drawing stays in view, so its labels grow instead. */
+@media (max-width: 599px) {
+  .vignette .fig-frame {
+    padding: var(--sp-2);
+  }
+  .vignette svg.dg text {
+    font-size: 15px;
+  }
+  .vignette svg.dg .t-small,
+  .vignette svg.dg .t-tight {
+    font-size: 14px;
+  }
+}
+
+/* Photographs of the renderer, broken on purpose, in place of a drawing. */
+.symptom .thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-s, 4px);
+}
+
 .symptom .thumb svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.symptom h4 {
+.symptom h3 {
+  margin-top: 0;
+  font-size: 1rem;
   padding: var(--sp-2) var(--sp-4) 0;
 }
 
@@ -1325,6 +1854,7 @@ table.engines tbody th {
 .prompt-body {
   padding: var(--sp-4);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.86rem;
   line-height: 1.65;
@@ -1417,6 +1947,15 @@ table.engines tbody th {
   font-size: var(--fs-md);
 }
 
+.read-row {
+  margin: 0;
+}
+
+.read-toggle[aria-pressed="true"] {
+  border-color: var(--geo);
+  color: var(--geo);
+}
+
 .next-card {
   display: grid;
   gap: var(--sp-2);
@@ -1476,6 +2015,34 @@ a.xref.is-planned {
   pointer-events: none;
   display: grid;
   gap: 0.3rem;
+}
+
+/* Opened by a tap: a panel at the bottom of the screen, with links. */
+.term-card.is-sheet {
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  max-width: 480px;
+  margin-inline: auto;
+  pointer-events: auto;
+}
+
+.term-card .tc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.term-card .tc-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.term-card .tc-actions button {
+  margin-left: auto;
 }
 
 .term-card .tc-term {
@@ -1565,8 +2132,8 @@ a.xref.is-planned {
   margin-left: 0.4rem;
 }
 
-.search-empty {
-  padding: var(--sp-4) 0.6rem;
+.search-status {
+  padding: var(--sp-2) 0.6rem var(--sp-3);
   color: var(--muted);
   font-size: var(--fs-md);
 }
@@ -1592,6 +2159,67 @@ a.xref.is-planned {
 
 .hero .lead {
   max-width: 58ch;
+}
+
+/* Controls that do nothing without scripts stay hidden until the shell runs. */
+html:not(.hb-ready) .needs-js {
+  display: none;
+}
+
+/* Home page: words beside the picture where there is room. */
+.home-hero {
+  align-items: center;
+  gap: var(--sp-6);
+}
+
+.hero-text {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.hero-picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-l);
+}
+
+@media (min-width: 1024px) {
+  body[data-page="home"] .content {
+    max-width: 1120px;
+  }
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+}
+
+.task-row {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--sp-4) var(--sp-6);
+}
+
+.task-row li {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  margin: 0;
+  padding-top: var(--sp-3);
+  border-top: 2px solid var(--accent);
+}
+
+.task-row a {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-h3);
+}
+
+.task-row span {
+  font-size: var(--fs-md);
+  color: var(--muted);
 }
 
 .hero-actions {
@@ -1690,10 +2318,30 @@ a.xref.is-planned {
   grid-column: 2 / 3;
 }
 
+.contents-ch .minutes {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  min-width: 3.6rem;
+  text-align: right;
+}
+
+.filter-note {
+  font-size: var(--fs-md);
+}
+
+/* The static list shown until home.js replaces it, and without scripts. */
+.contents > ul {
+  list-style: none;
+  padding: 0;
+  columns: 20rem;
+  margin-top: calc(-1 * var(--sp-4));
+}
+
 .contents-ch .flags {
   display: flex;
   gap: 0.3rem;
-  align-items: start;
+  align-items: baseline;
   grid-row: span 2;
 }
 
@@ -1710,10 +2358,9 @@ a.xref.is-planned {
   white-space: nowrap;
 }
 
-.tag.is-ready {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+.tag.is-read {
+  border-color: var(--geo);
+  color: var(--geo);
 }
 
 .tag.is-core {
@@ -1844,6 +2491,121 @@ a.xref.is-planned {
   border-radius: var(--radius-m);
   padding: 0.45rem 0.75rem;
   width: min(360px, 100%);
+}
+
+/* Tag filters on the symptom index and the brief library. */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.chip-row button {
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.chip-row button:hover {
+  border-color: var(--accent);
+}
+
+.chip-row button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+body[data-page="symptoms"] .symptoms {
+  /* auto-fill, so a lone match keeps the size of a card */
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+}
+
+/* Hundreds of cards: let the browser skip the ones off screen. */
+body[data-page="symptoms"] .symptom,
+.brief-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+.symptom:target,
+.brief-item:target .prompt,
+.prompt:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.brief-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-6);
+}
+
+.brief-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+/* Review sessions. */
+.review-card {
+  display: grid;
+  gap: var(--sp-4);
+  justify-items: start;
+  align-content: start;
+  max-width: calc(var(--prose) + 4rem);
+  min-height: 17rem;
+  padding: var(--sp-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.review-card .q {
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+.review-card .q:focus {
+  outline: none;
+}
+
+.review-answer {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.review-actions {
+  display: flex;
+  gap: var(--sp-3);
+  align-self: end;
+}
+
+.review-score {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+#quiz-all {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.fold > #quiz-all {
+  padding: var(--sp-4);
+}
+
+#quiz-all .quiz {
+  margin-top: var(--sp-3);
 }
 
 .glossary-list {
@@ -2077,31 +2839,93 @@ noscript p {
   }
 }
 
+/* The palette for paper is in tokens.css. shell.js opens closed answers and
+   fold-outs before printing and closes them again afterwards. */
 @media print {
   .site-header,
   .sidebar,
   .rail,
   .pager,
   .copy-btn,
-  .skip-link {
+  .skip-link,
+  .enlarge-btn,
+  .read-row,
+  .term-card,
+  .quiz summary {
     display: none !important;
   }
   .layout {
     display: block;
   }
-  /* Print in the light palette whatever the screen theme is. The tripled
-     :root outranks both dark-theme blocks in tokens.css. */
-  :root:root:root {
-    color-scheme: light;
-    --bg: var(--buffer-hi);
-    --surface: var(--buffer-hi);
-    --sunken: var(--buffer-hi);
-    --ink: var(--buffer-lo);
-    --muted: var(--buffer-lo);
+  .main {
+    padding: 0;
   }
+  body {
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+  /* Browsers break nested grids across pages badly (lines overlap), so the
+     running text prints as plain blocks. */
+  .chapter,
+  .beat,
+  .step {
+    display: block;
+  }
+  .chapter > * + * {
+    margin-top: var(--sp-6);
+  }
+  .beat > * + *,
+  .step > * + * {
+    margin-top: var(--sp-4);
+  }
+  /* Paper does not scroll: figures shrink and tables wrap to the page. */
+  .fig-frame,
+  .table-wrap,
+  .formula,
+  .code {
+    overflow: visible;
+    mask-image: none;
+  }
+  .formula,
+  .code {
+    white-space: pre-wrap;
+  }
+  svg.dg.is-wide,
+  svg.dg.is-mid,
+  table.is-wide {
+    min-width: 0;
+  }
+  table.engines td,
+  table.engines thead th,
+  table.engines tbody th {
+    min-width: 0;
+  }
+  .table-wrap table {
+    font-size: 8.5pt;
+  }
+  .table-wrap th,
+  .table-wrap td {
+    padding: 0.35rem 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  thead th {
+    white-space: normal;
+  }
+  figure:not(.is-text),
+  tr,
+  .fig-cards > li,
+  .symptom,
+  .prompt,
+  .note,
+  .stat-row,
+  .next-card,
   details.fold,
-  .quiz details {
+  .quiz > li {
     break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
   }
   /* Cheat sheets: the page's intro is screen-only, each sheet starts a new
      page, and "Print this sheet" (cheat-sheets.js) hides the other three. */
@@ -2149,11 +2973,11 @@ noscript p {
     padding: 0;
     border: 0;
   }
-  .cs-table {
+  .cs-table.cs-table {
     font-size: 7.5pt;
   }
-  .cs-table th,
-  .cs-table td {
+  .cs-table.cs-table th,
+  .cs-table.cs-table td {
     padding: 0.18rem 0.4rem;
   }
   .cs-cards {
@@ -2174,18 +2998,6 @@ noscript p {
   }
   body[data-print-one] .cs-sheet:not(.is-print-target) {
     display: none;
-  }
-  .cs-sheet .fig-frame {
-    overflow: visible;
-  }
-  .cs-sheet svg.dg.is-wide {
-    min-width: 0;
-  }
-  .cs-sheet .table-wrap {
-    overflow: visible;
-  }
-  .cs-sheet table.is-wide {
-    min-width: 0;
   }
   .dot.is-on {
     print-color-adjust: exact;

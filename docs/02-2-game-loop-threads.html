@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>2.2 The game loop and threads · Graphics Handbook</title>
   <meta name="description" content="How an engine spends each frame: update and delta time, fixed timesteps for physics, the game, render and RHI threads, GPU queues, pipelining, job systems, input latency and hitches.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/02-2-game-loop-threads.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="2.2 The game loop and threads">
+  <meta property="og:description" content="How an engine spends each frame: update and delta time, fixed timesteps for physics, the game, render and RHI threads, GPU queues, pipelining, job systems, input latency and hitches.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/02-2-game-loop-threads.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,9 +45,9 @@
             <h1><span class="ch-num">2.2</span> The game loop and threads</h1>
             <p class="lead">Every frame, an engine reads input, updates the game and draws the result, and it spreads that work over several threads and the GPU so they all run at once. That overlap is what makes high frame rates possible. It is also where input latency and hitches come from.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.2">0.2 What a frame is</a>, <a class="xref" data-ch="2.1">2.1 Anatomy of an engine</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="3.1">3.1 Pixels and displays</a>, <a class="xref" data-ch="11.1">11.1 Frame budgets</a>, <a class="xref" data-ch="11.3">11.3 Where CPU time goes</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="0.2" href="00-2-what-a-frame-is.html">0.2 What a frame is</a>, <a class="xref" data-ch="2.1" href="02-1-engine-anatomy.html">2.1 Anatomy of an engine</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="3.1" href="03-1-pixels-displays.html">3.1 Pixels and displays</a>, <a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a>, <a class="xref" data-ch="11.3" href="11-3-cpu-time.html">11.3 Where CPU time goes</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>Frame pipeline timeline</dd></div>
             </dl>
           </header>
@@ -49,7 +63,7 @@
                   <text class="t-mono t-small t-muted mid" x="442" y="22">33.3</text>
                   <text class="t-mono t-small t-muted mid" x="588" y="22">50.0</text>
                   <text class="t-mono t-small t-muted mid" x="734" y="22">66.7</text>
-                  <text class="t-mono t-small t-muted mid" x="880" y="22">83.3 ms</text>
+                  <text class="t-mono t-small t-muted end" x="898" y="22">83.3 ms</text>
                   <path class="s-muted" d="M150,26 V34 M296,26 V34 M442,26 V34 M588,26 V34 M734,26 V34 M880,26 V34 M150,30 H880"/>
 
                   <rect class="s-muted dash" x="440" y="52" width="150" height="152" rx="4"/>
@@ -117,7 +131,7 @@
           <!-- ============ 2. In plain words ============ -->
           <section class="beat" id="plain" data-beat="plain">
             <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
-            <p>A game is a loop. Each pass through it reads the controller, moves the world forward a little, and draws a picture of the result. <a class="xref" data-ch="0.2">0.2 What a frame is</a> called that the <a class="term" data-term="game-loop" href="glossary.html#game-loop">game loop</a>, and one pass through it a <a class="term" data-term="frame" href="glossary.html#frame">frame</a>. At 60 <a class="term" data-term="fps" href="glossary.html#fps">frames per second</a>, each pass has 16.7 milliseconds.</p>
+            <p>A game is a loop. Each pass through it reads the controller, moves the world forward a little, and draws a picture of the result. <a class="xref" data-ch="0.2" href="00-2-what-a-frame-is.html">0.2 What a frame is</a> called that the <a class="term" data-term="game-loop" href="glossary.html#game-loop">game loop</a>, and one pass through it a <a class="term" data-term="frame" href="glossary.html#frame">frame</a>. At 60 <a class="term" data-term="fps" href="glossary.html#fps">frames per second</a>, each pass has 16.7 milliseconds.</p>
             <p>Done one step at a time on one processor, that budget runs out fast. So engines split the loop into stages and run the stages at the same time on different frames. One <a class="term" data-term="cpu" data-forward href="glossary.html#cpu">CPU</a> thread updates the game, another prepares the drawing, and the <a class="term" data-term="gpu" data-forward href="glossary.html#gpu">GPU</a> draws. This is <dfn class="term" data-term="pipelining">pipelining</dfn>. The slowest stage sets the frame rate, and each frame takes longer from start to finish than one frame's time.</p>
             <div class="analogy">
               <div>
@@ -131,6 +145,12 @@
                 <p>The price is delay. A button press made now shows up a few frames later, and the deeper the pipeline, the later.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="A timeline. Load one is washed, dried and folded. Load two starts washing as load one starts drying, and load three follows. Between machines, loads wait in a basket."><line class="s-acc dash" x1="269" y1="54" x2="269" y2="170"/><line class="s-acc dash" x1="359" y1="90" x2="359" y2="170"/><text class="t-small t-muted" x="14" y="48">load 1</text><rect class="f-geo-soft s-geo" x="60" y="30" width="68" height="26" rx="3"/><text class="mid t-small" x="94" y="47">wash</text><rect class="f-lit-soft s-lit" x="130" y="30" width="88" height="26" rx="3"/><text class="mid t-small" x="174" y="47">dry</text><rect class="f-acc-soft s-acc" x="220" y="30" width="48" height="26" rx="3"/><text class="mid t-small" x="244" y="47">fold</text><text class="t-small t-muted" x="14" y="84">load 2</text><rect class="f-geo-soft s-geo" x="130" y="66" width="68" height="26" rx="3"/><text class="mid t-small" x="164" y="83">wash</text><rect class="s-muted dash" x="200" y="74" width="18" height="10" rx="2"/><rect class="f-lit-soft s-lit" x="220" y="66" width="88" height="26" rx="3"/><text class="mid t-small" x="264" y="83">dry</text><rect class="f-acc-soft s-acc" x="310" y="66" width="48" height="26" rx="3"/><text class="mid t-small" x="334" y="83">fold</text><text class="t-small t-muted" x="14" y="120">load 3</text><rect class="f-geo-soft s-geo" x="200" y="102" width="68" height="26" rx="3"/><text class="mid t-small" x="234" y="119">wash</text><rect class="s-muted dash" x="270" y="110" width="38" height="10" rx="2"/><rect class="f-lit-soft s-lit" x="310" y="102" width="88" height="26" rx="3"/><text class="mid t-small" x="354" y="119">dry</text><rect class="f-acc-soft s-acc" x="400" y="102" width="48" height="26" rx="3"/><text class="mid t-small" x="424" y="119">fold</text><line class="s-strong" x1="60" y1="140" x2="460" y2="140"/><line class="s-acc w15" x1="270" y1="164" x2="351" y2="164"/><polygon class="f-acc" points="358,164 351,167.5 351,160.5"/><line class="s-acc w15" x1="358" y1="164" x2="277" y2="164"/><polygon class="f-acc" points="270,164 277,160.5 277,167.5"/><text class="end t-small t-acc" x="258" y="162">one load out per dry</text><text class="t-small t-acc" x="370" y="162">= frame rate</text></svg>
+              </div>
+              <figcaption><b>Three loads, three machines, all busy.</b> A finished load comes out every time the slowest machine stops, yet each load still takes the whole trip.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Frame rate and responsiveness are two separate numbers, and you can improve one while making the other worse. When someone says "we're GPU-bound" or "it's the game thread", they are naming the lane that sets the pace, and that decides who on the team can fix it. A profile that shows only fps cannot tell you which lane that is.</p>
@@ -568,7 +588,7 @@
                     <text class="t-small" x="670" y="264">covers, each frame falls further behind</text>
                   </svg>
                 </div>
-                <figcaption><b>One slow update stalls every lane behind it.</b> The average over a second can still read 55 fps, which is why <a class="term" data-term="frame-time" href="glossary.html#frame-time">frame time</a> graphs and worst-frame numbers matter more than averages. Hitches are covered in depth in <a class="xref" data-ch="11.4">11.4 Memory, streaming and hitches</a>.</figcaption>
+                <figcaption><b>One slow update stalls every lane behind it.</b> The average over a second can still read 55 fps, which is why <a class="term" data-term="frame-time" href="glossary.html#frame-time">frame time</a> graphs and worst-frame numbers matter more than averages. Hitches are covered in depth in <a class="xref" data-ch="11.4" href="11-4-memory-hitches.html">11.4 Memory, streaming and hitches</a>.</figcaption>
               </figure>
             </div>
           </section>
@@ -613,7 +633,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Timing and threading bugs are hard to see in a screenshot and easy to feel in the hands. Learn these six and you can usually name the cause from a description.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-the-game-runs-faster-on-faster-machines">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two arrows showing how far a character moves in one second. At 144 fps the arrow is long; at 30 fps it is short.">
                     <text class="t-small t-muted" x="16" y="24">distance moved in 1 second</text>
@@ -625,13 +645,13 @@
                     <circle class="f-ink" cx="98" cy="92" r="5"/>
                   </svg>
                 </div>
-                <h4>The game runs faster on faster machines</h4>
+                <h3>The game runs faster on faster machines</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Movement or timers advance by a fixed amount per frame instead of being multiplied by delta time.</dd></div>
                   <div><dt>Ask for</dt><dd>A search for per-frame changes that ignore delta time, and a test that runs the same input at 30 and 144 fps and compares positions.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-fast-objects-pass-through-walls">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A ball's positions in two frames, one before a thin wall and one beyond it, with a dashed rose line showing it skipped through.">
                     <rect class="f-solid s-strong" x="118" y="16" width="14" height="100"/>
@@ -641,13 +661,13 @@
                     <circle class="f-pix-soft s-pix w15" cx="186" cy="66" r="9"/>
                   </svg>
                 </div>
-                <h4>Fast objects pass through walls</h4>
+                <h3>Fast objects pass through walls</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Physics stepped with a large or variable delta time, or a fast, thin object without continuous collision detection.</dd></div>
                   <div><dt>Ask for</dt><dd>Physics moved to the fixed step, the step rate and the object's speed per step compared with the thinnest thing it can hit, and continuous collision on fast objects.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-stutter-on-high-refresh-displays">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A moving object's position in eight frames: the dots bunch up in threes and twos with big gaps between groups.">
                     <text class="t-small t-muted" x="16" y="30">position each frame</text>
@@ -660,13 +680,13 @@
                     <text class="t-small t-pix" x="124" y="104">jump</text>
                   </svg>
                 </div>
-                <h4>Stutter on high-refresh displays</h4>
+                <h3>Stutter on high-refresh displays</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Objects moved by physics at 50 or 60 Hz, drawn at 120 or 144 Hz without interpolation, or a camera updated on a different step from what it follows.</dd></div>
                   <div><dt>Ask for</dt><dd>Physics interpolation on moving bodies, and the camera and its target updated on the same step.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-controls-feel-heavy-at-a-good-frame-rate">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Three lanes. The game thread is far ahead of the GPU, with a long rose bracket labelled 4 frames between a frame on the game thread and the same frame on the GPU.">
                     <text class="t-small t-muted" x="10" y="30">game</text>
@@ -683,13 +703,13 @@
                     <text class="t-small t-pix mid" x="144" y="122">4 frames from input to GPU</text>
                   </svg>
                 </div>
-                <h4>Controls feel heavy at a good frame rate</h4>
+                <h3>Controls feel heavy at a good frame rate</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The game is GPU-bound and the CPU runs several frames ahead, so every frame waits in the queue.</dd></div>
                   <div><dt>Ask for</dt><dd>Measured input latency, the number of frames queued, and a test of the engine's low-latency options, such as fewer queued frames or NVIDIA Reflex.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-hitches-or-a-spiral-of-death">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A frame-time bar chart where steady bars are followed by bars that keep getting taller.">
                     <line class="s-muted dash" x1="14" y1="96" x2="226" y2="96"/>
@@ -705,13 +725,13 @@
                     <line class="s-ink" x1="14" y1="114" x2="226" y2="114"/>
                   </svg>
                 </div>
-                <h4>Hitches, or a spiral of death</h4>
+                <h3>Hitches, or a spiral of death</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Loading, allocation or compilation on the game thread; or physics catch-up that costs more than it covers, so frames keep getting slower.</dd></div>
                   <div><dt>Ask for</dt><dd>A capture of the slow frame with every thread visible, the work moved off the game thread or ahead of time, and the catch-up cap checked.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-flicker-or-a-crash-once-a-week">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two threads, the game thread writing and the render thread reading, both pointing at the same data box at the same time, marked with a rose zigzag.">
                     <defs>
@@ -729,7 +749,7 @@
                     <text class="t-small t-muted" x="110" y="124">write and read at once</text>
                   </svg>
                 </div>
-                <h4>Flicker, or a crash once a week</h4>
+                <h3>Flicker, or a crash once a week</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Two threads touch the same data without a handoff: game code changing something the render thread or a job is reading.</dd></div>
                   <div><dt>Ask for</dt><dd>Which thread owns each piece of shared data, how changes are handed over, and a run with the engine's thread-checking or a thread sanitizer.</dd></div>
@@ -745,7 +765,7 @@
             <p>All three engines have an update, a fixed step for physics and a queue in front of the GPU. They differ most in how many threads they use for rendering by default.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Per-frame update</th>
@@ -792,7 +812,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp" id="engine-stamp">Names and defaults checked against the documentation for Unreal Engine 5.9 preview (5.8 was the current release), Unity 6.6 and Godot 4.7 in November 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
+            <p class="stamp" id="engine-stamp">Names and defaults checked against the documentation for Unreal Engine 5.9, then in preview, Unity 6.6 and Godot 4.7 in November 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
             <aside class="note" data-kind="warning">
               <p class="note-label">Changing the defaults</p>
               <p>Unreal's forums report freezes and corrupted animation data with some combinations of its low-latency settings, and Godot labels its separate render thread experimental. Change these settings on a branch, measure, and test on every platform before shipping them.</p>
@@ -804,7 +824,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good briefs about frame timing give per-thread numbers, not just fps, say which thread code runs on, and ask for measurement before and after. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when the frame rate is low and nobody agrees why</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.8, PC, DirectX 12. Target: 60 fps.
 In our forest level, stat unit shows: Frame 21 ms, Game 9 ms, Draw 7 ms, RHIT 8 ms, GPU 20 ms.
@@ -820,7 +840,7 @@ Do not change gameplay code or engine source.</pre>
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when motion stutters or objects pass through things</span></div>
               <pre class="prompt-body">Unity 6.6, URP, PC. Our car is a Rigidbody moved by forces in FixedUpdate. Fixed Timestep is the default 0.02 s.
 On a 144 Hz monitor the car visibly stutters. When the frame rate drops below 30 fps in busy scenes, the car sometimes passes through the thin crash barriers.
@@ -877,7 +897,7 @@ Find the causes. For each: explain it in terms of the fixed timestep and the fra
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="2.3"></a> looks inside the game thread's world: how engines organise objects, components and scenes.</p>
+              <p><a class="xref" data-ch="2.3" href="02-3-scenes-objects.html">2.3 Scenes, objects and components</a> looks inside the game thread's world: how engines organise objects, components and scenes.</p>
             </div>
           </section>
 
@@ -897,7 +917,7 @@ Find the causes. For each: explain it in terms of the fixed timestep and the fra
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="02-1-engine-anatomy.html" rel="prev"><span class="dir">Previous</span><span class="title">2.1 Anatomy of an engine</span></a><a href="02-3-scenes-objects.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">2.3 Scenes, objects and components</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -907,7 +927,6 @@ Find the causes. For each: explain it in terms of the fixed timestep and the fra
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/frame-pipeline-timeline.js"></script>

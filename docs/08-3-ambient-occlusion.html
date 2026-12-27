@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>8.3 Ambient occlusion: SSAO to GTAO · Graphics Handbook</title>
   <meta name="description" content="What ambient occlusion is, how SSAO, HBAO and GTAO estimate it from the depth buffer, what it costs, how it breaks, and how to brief and review AO work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/08-3-ambient-occlusion.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="8.3 Ambient occlusion: SSAO to GTAO">
+  <meta property="og:description" content="What ambient occlusion is, how SSAO, HBAO and GTAO estimate it from the depth buffer, what it costs, how it breaks, and how to brief and review AO work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/08-3-ambient-occlusion.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,10 +45,10 @@
             <h1><span class="ch-num">8.3</span> Ambient occlusion: SSAO to GTAO</h1>
             <p class="lead">Corners, creases and the ground under objects receive less of the light that bounces around a scene. Ambient occlusion darkens them. This chapter shows how renderers estimate it from the depth buffer every frame, and why each generation of the technique, from SSAO to GTAO, looks better and fails in its own way.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1">8.1 Direct and indirect light</a>, <a class="xref" data-ch="5.5">5.5 Depth</a>, <a class="xref" data-ch="7.3">7.3 G-buffer</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.4">8.4 Screen-space tricks</a>, <a class="xref" data-ch="8.5">8.5 Real-time GI</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a>, <a class="xref" data-ch="5.5" href="05-5-depth-blending.html">5.5 Depth</a>, <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 G-buffer</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks</a>, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI</a></dd></div>
               <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
-              <div><dt>Interactive</dt><dd>Horizon explorer</dd></div>
+              <div><dt>Interactive</dt><dd>Horizon explorer, AO buffer viewer</dd></div>
             </dl>
           </header>
 
@@ -223,7 +237,7 @@
               <p>Baking cannot handle anything that moves: a character's feet on the floor, a crate pushed against a wall, a door opening. For those, the renderer estimates AO every frame from what it has already drawn. Most games use both: baked AO for detail inside each asset, and per-frame AO for contact between objects.</p>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th scope="col"></th><th scope="col">Baked AO</th><th scope="col">Per-frame AO</th></tr></thead>
+                  <thead><tr><td></td><th scope="col">Baked AO</th><th scope="col">Per-frame AO</th></tr></thead>
                   <tbody>
                     <tr><th scope="row">Quality</th><td>As good as the bake: real rays, real geometry</td><td>An estimate from the depth buffer</td></tr>
                     <tr><th scope="row">Runtime cost</th><td>A texture read</td><td>About 0.5 to 2 ms a frame</td></tr>
@@ -268,7 +282,7 @@
                     <polyline class="s-pix w2" points="460,210 520,210 520,150 590,150 590,210 660,210 660,120 780,120 780,210 860,210"/>
                     <text class="t-small t-pix t-strong mid" x="720" y="162">unknown,</text>
                     <text class="t-small t-pix t-strong mid" x="720" y="178">treated as solid</text>
-                    <text class="t-small t-muted" x="460" y="252">One surface: the nearest thing each pixel saw. Nothing behind it, nothing off screen.</text>
+                    <text class="t-tight t-small t-muted" x="460" y="252">One surface: the nearest thing each pixel saw. Nothing behind it, nothing off screen.</text>
                   </svg>
                 </div>
                 <figcaption><b>The depth buffer is a mask, not a model.</b> It records only the nearest surface along each pixel's view. Anything hidden behind that surface, and anything outside the screen, does not exist as far as screen-space AO is concerned.</figcaption>
@@ -277,7 +291,7 @@
 
             <div class="step">
               <h3 class="step-title" id="ssao"><span class="step-num">4</span> SSAO: test random points</h3>
-              <p><dfn class="term" data-term="ssao">SSAO</dfn>, screen-space ambient occlusion, was introduced by Crytek for Crysis in 2007. For each pixel it scatters a handful of <a class="term" data-term="sample-point" href="glossary.html#sample-point">sample points</a> in the half-sphere above the surface, typically 8 to 16, and checks each against the depth buffer. A point that lies behind the stored surface is inside geometry, so it counts as blocked. The share of unblocked points is the visibility.</p>
+              <p><dfn class="term" data-term="ssao">SSAO</dfn>, screen-space ambient occlusion, was introduced by Crytek for Crysis in 2007. For each pixel it scatters a handful of <a class="term" data-term="sample-point" href="glossary.html#sample-point">sample points</a> nearby, typically 8 to 16, and checks each against the depth buffer. Crytek sampled the surroundings of the pixel; most versions since keep the samples in the half-sphere above the surface, as drawn here. A point that lies behind the stored surface is inside geometry, so it counts as blocked. The share of unblocked points is the visibility.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 880 240" role="img" aria-label="A point P on the floor next to a step. Twelve sample points are scattered in the half circle above P. The three that fall inside the step are filled in rose and count as blocked; the nine in open air are hollow. Visibility is nine out of twelve, 75 percent.">
@@ -340,7 +354,7 @@
                       <circle cx="139" cy="63" r="3.5"/><circle cx="139" cy="85" r="3.5"/><circle cx="139" cy="107" r="3.5"/>
                       <circle cx="139" cy="151" r="3.5"/><circle cx="139" cy="173" r="3.5"/><circle cx="139" cy="195" r="3.5"/>
                     </g>
-                    <text class="t-small t-strong" x="232" y="124">one direction</text>
+                    <text class="t-halo t-small t-strong" x="232" y="124">one direction</text>
                     <text class="t-small t-muted" x="40" y="248">Each dot is a depth-buffer read.</text>
 
                     <text class="t-caps" x="320" y="20">SIDE ON: THE SURFACE ALONG ONE DIRECTION</text>
@@ -461,8 +475,8 @@
                     <circle class="f-acc" cx="700" cy="200" r="5"/>
                     <text class="t-small" x="660" y="94">normal</text>
                     <text class="t-small t-acc t-strong" x="744" y="104">bent normal</text>
-                    <text class="t-small t-muted" x="700" y="236">points into the middle of the open sky,</text>
-                    <text class="t-small t-muted" x="700" y="252">away from the wall</text>
+                    <text class="t-tight t-small t-muted" x="700" y="236">points into the middle of the open sky,</text>
+                    <text class="t-tight t-small t-muted" x="700" y="252">away from the wall</text>
                   </svg>
                 </div>
                 <figcaption><b>Two refinements from the GTAO paper.</b> Left: the multi-bounce correction, drawn from the paper's fitted curve. Light surfaces get much lighter AO than dark ones. Right: the bent normal points toward the open part of the sky, which engines use to keep reflections and ambient light from leaking out of creases.</figcaption>
@@ -525,11 +539,11 @@
 
                     <rect class="f-surface s-strong dash" x="372" y="168" width="140" height="52" rx="6"/>
                     <text class="t-strong" x="386" y="190">Last frame's AO</text>
-                    <text class="t-small t-muted" x="386" y="207">moved by motion vectors</text>
+                    <text class="t-tight t-small t-muted" x="386" y="207">moved by motion vectors</text>
                     <line class="s-muted" x1="442" y1="166" x2="442" y2="118" marker-end="url(#fr-arr)"/>
                     <rect class="f-lit-soft s-lit" x="724" y="168" width="140" height="52" rx="6"/>
                     <text class="t-strong" x="738" y="190">Direct light</text>
-                    <text class="t-small t-muted" x="738" y="207">sun, lamps, own shadows</text>
+                    <text class="t-tight t-small t-muted" x="738" y="207">sun, lamps, own shadows</text>
                     <line class="s-muted" x1="794" y1="166" x2="794" y2="128" marker-end="url(#fr-arr)"/>
                     <text class="t-small t-muted" x="20" y="150">Typical cost of the whole chain:</text>
                     <text class="t-small t-muted" x="20" y="166">0.5 to 2 ms at 1080p.</text>
@@ -580,12 +594,24 @@
                 </div>
                 <figcaption><b>Why AO needs denoising.</b> A few <a class="term" data-term="samples-per-pixel" data-forward href="glossary.html#samples-per-pixel">samples per pixel</a> give a grainy result. A bilateral blur averages neighbours without crossing depth edges. Blending in previous frames, each computed with differently rotated samples, removes what is left. The price of that last step is ghosting when things move.</figcaption>
               </figure>
+              <figure>
+                <div class="demo" data-demo="courtyard" data-view="ao" data-views="ao,no-ao,final,ao-dirty">
+                  <p class="demo-hint">The Lantern Courtyard needs WebGL 2. Its ambient occlusion view is white where the sky is open and grey in the corners: under the crates, at the foot of the pillars and along the base of the walls.</p>
+                </div>
+                <figcaption><b>The AO buffer of a real frame.</b> It is a grey picture of corners and contacts, half the size of the screen, with no light in it at all. Compare <strong>No ambient occlusion</strong> with <strong>Final frame</strong>: the difference is small, and it should be. <strong>Over-dark AO</strong> shows the common mistake, where the effect is turned up until people notice it.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="beyond"><span class="step-num">9</span> Beyond the screen</h3>
               <p>Screen-space AO can only fix its blind spots with heuristics. A <dfn class="term" data-term="thickness-heuristic">thickness heuristic</dfn> assumes surfaces in the depth buffer are only so thick, so that a wall behind a character is not treated as touching it. Fading AO near the screen edges hides the moment occluders leave the screen. These help, but they are guesses.</p>
               <p>The real fix is to stop relying on the screen. <dfn class="term" data-term="rtao">RTAO</dfn>, ray-traced ambient occlusion, traces short rays against the actual scene with <a class="term" data-term="ray-tracing" data-forward href="glossary.html#ray-tracing">ray tracing</a> hardware, so it sees under tables and past the screen edge. Full real-time global illumination systems such as Unreal's <a class="term" data-term="lumen" data-forward href="glossary.html#lumen">Lumen</a> compute occlusion as part of bounced light, and add their own short-range AO for fine contact detail. Chapters 8.4 and 8.5 cover those, and <a class="term" data-term="ssgi" data-forward href="glossary.html#ssgi">SSGI</a>, which applies the same screen-space idea to bounced colour.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 210" role="img" aria-label="Two side views of a table and a floor point beneath it. On the left the camera&#x27;s depth buffer records only the table top, and the point&#x27;s occlusion is unknown. On the right short rays from the point hit the underside of the table."><line class="s-ink w2" x1="20" y1="158" x2="340" y2="158"/><rect class="f-line s-ink" x="130" y="84" width="130" height="10" rx="0"/><rect class="f-line s-ink" x="136" y="94" width="8" height="64" rx="0"/><rect class="f-line s-ink" x="246" y="94" width="8" height="64" rx="0"/><rect class="f-ink" x="28" y="24" width="24" height="18" rx="3"/><polygon class="f-ink" points="52,33 64,26 64,40"/><circle class="f-pix" cx="196" cy="158" r="5"/><line class="s-acc" x1="66" y1="34" x2="132" y2="83"/><line class="s-acc" x1="66" y1="34" x2="170" y2="83"/><line class="s-acc" x1="66" y1="34" x2="210" y2="83"/><line class="s-acc" x1="66" y1="34" x2="252" y2="83"/><line class="s-acc w3" x1="130" y1="82" x2="260" y2="82"/><text class="t-small t-acc" x="270" y="76">all the depth</text><text class="t-small t-acc" x="270" y="91">buffer knows</text><text class="mid t-head t-pix" x="196" y="130">?</text><text class="mid t-strong" x="180" y="180">SSAO</text><text class="mid t-small t-muted" x="180" y="197">the point looks open</text><line class="s-ink w2" x1="376" y1="158" x2="696" y2="158"/><rect class="f-line s-ink" x="486" y="84" width="130" height="10" rx="0"/><rect class="f-line s-ink" x="492" y="94" width="8" height="64" rx="0"/><rect class="f-line s-ink" x="602" y="94" width="8" height="64" rx="0"/><rect class="f-ink" x="384" y="24" width="24" height="18" rx="3"/><polygon class="f-ink" points="408,33 420,26 420,40"/><circle class="f-geo" cx="552" cy="158" r="5"/><line class="s-geo w15" x1="552" y1="155" x2="511.7" y2="142"/><polygon class="f-geo" points="505,139.9 512.7,138.7 510.6,145.4"/><line class="s-geo w15" x1="552" y1="155" x2="520.8" y2="127.3"/><polygon class="f-geo" points="515.6,122.7 523.2,124.7 518.5,130"/><line class="s-geo w15" x1="552" y1="155" x2="531.9" y2="110.2"/><polygon class="f-geo" points="529,103.8 535.1,108.8 528.7,111.6"/><line class="s-geo w15" x1="552" y1="155" x2="551.9" y2="108"/><polygon class="f-geo" points="551.9,101 555.4,108 548.4,108"/><line class="s-geo w15" x1="552" y1="155" x2="572" y2="110.1"/><polygon class="f-geo" points="574.8,103.7 575.2,111.5 568.8,108.7"/><line class="s-geo w15" x1="552" y1="155" x2="583.1" y2="127.3"/><polygon class="f-geo" points="588.3,122.6 585.4,129.9 580.7,124.7"/><line class="s-geo w15" x1="552" y1="155" x2="592.2" y2="141.9"/><polygon class="f-geo" points="598.9,139.7 593.3,145.2 591.2,138.5"/><text class="mid t-strong" x="536" y="180">RTAO</text><text class="mid t-small t-muted" x="536" y="197">short rays find the table</text></svg>
+                </div>
+                <figcaption><b>The screen cannot see under the table.</b> SSAO only knows the table top's depth, so it misses the space beneath it. A short traced ray hits the table's underside and gets it right.</figcaption>
+              </figure>
             </div>
           </section>
 
@@ -617,23 +643,17 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Each of these traces back to the two blind spots of the depth buffer, or to the shortcuts taken to make AO cheap.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-dark-halos-around-objects">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A character shape standing in front of a wall, with a dark blurred outline painted on the wall around it.">
-                    <defs><filter id="sy-halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>
-                    <rect class="f-surface" x="0" y="0" width="240" height="104"/>
-                    <rect class="f-sunken" x="0" y="104" width="240" height="26"/>
-                    <path class="s-shade" stroke-width="14" stroke-opacity="0.45" filter="url(#sy-halo)" d="M120,20 C138,20 140,38 136,48 C150,54 154,74 150,104 L90,104 C86,74 90,54 104,48 C100,38 102,20 120,20 Z"/>
-                    <path class="f-strong s-ink" d="M120,20 C138,20 140,38 136,48 C150,54 154,74 150,112 L90,112 C86,74 90,54 104,48 C100,38 102,20 120,20 Z"/>
-                  </svg>
+                  <img src="assets/img/fault/ao-halos.webp" width="480" height="260" loading="lazy" decoding="async" alt="A split picture. On the right, the pillar and the wall have dark outlines around them that the left half does not have.">
                 </div>
-                <h4>Dark halos around objects</h4>
+                <h3>Dark halos around objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>The depth buffer cannot tell a character a metre in front of a wall from one touching it, so the wall around the silhouette is treated as enclosed.</dd></div>
                   <div><dt>Ask for</dt><dd>A thickness heuristic or distance falloff, a smaller radius, or a method with better depth-discontinuity handling.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-ao-fading-or-popping-at-screen-edges">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A crate near the right edge of the screen. Its contact shadow is dark on the left and fades away toward the screen edge.">
                     <defs>
@@ -648,34 +668,23 @@
                     <text class="t-small t-pix end" x="220" y="18">screen edge</text>
                   </svg>
                 </div>
-                <h4>AO fading or popping at screen edges</h4>
+                <h3>AO fading or popping at screen edges</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Near the edge, samples land off screen where there is no depth data. Occlusion from objects that just left the view disappears.</dd></div>
                   <div><dt>Ask for</dt><dd>An edge fade tuned to hide the transition, or a world-space method such as RTAO where it matters.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-noise-shimmer-and-crawling-patterns">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A corner where the darkening is made of crawling grainy speckle instead of a smooth gradient.">
-                    <defs>
-                      <filter id="sy-noise" x="0" y="0" width="100%" height="100%">
-                        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="3"/>
-                        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.35"/>
-                      </filter>
-                      <linearGradient id="sy-noise-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="stop-white"/><stop offset="0.7" class="stop-black"/></linearGradient>
-                      <mask id="sy-noise-m" maskContentUnits="userSpaceOnUse"><rect x="0" y="0" width="240" height="130" fill="url(#sy-noise-g)"/></mask>
-                    </defs>
-                    <rect class="f-buf-hi" x="0" y="0" width="240" height="130"/>
-                    <g mask="url(#sy-noise-m)"><rect x="0" y="0" width="240" height="130" filter="url(#sy-noise)"/></g>
-                  </svg>
+                  <img src="assets/img/fault/ao-noise.webp" width="480" height="260" loading="lazy" decoding="async" alt="Crates and floor covered in fine grain and speckle wherever the corners should darken smoothly.">
                 </div>
-                <h4>Noise, shimmer and crawling patterns</h4>
+                <h3>Noise, shimmer and crawling patterns</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Too few samples, or a denoiser too weak for them. The pattern moves when the camera moves, so it shimmers.</dd></div>
                   <div><dt>Ask for</dt><dd>More samples or directions, a stronger bilateral blur, or temporal accumulation if the game already has <a class="term" data-term="taa" data-forward href="glossary.html#taa">TAA</a>.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-ghost-trails-behind-moving-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A ball moving right across a floor, leaving a fading trail of dark contact shadows behind it.">
                     <defs>
@@ -694,24 +703,17 @@
                     <text class="t-small t-muted" x="40" y="22">moving</text>
                   </svg>
                 </div>
-                <h4>Ghost trails behind moving objects</h4>
+                <h3>Ghost trails behind moving objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Temporal accumulation keeps blending last frame's AO, which was computed with the object somewhere else, and does not reject it fast enough at <a class="term" data-term="disocclusion" data-forward href="glossary.html#disocclusion">disocclusion</a>.</dd></div>
                   <div><dt>Ask for</dt><dd>Tighter <a class="term" data-term="history-rejection" data-forward href="glossary.html#history-rejection">history rejection</a>, a lower temporal blend weight, and checking that moving objects write correct motion vectors.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-dirty-over-dark-look">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A sunlit patch on a floor beside a wall, smeared with a dark band where the crease meets it.">
-                    <defs><filter id="sy-dirty" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter></defs>
-                    <rect class="f-surface" x="0" y="0" width="240" height="70"/>
-                    <rect class="f-sunken" x="0" y="70" width="240" height="60"/>
-                    <polygon class="f-lit-soft" points="40,70 200,70 230,130 70,130"/>
-                    <path class="s-shade" stroke-width="22" stroke-opacity="0.55" filter="url(#sy-dirty)" d="M0,70 H240"/>
-                    <text class="t-small t-lit t-strong" x="120" y="114">sunlight</text>
-                  </svg>
+                  <img src="assets/img/fault/ao-dirty.webp" width="480" height="260" loading="lazy" decoding="async" alt="A split picture. On the right, corners and joints look dirty, smeared with soot-like darkness that the left half does not have.">
                 </div>
-                <h4>A dirty, over-dark look</h4>
+                <h3>A dirty, over-dark look</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>AO applied to direct light as well as ambient, intensity or radius set too high, or AO counted twice: baked AO textures plus screen-space AO plus GI occlusion on the same creases.</dd></div>
                   <div><dt>Ask for</dt><dd>AO on ambient light only, one source of AO per scale of detail, and settings compared side by side in a test scene.</dd></div>
@@ -726,14 +728,14 @@
             <p>Every major engine ships a screen-space AO. They differ in method, in where the settings live, and in how AO interacts with their global illumination.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Method</th>
                     <td>SSAO by default. GTAO with the console variable <code>r.AmbientOcclusion.Method 1</code>; it runs at half resolution by default (<code>r.GTAO.Downsample</code>).</td>
                     <td>SSAO, with a choice of noise pattern.</td>
                     <td>A horizon-based method; HDRP's source implements it as GTAO.</td>
-                    <td>Adaptive SSAO, a horizon-based method derived from Intel's ASSAO.</td>
+                    <td>Adaptive SSAO, a horizon-based method derived from Intel's ASSAO. Since 4.8, Forward+ can add a multi-bounce approximation, on by default in new projects.</td>
                   </tr>
                   <tr>
                     <th scope="row">Where</th>
@@ -765,7 +767,7 @@
                   </tr>
                   <tr>
                     <th scope="row">Ray-traced AO</th>
-                    <td>Post Process Volume group <strong>Ray Tracing Ambient Occlusion</strong>. Needs hardware ray tracing support enabled and DirectX 12.</td>
+                    <td>Post Process Volume group <strong>Ray Tracing Ambient Occlusion</strong>. Needs hardware ray tracing support enabled and DirectX 12. A legacy pass: 5.9 needs <code>r.RayTracing.AmbientOcclusion.Supported</code> set, and Epic plans to remove it.</td>
                     <td>None in URP.</td>
                     <td>The <strong>Ray Tracing</strong> checkbox on the same override switches to RTAO.</td>
                     <td>No ray-traced option in the Environment settings.</td>
@@ -780,7 +782,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp">Names checked against the documentation for Unreal Engine 5.6 and 5.7, Unity 6.6 with HDRP 17.6, and Godot 4.7 in November 2026. Search for the setting in your version's documentation if it has moved.</p>
+            <p class="stamp">Names checked against the documentation for Unreal Engine 5.6 and 5.7, Unity 6.6 with HDRP 17.6, and Godot 4.7 in November 2026, with the Unreal 5.9 and Godot 4.8 release notes in December 2026. Search for the setting in your version's documentation if it has moved.</p>
           </section>
 
           <!-- ============ 7. Say it to your AI ============ -->
@@ -788,7 +790,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>AO briefs go well when they name the engine, the AO method in use, the exact symptom and where it appears, and ask for ranked options with their side effects.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when objects get dark outlines</span></div>
               <pre class="prompt-body">Unreal Engine 5.7, Lumen off, GTAO on (r.AmbientOcclusion.Method 1).
 Characters standing about a metre in front of a wall get a dark outline on the wall behind them. It is worst with the camera close to the character.
@@ -804,7 +806,7 @@ Characters standing about a metre in front of a wall get a dark outline on the w
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing AO settings for a platform</span></div>
               <pre class="prompt-body">Unity 6, URP. Platforms: PC and Steam Deck. Budget for ambient occlusion: 0.8 ms on Steam Deck at 1280 × 800.
 Every prop already has a baked AO map. We want screen-space AO only for contact between objects.
@@ -863,7 +865,7 @@ Every prop already has a baked AO map. We want screen-space AO only for contact 
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="8.4"></a> takes the same depth-buffer marching and uses it for reflections and bounced light, along with every blind spot you met here.</p>
+              <p><a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks and their blind spots</a> takes the same depth-buffer marching and uses it for reflections and bounced light, along with every blind spot you met here.</p>
             </div>
           </section>
 
@@ -876,11 +878,13 @@ Every prop already has a baked AO map. We want screen-space AO only for contact 
               <li>Filip Strugar and Steve Mccalla, <a href="https://github.com/GameTechDev/XeGTAO">XeGTAO</a>, Intel. An open-source GTAO implementation with published timings; archived in 2024.</li>
               <li><a href="https://github.com/GPUOpen-Effects/FidelityFX-CACAO">FidelityFX CACAO</a>, AMD. An AO technique based on Intel's ASSAO.</li>
               <li>Engine references: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine?application_version=5.7">Unreal post process effects</a>, <a href="https://docs.unity.com/en-us/engine/6000.6/manual/lighting-overview/lighting/shadows-in-urp/post-processing-ssao/ssao-renderer-feature-reference">URP SSAO Renderer Feature</a>, <a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.6/manual/reference-ambient-occlusion.html">HDRP Ambient Occlusion override</a>, <a href="https://docs.godotengine.org/en/stable/classes/class_environment.html">Godot Environment</a>.</li>
+              <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes">Unreal Engine 5.9 release notes</a>, Epic Games.</li>
+              <li><a href="https://godotengine.org/releases/4.8/">Godot 4.8 release page</a>, Godot Engine, December 2026.</li>
             </ul>
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="08-2-baked-lighting.html" rel="prev"><span class="dir">Previous</span><span class="title">8.2 Baked lighting</span></a><a href="08-4-screen-space.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">8.4 Screen-space tricks and their blind spots</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -890,9 +894,11 @@ Every prop already has a baked AO map. We want screen-space AO only for contact 
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/horizon-explorer.js"></script>
+  <script src="assets/demos/courtyard-gl.js"></script>
+  <script src="assets/demos/courtyard-shaders.js"></script>
+  <script src="assets/demos/courtyard.js"></script>
 </body>
 </html>

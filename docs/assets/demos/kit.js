@@ -106,6 +106,13 @@
     ]);
   };
 
+  /* Greys out a control that has no effect in the current state, and tells
+     assistive technology so. */
+  HB.setDisabled = function (control, off) {
+    control.setAttribute("aria-disabled", off ? "true" : "false");
+    control.querySelectorAll("input, button, select").forEach(function (el) { el.disabled = off; });
+  };
+
   /* ---------- Dragging ---------- */
 
   /*
@@ -115,6 +122,15 @@
    *   opts.onDrag(localPoint)        pointer moves, in viewBox units
    *   opts.onKey(direction, big)     arrow keys: -1 or +1, Shift = big step
    */
+  /* Tells assistive technology where a handle is. A handle that moves in two
+     directions reports one of them as its value and both in the text. */
+  HB.sliderValue = function (handle, now, min, max, text) {
+    handle.setAttribute("aria-valuemin", String(Math.round(min)));
+    handle.setAttribute("aria-valuemax", String(Math.round(max)));
+    handle.setAttribute("aria-valuenow", String(Math.round(now)));
+    if (text) handle.setAttribute("aria-valuetext", text);
+  };
+
   HB.draggable = function (svg, handle, opts) {
     handle.classList.add("handle");
     handle.setAttribute("tabindex", "0");
@@ -159,6 +175,32 @@
       t = Math.imul(t ^ (t >>> 15), t | 1);
       t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  /* The three parts nearly every interactive starts with: a heading row, a
+     drawing area and a row of numbers underneath. */
+  HB.demoHead = function (title, hint) {
+    return HB.html("div", { class: "demo-head" }, [
+      HB.html("span", { class: "label", text: "Interactive" }),
+      HB.html("span", { class: "demo-title", text: title }),
+      HB.html("span", { class: "demo-hint", text: hint })
+    ]);
+  };
+
+  /* Returns { node, set }. set([[label, value], ...]) replaces the numbers. */
+  HB.readout = function () {
+    var node = HB.html("div", { class: "demo-readout", "aria-live": "polite" });
+    return {
+      node: node,
+      set: function (pairs) {
+        node.replaceChildren.apply(node, pairs.map(function (p) {
+          return HB.html("span", { class: "r" }, [
+            HB.html("span", { class: "label", text: p[0] }),
+            HB.html("span", { class: "v", text: p[1] })
+          ]);
+        }));
+      }
     };
   };
 

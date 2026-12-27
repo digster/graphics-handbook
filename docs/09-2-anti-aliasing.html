@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>9.2 Anti-aliasing · Graphics Handbook</title>
   <meta name="description" content="Why one sample per pixel aliases, and how SSAA, MSAA, FXAA, SMAA and TAA fix it: jitter, history, motion vectors, ghosting and sharpening, what each costs, how each breaks, and how to brief and review anti-aliasing work.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/09-2-anti-aliasing.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="9.2 Anti-aliasing">
+  <meta property="og:description" content="Why one sample per pixel aliases, and how SSAA, MSAA, FXAA, SMAA and TAA fix it: jitter, history, motion vectors, ghosting and sharpening, what each costs, how each breaks, and how to brief and review anti-aliasing work.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/09-2-anti-aliasing.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">9.2</span> Anti-aliasing</h1>
             <p class="lead">A pixel that tests one point gets every edge either fully right or fully wrong, so straight lines turn into stairs and thin things break up. Anti-aliasing gives each pixel a better idea of what it covers: more samples in the same frame, a guess from the finished image, or samples gathered over many frames. This chapter explains each family, from SSAA to TAA, what it costs and the artifacts it leaves behind.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.3">5.3 Rasterization</a>, <a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="9.1">9.1 HDR, exposure and tone mapping</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.3">9.3 Upscaling and frame generation</a>, <a class="xref" data-ch="9.4">9.4 Camera effects</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a>, <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="9.1" href="09-1-tone-mapping.html">9.1 HDR, exposure and tone mapping</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a>, <a class="xref" data-ch="9.4" href="09-4-camera-effects.html">9.4 Camera effects</a></dd></div>
               <div><dt>Reading time</dt><dd>About 35 minutes</dd></div>
               <div><dt>Interactive</dt><dd>TAA time machine</dd></div>
             </dl>
@@ -330,8 +344,8 @@
                 <path class="s-line" d="M460,118V140M471,118V140M482,118V140M493,118V140M504,118V140M515,118V140M526,118V140M537,118V140M548,118V140M559,118V140M570,118V140M581,118V140M592,118V140M603,118V140M614,118V140M625,118V140M636,118V140M647,118V140M658,118V140M460,118H658M460,129H658M460,140H658"/>
                 <rect class="s-strong" x="460" y="118" width="198" height="22"/>
                 <text class="t-caps" x="690" y="16">SPARKLING HIGHLIGHTS</text>
-                <text class="t-small" x="690" y="186">A bumpy shiny surface: each pixel's</text>
-                <text class="t-small t-muted" x="690" y="201">one sample catches the light or misses.</text>
+                <text class="t-tight t-small" x="690" y="186">A bumpy shiny surface: each pixel's</text>
+                <text class="t-tight t-small t-muted" x="690" y="201">one sample catches the light or misses.</text>
                 <rect class="f-solid" x="690" y="30" width="88" height="132"/>
                 <rect class="f-lit" x="712" y="30" width="22" height="22"/>
                 <rect class="f-lit" x="734" y="52" width="22" height="22"/>
@@ -418,10 +432,10 @@
                   <polyline class="s-ink w2" points="360,210 600,210 600,30 840,30"/>
                   <polyline class="s-acc w3" points="360,210 420.0,210.0 420.0,165.0 540.0,165.0 540.0,120.0 660.0,120.0 660.0,75.0 780.0,75.0 780.0,30.0 840,30"/>
                   <polyline class="s-geo w15 dash" points="360,210 480.0,210.0 480.0,165.0 480.0,165.0 480.0,120.0 720.0,120.0 720.0,75.0 720.0,75.0 720.0,30.0 840,30"/>
-                  <line class="s-ink w2" x1="370" y1="38" x2="392" y2="38"/><text class="t-small" x="398" y="42">1 sample: jumps from 0 to 1 at once</text>
-                  <line class="s-acc w3" x1="370" y1="56" x2="392" y2="56"/><text class="t-small t-acc" x="398" y="60">4 samples, rotated grid: 4 small steps</text>
-                  <line class="s-geo w15 dash" x1="370" y1="74" x2="392" y2="74"/><text class="t-small t-geo" x="398" y="78">4 samples, 2 × 2 grid: only 2 steps here</text>
-                  <line class="s-muted dash" x1="370" y1="92" x2="392" y2="92"/><text class="t-small t-muted" x="398" y="96">true coverage</text>
+                  <line class="s-ink w2" x1="370" y1="38" x2="392" y2="38"/><text class="t-tight t-small" x="398" y="42">1 sample: jumps from 0 to 1 at once</text>
+                  <line class="s-acc w3" x1="370" y1="56" x2="392" y2="56"/><text class="t-tight t-small t-acc" x="398" y="60">4 samples, rotated grid: 4 small steps</text>
+                  <line class="s-geo w15 dash" x1="370" y1="74" x2="392" y2="74"/><text class="t-tight t-small t-geo" x="398" y="78">4 samples, 2 × 2 grid: only 2 steps here</text>
+                  <line class="s-muted dash" x1="370" y1="92" x2="392" y2="92"/><text class="t-tight t-small t-muted" x="398" y="96">true coverage</text>
                   </svg>
                 </div>
                 <figcaption><b>More samples turn one jump into small steps.</b> Where the samples sit matters too. On a plain 2 × 2 grid, two samples share each column, so a vertical edge still climbs in halves. The standard 4-sample pattern in Direct3D and Vulkan rotates the grid so all four samples sit at different heights and widths, and both vertical and horizontal edges get four even steps.</figcaption>
@@ -432,6 +446,12 @@
             <div class="step">
               <h3 class="step-title" id="ssaa"><span class="step-num">2</span> SSAA: render more pixels, then shrink</h3>
               <p><dfn class="term" data-term="ssaa">SSAA</dfn>, supersample anti-aliasing, is the brute-force answer: render the whole frame at a higher resolution and average it down. At 2 × 2 the GPU shades four samples for every final pixel, so edges, thin geometry, textures and highlights are all anti-aliased together. It is the reference everything else is compared with, and it is too expensive for most games: four times the pixel shading and four times the <a class="term" data-term="render-target" href="glossary.html#render-target">render target</a> memory. It survives as a quality option, often called resolution scale above 100%, and in photo modes.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 210" role="img" aria-label="A slanted edge drawn three ways on the same grid. At one sample per pixel it is a staircase. At four samples per pixel the staircase is half the size. Averaged back down, the pixels along the edge take in-between shades."><rect class="f-buf-hi" x="30" y="18" width="144" height="144" rx="0"/><rect class="f-buf-hi" x="280" y="18" width="144" height="144" rx="0"/><rect class="f-buf-hi" x="530" y="18" width="144" height="144" rx="0"/><rect class="f-buf-lo" x="138" y="54" width="18" height="18"/><rect class="f-buf-lo" x="156" y="54" width="18" height="18"/><rect class="f-buf-lo" x="102" y="72" width="18" height="18"/><rect class="f-buf-lo" x="120" y="72" width="18" height="18"/><rect class="f-buf-lo" x="138" y="72" width="18" height="18"/><rect class="f-buf-lo" x="156" y="72" width="18" height="18"/><rect class="f-buf-lo" x="84" y="90" width="18" height="18"/><rect class="f-buf-lo" x="102" y="90" width="18" height="18"/><rect class="f-buf-lo" x="120" y="90" width="18" height="18"/><rect class="f-buf-lo" x="138" y="90" width="18" height="18"/><rect class="f-buf-lo" x="156" y="90" width="18" height="18"/><rect class="f-buf-lo" x="48" y="108" width="18" height="18"/><rect class="f-buf-lo" x="66" y="108" width="18" height="18"/><rect class="f-buf-lo" x="84" y="108" width="18" height="18"/><rect class="f-buf-lo" x="102" y="108" width="18" height="18"/><rect class="f-buf-lo" x="120" y="108" width="18" height="18"/><rect class="f-buf-lo" x="138" y="108" width="18" height="18"/><rect class="f-buf-lo" x="156" y="108" width="18" height="18"/><rect class="f-buf-lo" x="30" y="126" width="18" height="18"/><rect class="f-buf-lo" x="48" y="126" width="18" height="18"/><rect class="f-buf-lo" x="66" y="126" width="18" height="18"/><rect class="f-buf-lo" x="84" y="126" width="18" height="18"/><rect class="f-buf-lo" x="102" y="126" width="18" height="18"/><rect class="f-buf-lo" x="120" y="126" width="18" height="18"/><rect class="f-buf-lo" x="138" y="126" width="18" height="18"/><rect class="f-buf-lo" x="156" y="126" width="18" height="18"/><rect class="f-buf-lo" x="30" y="144" width="18" height="18"/><rect class="f-buf-lo" x="48" y="144" width="18" height="18"/><rect class="f-buf-lo" x="66" y="144" width="18" height="18"/><rect class="f-buf-lo" x="84" y="144" width="18" height="18"/><rect class="f-buf-lo" x="102" y="144" width="18" height="18"/><rect class="f-buf-lo" x="120" y="144" width="18" height="18"/><rect class="f-buf-lo" x="138" y="144" width="18" height="18"/><rect class="f-buf-lo" x="156" y="144" width="18" height="18"/><line class="s-line" x1="30" y1="18" x2="174" y2="18"/><line class="s-line" x1="30" y1="18" x2="30" y2="162"/><line class="s-line" x1="30" y1="36" x2="174" y2="36"/><line class="s-line" x1="48" y1="18" x2="48" y2="162"/><line class="s-line" x1="30" y1="54" x2="174" y2="54"/><line class="s-line" x1="66" y1="18" x2="66" y2="162"/><line class="s-line" x1="30" y1="72" x2="174" y2="72"/><line class="s-line" x1="84" y1="18" x2="84" y2="162"/><line class="s-line" x1="30" y1="90" x2="174" y2="90"/><line class="s-line" x1="102" y1="18" x2="102" y2="162"/><line class="s-line" x1="30" y1="108" x2="174" y2="108"/><line class="s-line" x1="120" y1="18" x2="120" y2="162"/><line class="s-line" x1="30" y1="126" x2="174" y2="126"/><line class="s-line" x1="138" y1="18" x2="138" y2="162"/><line class="s-line" x1="30" y1="144" x2="174" y2="144"/><line class="s-line" x1="156" y1="18" x2="156" y2="162"/><line class="s-line" x1="30" y1="162" x2="174" y2="162"/><line class="s-line" x1="174" y1="18" x2="174" y2="162"/><rect class="f-buf-lo" x="415" y="45" width="9" height="9"/><rect class="f-buf-lo" x="397" y="54" width="9" height="9"/><rect class="f-buf-lo" x="406" y="54" width="9" height="9"/><rect class="f-buf-lo" x="415" y="54" width="9" height="9"/><rect class="f-buf-lo" x="379" y="63" width="9" height="9"/><rect class="f-buf-lo" x="388" y="63" width="9" height="9"/><rect class="f-buf-lo" x="397" y="63" width="9" height="9"/><rect class="f-buf-lo" x="406" y="63" width="9" height="9"/><rect class="f-buf-lo" x="415" y="63" width="9" height="9"/><rect class="f-buf-lo" x="370" y="72" width="9" height="9"/><rect class="f-buf-lo" x="379" y="72" width="9" height="9"/><rect class="f-buf-lo" x="388" y="72" width="9" height="9"/><rect class="f-buf-lo" x="397" y="72" width="9" height="9"/><rect class="f-buf-lo" x="406" y="72" width="9" height="9"/><rect class="f-buf-lo" x="415" y="72" width="9" height="9"/><rect class="f-buf-lo" x="352" y="81" width="9" height="9"/><rect class="f-buf-lo" x="361" y="81" width="9" height="9"/><rect class="f-buf-lo" x="370" y="81" width="9" height="9"/><rect class="f-buf-lo" x="379" y="81" width="9" height="9"/><rect class="f-buf-lo" x="388" y="81" width="9" height="9"/><rect class="f-buf-lo" x="397" y="81" width="9" height="9"/><rect class="f-buf-lo" x="406" y="81" width="9" height="9"/><rect class="f-buf-lo" x="415" y="81" width="9" height="9"/><rect class="f-buf-lo" x="334" y="90" width="9" height="9"/><rect class="f-buf-lo" x="343" y="90" width="9" height="9"/><rect class="f-buf-lo" x="352" y="90" width="9" height="9"/><rect class="f-buf-lo" x="361" y="90" width="9" height="9"/><rect class="f-buf-lo" x="370" y="90" width="9" height="9"/><rect class="f-buf-lo" x="379" y="90" width="9" height="9"/><rect class="f-buf-lo" x="388" y="90" width="9" height="9"/><rect class="f-buf-lo" x="397" y="90" width="9" height="9"/><rect class="f-buf-lo" x="406" y="90" width="9" height="9"/><rect class="f-buf-lo" x="415" y="90" width="9" height="9"/><rect class="f-buf-lo" x="325" y="99" width="9" height="9"/><rect class="f-buf-lo" x="334" y="99" width="9" height="9"/><rect class="f-buf-lo" x="343" y="99" width="9" height="9"/><rect class="f-buf-lo" x="352" y="99" width="9" height="9"/><rect class="f-buf-lo" x="361" y="99" width="9" height="9"/><rect class="f-buf-lo" x="370" y="99" width="9" height="9"/><rect class="f-buf-lo" x="379" y="99" width="9" height="9"/><rect class="f-buf-lo" x="388" y="99" width="9" height="9"/><rect class="f-buf-lo" x="397" y="99" width="9" height="9"/><rect class="f-buf-lo" x="406" y="99" width="9" height="9"/><rect class="f-buf-lo" x="415" y="99" width="9" height="9"/><rect class="f-buf-lo" x="307" y="108" width="9" height="9"/><rect class="f-buf-lo" x="316" y="108" width="9" height="9"/><rect class="f-buf-lo" x="325" y="108" width="9" height="9"/><rect class="f-buf-lo" x="334" y="108" width="9" height="9"/><rect class="f-buf-lo" x="343" y="108" width="9" height="9"/><rect class="f-buf-lo" x="352" y="108" width="9" height="9"/><rect class="f-buf-lo" x="361" y="108" width="9" height="9"/><rect class="f-buf-lo" x="370" y="108" width="9" height="9"/><rect class="f-buf-lo" x="379" y="108" width="9" height="9"/><rect class="f-buf-lo" x="388" y="108" width="9" height="9"/><rect class="f-buf-lo" x="397" y="108" width="9" height="9"/><rect class="f-buf-lo" x="406" y="108" width="9" height="9"/><rect class="f-buf-lo" x="415" y="108" width="9" height="9"/><rect class="f-buf-lo" x="298" y="117" width="9" height="9"/><rect class="f-buf-lo" x="307" y="117" width="9" height="9"/><rect class="f-buf-lo" x="316" y="117" width="9" height="9"/><rect class="f-buf-lo" x="325" y="117" width="9" height="9"/><rect class="f-buf-lo" x="334" y="117" width="9" height="9"/><rect class="f-buf-lo" x="343" y="117" width="9" height="9"/><rect class="f-buf-lo" x="352" y="117" width="9" height="9"/><rect class="f-buf-lo" x="361" y="117" width="9" height="9"/><rect class="f-buf-lo" x="370" y="117" width="9" height="9"/><rect class="f-buf-lo" x="379" y="117" width="9" height="9"/><rect class="f-buf-lo" x="388" y="117" width="9" height="9"/><rect class="f-buf-lo" x="397" y="117" width="9" height="9"/><rect class="f-buf-lo" x="406" y="117" width="9" height="9"/><rect class="f-buf-lo" x="415" y="117" width="9" height="9"/><rect class="f-buf-lo" x="280" y="126" width="9" height="9"/><rect class="f-buf-lo" x="289" y="126" width="9" height="9"/><rect class="f-buf-lo" x="298" y="126" width="9" height="9"/><rect class="f-buf-lo" x="307" y="126" width="9" height="9"/><rect class="f-buf-lo" x="316" y="126" width="9" height="9"/><rect class="f-buf-lo" x="325" y="126" width="9" height="9"/><rect class="f-buf-lo" x="334" y="126" width="9" height="9"/><rect class="f-buf-lo" x="343" y="126" width="9" height="9"/><rect class="f-buf-lo" x="352" y="126" width="9" height="9"/><rect class="f-buf-lo" x="361" y="126" width="9" height="9"/><rect class="f-buf-lo" x="370" y="126" width="9" height="9"/><rect class="f-buf-lo" x="379" y="126" width="9" height="9"/><rect class="f-buf-lo" x="388" y="126" width="9" height="9"/><rect class="f-buf-lo" x="397" y="126" width="9" height="9"/><rect class="f-buf-lo" x="406" y="126" width="9" height="9"/><rect class="f-buf-lo" x="415" y="126" width="9" height="9"/><rect class="f-buf-lo" x="280" y="135" width="9" height="9"/><rect class="f-buf-lo" x="289" y="135" width="9" height="9"/><rect class="f-buf-lo" x="298" y="135" width="9" height="9"/><rect class="f-buf-lo" x="307" y="135" width="9" height="9"/><rect class="f-buf-lo" x="316" y="135" width="9" height="9"/><rect class="f-buf-lo" x="325" y="135" width="9" height="9"/><rect class="f-buf-lo" x="334" y="135" width="9" height="9"/><rect class="f-buf-lo" x="343" y="135" width="9" height="9"/><rect class="f-buf-lo" x="352" y="135" width="9" height="9"/><rect class="f-buf-lo" x="361" y="135" width="9" height="9"/><rect class="f-buf-lo" x="370" y="135" width="9" height="9"/><rect class="f-buf-lo" x="379" y="135" width="9" height="9"/><rect class="f-buf-lo" x="388" y="135" width="9" height="9"/><rect class="f-buf-lo" x="397" y="135" width="9" height="9"/><rect class="f-buf-lo" x="406" y="135" width="9" height="9"/><rect class="f-buf-lo" x="415" y="135" width="9" height="9"/><rect class="f-buf-lo" x="280" y="144" width="9" height="9"/><rect class="f-buf-lo" x="289" y="144" width="9" height="9"/><rect class="f-buf-lo" x="298" y="144" width="9" height="9"/><rect class="f-buf-lo" x="307" y="144" width="9" height="9"/><rect class="f-buf-lo" x="316" y="144" width="9" height="9"/><rect class="f-buf-lo" x="325" y="144" width="9" height="9"/><rect class="f-buf-lo" x="334" y="144" width="9" height="9"/><rect class="f-buf-lo" x="343" y="144" width="9" height="9"/><rect class="f-buf-lo" x="352" y="144" width="9" height="9"/><rect class="f-buf-lo" x="361" y="144" width="9" height="9"/><rect class="f-buf-lo" x="370" y="144" width="9" height="9"/><rect class="f-buf-lo" x="379" y="144" width="9" height="9"/><rect class="f-buf-lo" x="388" y="144" width="9" height="9"/><rect class="f-buf-lo" x="397" y="144" width="9" height="9"/><rect class="f-buf-lo" x="406" y="144" width="9" height="9"/><rect class="f-buf-lo" x="415" y="144" width="9" height="9"/><rect class="f-buf-lo" x="280" y="153" width="9" height="9"/><rect class="f-buf-lo" x="289" y="153" width="9" height="9"/><rect class="f-buf-lo" x="298" y="153" width="9" height="9"/><rect class="f-buf-lo" x="307" y="153" width="9" height="9"/><rect class="f-buf-lo" x="316" y="153" width="9" height="9"/><rect class="f-buf-lo" x="325" y="153" width="9" height="9"/><rect class="f-buf-lo" x="334" y="153" width="9" height="9"/><rect class="f-buf-lo" x="343" y="153" width="9" height="9"/><rect class="f-buf-lo" x="352" y="153" width="9" height="9"/><rect class="f-buf-lo" x="361" y="153" width="9" height="9"/><rect class="f-buf-lo" x="370" y="153" width="9" height="9"/><rect class="f-buf-lo" x="379" y="153" width="9" height="9"/><rect class="f-buf-lo" x="388" y="153" width="9" height="9"/><rect class="f-buf-lo" x="397" y="153" width="9" height="9"/><rect class="f-buf-lo" x="406" y="153" width="9" height="9"/><rect class="f-buf-lo" x="415" y="153" width="9" height="9"/><line class="s-line" x1="280" y1="18" x2="424" y2="18"/><line class="s-line" x1="280" y1="18" x2="280" y2="162"/><line class="s-line" x1="280" y1="27" x2="424" y2="27"/><line class="s-line" x1="289" y1="18" x2="289" y2="162"/><line class="s-line" x1="280" y1="36" x2="424" y2="36"/><line class="s-line" x1="298" y1="18" x2="298" y2="162"/><line class="s-line" x1="280" y1="45" x2="424" y2="45"/><line class="s-line" x1="307" y1="18" x2="307" y2="162"/><line class="s-line" x1="280" y1="54" x2="424" y2="54"/><line class="s-line" x1="316" y1="18" x2="316" y2="162"/><line class="s-line" x1="280" y1="63" x2="424" y2="63"/><line class="s-line" x1="325" y1="18" x2="325" y2="162"/><line class="s-line" x1="280" y1="72" x2="424" y2="72"/><line class="s-line" x1="334" y1="18" x2="334" y2="162"/><line class="s-line" x1="280" y1="81" x2="424" y2="81"/><line class="s-line" x1="343" y1="18" x2="343" y2="162"/><line class="s-line" x1="280" y1="90" x2="424" y2="90"/><line class="s-line" x1="352" y1="18" x2="352" y2="162"/><line class="s-line" x1="280" y1="99" x2="424" y2="99"/><line class="s-line" x1="361" y1="18" x2="361" y2="162"/><line class="s-line" x1="280" y1="108" x2="424" y2="108"/><line class="s-line" x1="370" y1="18" x2="370" y2="162"/><line class="s-line" x1="280" y1="117" x2="424" y2="117"/><line class="s-line" x1="379" y1="18" x2="379" y2="162"/><line class="s-line" x1="280" y1="126" x2="424" y2="126"/><line class="s-line" x1="388" y1="18" x2="388" y2="162"/><line class="s-line" x1="280" y1="135" x2="424" y2="135"/><line class="s-line" x1="397" y1="18" x2="397" y2="162"/><line class="s-line" x1="280" y1="144" x2="424" y2="144"/><line class="s-line" x1="406" y1="18" x2="406" y2="162"/><line class="s-line" x1="280" y1="153" x2="424" y2="153"/><line class="s-line" x1="415" y1="18" x2="415" y2="162"/><line class="s-line" x1="280" y1="162" x2="424" y2="162"/><line class="s-line" x1="424" y1="18" x2="424" y2="162"/><rect class="f-buf-lo" x="656" y="36" width="18" height="18" opacity="0.25"/><rect class="f-buf-lo" x="620" y="54" width="18" height="18" opacity="0.25"/><rect class="f-buf-lo" x="638" y="54" width="18" height="18" opacity="0.75"/><rect class="f-buf-lo" x="656" y="54" width="18" height="18"/><rect class="f-buf-lo" x="602" y="72" width="18" height="18" opacity="0.5"/><rect class="f-buf-lo" x="620" y="72" width="18" height="18"/><rect class="f-buf-lo" x="638" y="72" width="18" height="18"/><rect class="f-buf-lo" x="656" y="72" width="18" height="18"/><rect class="f-buf-lo" x="566" y="90" width="18" height="18" opacity="0.25"/><rect class="f-buf-lo" x="584" y="90" width="18" height="18"/><rect class="f-buf-lo" x="602" y="90" width="18" height="18"/><rect class="f-buf-lo" x="620" y="90" width="18" height="18"/><rect class="f-buf-lo" x="638" y="90" width="18" height="18"/><rect class="f-buf-lo" x="656" y="90" width="18" height="18"/><rect class="f-buf-lo" x="548" y="108" width="18" height="18" opacity="0.75"/><rect class="f-buf-lo" x="566" y="108" width="18" height="18"/><rect class="f-buf-lo" x="584" y="108" width="18" height="18"/><rect class="f-buf-lo" x="602" y="108" width="18" height="18"/><rect class="f-buf-lo" x="620" y="108" width="18" height="18"/><rect class="f-buf-lo" x="638" y="108" width="18" height="18"/><rect class="f-buf-lo" x="656" y="108" width="18" height="18"/><rect class="f-buf-lo" x="530" y="126" width="18" height="18"/><rect class="f-buf-lo" x="548" y="126" width="18" height="18"/><rect class="f-buf-lo" x="566" y="126" width="18" height="18"/><rect class="f-buf-lo" x="584" y="126" width="18" height="18"/><rect class="f-buf-lo" x="602" y="126" width="18" height="18"/><rect class="f-buf-lo" x="620" y="126" width="18" height="18"/><rect class="f-buf-lo" x="638" y="126" width="18" height="18"/><rect class="f-buf-lo" x="656" y="126" width="18" height="18"/><rect class="f-buf-lo" x="530" y="144" width="18" height="18"/><rect class="f-buf-lo" x="548" y="144" width="18" height="18"/><rect class="f-buf-lo" x="566" y="144" width="18" height="18"/><rect class="f-buf-lo" x="584" y="144" width="18" height="18"/><rect class="f-buf-lo" x="602" y="144" width="18" height="18"/><rect class="f-buf-lo" x="620" y="144" width="18" height="18"/><rect class="f-buf-lo" x="638" y="144" width="18" height="18"/><rect class="f-buf-lo" x="656" y="144" width="18" height="18"/><line class="s-line" x1="530" y1="18" x2="674" y2="18"/><line class="s-line" x1="530" y1="18" x2="530" y2="162"/><line class="s-line" x1="530" y1="36" x2="674" y2="36"/><line class="s-line" x1="548" y1="18" x2="548" y2="162"/><line class="s-line" x1="530" y1="54" x2="674" y2="54"/><line class="s-line" x1="566" y1="18" x2="566" y2="162"/><line class="s-line" x1="530" y1="72" x2="674" y2="72"/><line class="s-line" x1="584" y1="18" x2="584" y2="162"/><line class="s-line" x1="530" y1="90" x2="674" y2="90"/><line class="s-line" x1="602" y1="18" x2="602" y2="162"/><line class="s-line" x1="530" y1="108" x2="674" y2="108"/><line class="s-line" x1="620" y1="18" x2="620" y2="162"/><line class="s-line" x1="530" y1="126" x2="674" y2="126"/><line class="s-line" x1="638" y1="18" x2="638" y2="162"/><line class="s-line" x1="530" y1="144" x2="674" y2="144"/><line class="s-line" x1="656" y1="18" x2="656" y2="162"/><line class="s-line" x1="530" y1="162" x2="674" y2="162"/><line class="s-line" x1="674" y1="18" x2="674" y2="162"/><line class="s-muted w15" x1="434" y1="90" x2="513" y2="90"/><polygon class="f-muted" points="520,90 513,93.5 513,86.5"/><text class="mid t-small t-muted" x="477" y="80">average</text><text class="mid t-strong t-small" x="102" y="184">1 sample per pixel</text><text class="mid t-small t-muted" x="102" y="201">ordinary rendering</text><text class="mid t-strong t-small" x="352" y="184">render at 2 × 2</text><text class="mid t-small t-muted" x="352" y="201">4× the shading and memory</text><text class="mid t-strong t-small" x="602" y="184">shrink to fit</text><text class="mid t-small t-muted" x="602" y="201">in-between shades</text></svg>
+                </div>
+                <figcaption><b>Four samples in, one pixel out.</b> At 2 × 2, a pixel on the edge ends up a quarter, a half or three quarters covered instead of all or nothing.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -1411,8 +1431,8 @@
                   <path class="s-line" d="M660,30V150M684,30V150M708,30V150M732,30V150M756,30V150M780,30V150M804,30V150M828,30V150M852,30V150M876,30V150M900,30V150M660,30H900M660,54H900M660,78H900M660,102H900M660,126H900M660,150H900"/>
                   <rect class="s-strong" x="660" y="30" width="240" height="120"/>
                   <line class="s-pix w2" x1="818.4" y1="156" x2="736.8" y2="156" marker-end="url(#dis-arr)"/>
-                  <text class="t-small t-pix t-strong" x="660" y="174">A ghost trail: 90%, 81%, 73%, 66% of the box</text>
-                  <text class="t-small t-muted" x="660" y="189">each revealed column fades by a tenth a frame.</text>
+                  <text class="t-tight t-small t-pix t-strong" x="660" y="174">A ghost trail: 90%, 81%, 73%, 66% of the box</text>
+                  <text class="t-tight t-small t-muted" x="660" y="189">each revealed column fades by a tenth a frame.</text>
                   </svg>
                 </div>
                 <figcaption><b>A ghost is history from somewhere else.</b> Each newly revealed column starts at the object's colour and loses only a tenth of it per frame, so a box moving one pixel per frame drags a visible trail several pixels long. Lights switching off, explosions and transparent effects cause the same problem without any motion: the history is valid for position but wrong for colour.</figcaption>
@@ -1659,7 +1679,7 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Most anti-aliasing bugs are TAA bugs, and most TAA bugs are history from the wrong place or something the history cannot follow.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-ghost-trails-behind-moving-objects">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A ball moving right across a wall, trailed by three fading copies of itself.">
                     <defs><marker id="sy92-gh-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="f-ink" d="M0,0 L8,4 L0,8 Z"/></marker></defs>
@@ -1673,13 +1693,13 @@
                     <text class="t-small t-muted" x="40" y="16">moving</text>
                   </svg>
                 </div>
-                <h4>Ghost trails behind moving objects</h4>
+                <h3>Ghost trails behind moving objects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Disoccluded pixels blend history that still shows the object, and rejection or clamping is too weak to remove it; or the object writes no motion vectors.</dd></div>
                   <div><dt>Ask for</dt><dd>A check that every moving thing writes motion vectors, tighter neighbourhood clamping or speed rejection, and a higher minimum weight for the new frame where ghosting shows.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-a-soft-image-smeared-in-motion">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A checkerboard texture, crisp on the left half and smeared into grey blur on the right half.">
                     <defs>
@@ -1695,38 +1715,25 @@
                     <text class="t-small t-strong mid" x="180" y="124">camera moving</text>
                   </svg>
                 </div>
-                <h4>A soft image, smeared in motion</h4>
+                <h3>A soft image, smeared in motion</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>TAA blur from history resampling and clamping, with no sharpening or mip bias to compensate; worse at low frame rates, where each frame moves further.</dd></div>
                   <div><dt>Ask for</dt><dd>A sharpening pass with an exposed strength, a negative mip bias tied to the AA mode, and sharper history resampling where the engine offers it.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-flicker-on-thin-detail">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wire fence of thin diagonal lines, with some segments missing in one frame and other segments missing in the next.">
-                    <rect class="f-surface" x="0" y="0" width="240" height="130"/>
-                    <g class="s-ink w15">
-                      <path d="M10,110 L38,10 M40,110 L68,10 M70,110 L98,10 M100,110 L110,74"/>
-                      <path d="M10,10 L28,74 M40,10 L68,110 M70,10 L82,54 M100,10 L110,46"/>
-                    </g>
-                    <g class="s-ink w15 dash">
-                      <path d="M130,110 L158,10 M160,110 L172,66 M190,110 L218,10 M220,110 L230,74"/>
-                      <path d="M130,10 L158,110 M160,10 L188,110 M190,10 L202,54"/>
-                    </g>
-                    <line class="s-strong" x1="120" y1="0" x2="120" y2="130"/>
-                    <text class="t-small t-muted mid" x="60" y="128">frame 1</text>
-                    <text class="t-small t-muted mid" x="180" y="128">frame 2</text>
-                  </svg>
+                  <img src="assets/img/fault/no-aa.webp" width="480" height="260" loading="lazy" decoding="async" alt="The top of a stone arch against the sky, its sloping edges jagged like stairs.">
                 </div>
-                <h4>Flicker on thin detail</h4>
+                <h3>Flicker on thin detail</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Wires, fences, grass blades and bright highlights thinner than a pixel are missing from the neighbourhood some frames, so their history is clamped away, and they blink.</dd></div>
                   <div><dt>Ask for</dt><dd>Anti-flicker settings in the TAA, geometric specular AA or roughness limiting for shiny detail, and LODs or thicker cards so distant thin geometry stays at least a pixel wide.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-wobbling-interface-or-effects">
                 <div class="thumb">
-                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A health bar and the word Health drawn twice, slightly offset, as if the interface were shaking.">
+                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A health bar and the word Health drawn twice, slightly offset, as if the interface were shaking." data-labels="overlap">
                     <rect class="f-solid" x="0" y="0" width="240" height="130"/>
                     <g opacity="0.45">
                       <rect class="f-pix" x="34" y="66" width="150" height="16" rx="3"/>
@@ -1737,13 +1744,13 @@
                     <text class="t-head" x="38" y="58">Health</text>
                   </svg>
                 </div>
-                <h4>Wobbling interface or effects</h4>
+                <h3>Wobbling interface or effects</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Something drawn after TAA still uses the jittered camera: interface elements in <a class="term" data-term="world-space" href="glossary.html#world-space">world space</a>, or effects that read the jittered depth buffer. They shake by the jitter each frame.</dd></div>
                   <div><dt>Ask for</dt><dd>The interface drawn after TAA with an unjittered projection, and a list of passes after TAA that read depth, so each can use the unjittered matrix.</dd></div>
                 </dl>
               </article>
-              <article class="symptom">
+              <article class="symptom" id="symptom-smeared-particles-and-animated-materials">
                 <div class="thumb">
                   <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Sparks from a fire, each drawn as a long smeared streak instead of a point.">
                     <defs><linearGradient id="sy92-sp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="stop-lit" stop-opacity="0"/><stop offset="1" class="stop-lit"/></linearGradient></defs>
@@ -1758,7 +1765,7 @@
                     <circle class="f-lit" cx="200" cy="42" r="3"/>
                   </svg>
                 </div>
-                <h4>Smeared particles and animated materials</h4>
+                <h3>Smeared particles and animated materials</h3>
                 <dl>
                   <div><dt>Cause</dt><dd>Particles, scrolling textures and transparent effects write no motion vectors and have no single history, so TAA drags old frames along with them.</dd></div>
                   <div><dt>Ask for</dt><dd>Velocity output for vertex animation, a responsive or reactive mask that lowers history weight under small transparent effects, as Karis's Responsive AA flag does, or drawing them after TAA.</dd></div>
@@ -1773,7 +1780,7 @@
             <p>All three engines offer every family; they differ in defaults, in where MSAA is allowed, and in how much of TAA they let you tune.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6, URP</th><th scope="col">Unity 6, HDRP</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Methods</th>
@@ -1813,7 +1820,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="stamp">Names and defaults checked against the documentation for Unreal Engine 5.8 (5.7 release notes for SMAA), Unity 6.6 (6000.6) with URP and HDRP 17.6, and Godot 4.7, in November 2026. Unreal 5.9 was in preview and was not used. Anti-aliasing settings move between versions; search your version's documentation if one is missing.</p>
+            <p class="stamp">Names and defaults checked against the documentation for Unreal Engine 5.8 (5.7 release notes for SMAA), Unity 6.6 (6000.6) with URP and HDRP 17.6, and Godot 4.7, in November 2026. Unreal 5.9 came out later; its release notes add only alpha handling and memory savings to TSR. Anti-aliasing settings move between versions; search your version's documentation if one is missing.</p>
           </section>
 
           <!-- ============ 7. Say it to your AI ============ -->
@@ -1821,7 +1828,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Anti-aliasing briefs work when they name the engine and the exact method in use, describe the artifact with where and when it appears, and ask how to verify the fix with a capture or a debug view.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when moving things leave trails</span></div>
               <pre class="prompt-body">Unity 6.6, URP, camera anti-aliasing set to TAA, Quality High, default advanced settings.
 Two problems:
@@ -1838,7 +1845,7 @@ Tell us how to confirm each cause first, for example with URP's motion vector de
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when choosing the AA setup for several platforms</span></div>
               <pre class="prompt-body">Godot 4.7. Stylised third-person game with lots of grass and thin fences. Targets: desktop (Forward+) and Android phones (Mobile renderer).
 1. Recommend an anti-aliasing setup for each target from MSAA, FXAA, SMAA 1x, TAA and FSR 2.2 at native resolution, with the reasons.
@@ -1905,7 +1912,7 @@ Tell us how to confirm each cause first, for example with URP's motion vector de
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="9.3"></a> takes TAA one step further: render fewer pixels, jitter them, and let the history fill in the rest at full resolution, then generate whole frames in between.</p>
+              <p><a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a> takes TAA one step further: render fewer pixels, jitter them, and let the history fill in the rest at full resolution, then generate whole frames in between.</p>
             </div>
           </section>
 
@@ -1923,7 +1930,7 @@ Tell us how to confirm each cause first, for example with URP's motion vector de
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="09-1-tone-mapping.html" rel="prev"><span class="dir">Previous</span><span class="title">9.1 HDR, exposure and tone mapping</span></a><a href="09-3-upscaling.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">9.3 Upscaling and frame generation</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -1933,7 +1940,6 @@ Tell us how to confirm each cause first, for example with URP's motion vector de
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/taa-time-machine.js"></script>

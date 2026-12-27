@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>6.1 Textures and UVs · Graphics Handbook</title>
   <meta name="description" content="How a flat image is wrapped onto a mesh: texels and texture sizes, UV unwrapping, islands and seams, texel density, wrap modes, atlases and trim sheets, cubemaps, texture arrays and channel packing.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/06-1-textures-uvs.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="6.1 Textures and UVs">
+  <meta property="og:description" content="How a flat image is wrapped onto a mesh: texels and texture sizes, UV unwrapping, islands and seams, texel density, wrap modes, atlases and trim sheets, cubemaps, texture arrays and channel packing.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/06-1-textures-uvs.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/site.css">
@@ -31,8 +45,8 @@
             <h1><span class="ch-num">6.1</span> Textures and UVs</h1>
             <p class="lead">A mesh only knows the shape of an object. Its surface detail comes from flat images the GPU reads while it shades, pinned onto the mesh by two numbers stored at every corner. How those images are sized, cut up and laid out decides how sharp a game looks and how much memory it needs.</p>
             <dl class="chapter-meta">
-              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.1">4.1 Meshes</a>, <a class="xref" data-ch="3.2">3.2 Colour done right</a></dd></div>
-              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="6.3">6.3 Texture memory</a>, <a class="xref" data-ch="6.5">6.5 PBR materials</a></dd></div>
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="4.1" href="04-1-meshes.html">4.1 Meshes</a>, <a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a>, <a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5 PBR materials</a></dd></div>
               <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
               <div><dt>Interactive</dt><dd>UV unfold</dd></div>
             </dl>
@@ -69,10 +83,10 @@
 <circle class="f-surface s-acc w2" cx="566" cy="164.5" r="4"/>
 <circle class="f-surface s-acc w2" cx="566" cy="324" r="4"/>
 <rect class="f-surface s-acc" x="691" y="67.5" width="104" height="20" rx="4"/><text class="t-acc t-strong" x="698" y="81.5">u 0.40, v 0.85</text>
-<text class="t-small t-acc end" x="556" y="168.5">same corner</text>
-<text class="t-small t-acc end" x="556" y="328">same corner</text>
-<text class="t-small t-muted" x="20" y="334">Each corner of the mesh stores a UV: a position on the image, from 0 to 1 across (U) and up (V).</text>
-<text class="t-small t-muted" x="20" y="350">Between the corners, every pixel of every face looks up its own point of the image.</text>
+<text class="t-tight t-small t-acc end" x="556" y="168.5">same corner</text>
+<text class="t-tight t-small t-acc end" x="556" y="328">same corner</text>
+<text class="t-tight t-small t-muted" x="20" y="334">Each corner of the mesh stores a UV: a position on the image, from 0 to 1 across (U) and up (V).</text>
+<text class="t-tight t-small t-muted" x="20" y="350">Between the corners, every pixel of every face looks up its own point of the image.</text>
 </svg>
               </div>
               <figcaption><b>One mesh, one image, and a map between them.</b> The house is a few flat faces. The texture on the right holds all of their detail, cut into pieces that lie flat. Each corner of the mesh carries a UV pair saying where it sits on that image. The marked corner belongs to three faces, so it appears in three pieces of the texture and is stored as three vertices.</figcaption>
@@ -96,6 +110,12 @@
                 <p>The detail moves out of the geometry and into an image that can be painted, reused, swapped and shrunk on its own.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="A globe with a cut drawn down one side, and the flat map it unwraps to. The cut becomes the map&#x27;s left and right edges, and shapes near the top are stretched wide."><circle class="f-geo-soft s-geo w2" cx="90" cy="82" r="62"/><ellipse class="s-geo" cx="90" cy="82" rx="22" ry="62"/><ellipse class="s-geo" cx="90" cy="82" rx="46" ry="62"/><line class="s-geo" x1="36" y1="52" x2="144" y2="52"/><line class="s-geo" x1="28" y1="82" x2="152" y2="82"/><line class="s-geo" x1="36" y1="112" x2="144" y2="112"/><path class="s-pix w3 dash" d="M90,20 C128,40 128,124 90,144"/><circle class="f-lit" cx="92" cy="38" r="7"/><circle class="f-lit" cx="78" cy="86" r="9"/><line class="s-muted w15" x1="166" y1="82" x2="203" y2="82"/><polygon class="f-muted" points="210,82 203,85.5 203,78.5"/><rect class="f-geo-soft s-geo w15" x="226" y="24" width="220" height="116" rx="0"/><line class="s-geo" x1="253.5" y1="24" x2="253.5" y2="140"/><line class="s-geo" x1="281" y1="24" x2="281" y2="140"/><line class="s-geo" x1="308.5" y1="24" x2="308.5" y2="140"/><line class="s-geo" x1="336" y1="24" x2="336" y2="140"/><line class="s-geo" x1="363.5" y1="24" x2="363.5" y2="140"/><line class="s-geo" x1="391" y1="24" x2="391" y2="140"/><line class="s-geo" x1="418.5" y1="24" x2="418.5" y2="140"/><line class="s-geo" x1="226" y1="53" x2="446" y2="53"/><line class="s-geo" x1="226" y1="82" x2="446" y2="82"/><line class="s-geo" x1="226" y1="111" x2="446" y2="111"/><line class="s-pix w3 dash" x1="226" y1="24" x2="226" y2="140"/><line class="s-pix w3 dash" x1="446" y1="24" x2="446" y2="140"/><ellipse class="f-lit" cx="340" cy="38" rx="30" ry="9"/><circle class="f-lit" cx="322" cy="86" r="9"/><text class="mid t-small t-pix" x="336" y="160">the cut becomes two edges</text><text class="t-small t-strong" x="376" y="20">stretched</text><line class="s-muted" x1="372" y1="28" x2="362" y2="34"/><text class="mid t-small t-muted" x="90" y="166">same size on the globe</text></svg>
+              </div>
+              <figcaption><b>Cut somewhere, stretch something.</b> No way of flattening a globe avoids both, and no UV layout does either.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Textures are one of the largest uses of memory and download size in most games, and their size and count are set by decisions made long before anything is optimised: texture resolution per asset type, how consistently detail is spread across assets, and how much is shared. Bad UVs cost artist days to redo once an asset is textured. Agreeing a texel density, a set of shared textures and naming and import rules on day one is cheap, and it makes AI-written tools for checking assets straightforward to brief.</p>
@@ -109,9 +129,9 @@
 
             <div class="step">
               <h3 class="step-title" id="texels"><span class="step-num">1</span> A grid of texels</h3>
-              <p>A texture is a rectangle of values. Each value is a <dfn class="term" data-term="texel">texel</dfn>, short for texture element: the texture's equivalent of a pixel. The name keeps the two apart, because a texel almost never lands on exactly one pixel of the screen. Up close one texel can cover dozens of pixels; far away one pixel can cover dozens of texels. <a class="xref" data-ch="6.2">6.2 Filtering and mipmaps</a> is about what the GPU does in each case.</p>
+              <p>A texture is a rectangle of values. Each value is a <dfn class="term" data-term="texel">texel</dfn>, short for texture element: the texture's equivalent of a pixel. The name keeps the two apart, because a texel almost never lands on exactly one pixel of the screen. Up close one texel can cover dozens of pixels; far away one pixel can cover dozens of texels. <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a> is about what the GPU does in each case.</p>
               <p>A colour texel usually holds four <a class="term" data-term="colour-channel" href="glossary.html#colour-channel">colour channels</a>, red, green, blue and alpha, at 8 bits each: 4 bytes before any compression. The <dfn class="term" data-term="texture-resolution">texture resolution</dfn> is its width and height in texels. A 2048 × 2048 texture holds 4,194,304 texels, which is 16 MiB at 4 bytes each (1 MiB is 1,048,576 bytes).</p>
-              <p>Game textures are almost always a <dfn class="term" data-term="power-of-two">power of two</dfn> on each side: 256, 512, 1024, 2048, 4096. Older GPUs required it. Modern ones accept any size, but powers of two still halve cleanly all the way down to 1 × 1 when the smaller copies of <a class="xref" data-ch="6.2">6.2</a> are made, and they fit the 4 × 4 blocks that compressed formats work in. Sides do not have to match: 2048 × 1024 is common.</p>
+              <p>Game textures are almost always a <dfn class="term" data-term="power-of-two">power of two</dfn> on each side: 256, 512, 1024, 2048, 4096. Older GPUs required it. Modern ones accept any size, but powers of two still halve cleanly all the way down to 1 × 1 when the smaller copies of <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2</a> are made, and they fit the 4 × 4 blocks that compressed formats work in. Sides do not have to match: 2048 × 1024 is common.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 312" role="img" aria-label="Left, 12 by 10 texels of a brick texture enlarged so each texel is a square; one texel is highlighted and holds red 182, green 96, blue 74 and alpha 255, four bytes. Right, squares for texture sizes 256, 512, 1024, 2048 and 4096 drawn to scale, taking 256 KiB, 1, 4, 16 and 64 MiB at four bytes per texel.">
@@ -148,7 +168,7 @@
 <rect class="f-surface" x="50" y="44" width="210" height="210"/><rect class="f-acc" fill-opacity="0.22" x="50" y="44" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="102.5" y="44" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="155" y="44" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="207.5" y="44" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="76.25" y="70.25" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="128.75" y="70.25" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="181.25" y="70.25" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="233.75" y="70.25" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="50" y="96.5" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="102.5" y="96.5" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="155" y="96.5" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="207.5" y="96.5" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="76.25" y="122.75" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="128.75" y="122.75" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="181.25" y="122.75" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="233.75" y="122.75" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="50" y="149" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="102.5" y="149" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="155" y="149" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="207.5" y="149" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="76.25" y="175.25" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="128.75" y="175.25" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="181.25" y="175.25" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="233.75" y="175.25" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="50" y="201.5" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="102.5" y="201.5" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="155" y="201.5" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="207.5" y="201.5" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="76.25" y="227.75" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="128.75" y="227.75" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="181.25" y="227.75" width="26.25" height="26.25"/><rect class="f-acc" fill-opacity="0.22" x="233.75" y="227.75" width="26.25" height="26.25"/>
 <rect class="s-strong" x="50" y="44" width="210" height="210"/>
 <polygon class="f-acc-soft s-acc w2" fill-opacity="0.5" points="87.8,212 222.2,186.8 138.2,77.6"/>
-<circle class="f-geo" cx="87.8" cy="212" r="5"/><text class="t-mono t-strong mid" x="75.8" y="226">A</text><circle class="f-geo" cx="222.2" cy="186.8" r="5"/><text class="t-mono t-strong mid" x="232.2" y="200.8">B</text><circle class="f-geo" cx="138.2" cy="77.6" r="5"/><text class="t-mono t-strong mid" x="126.2" y="71.6">C</text>
+<circle class="f-geo" cx="87.8" cy="212" r="5"/><text class="t-tight t-mono t-strong mid" x="75.8" y="226">A</text><circle class="f-geo" cx="222.2" cy="186.8" r="5"/><text class="t-mono t-strong mid" x="232.2" y="200.8">B</text><circle class="f-geo" cx="138.2" cy="77.6" r="5"/><text class="t-mono t-strong mid" x="126.2" y="71.6">C</text>
 <circle class="f-acc" cx="152.48" cy="156.14" r="5"/>
 <text class="t-mono t-small t-muted mid" x="50" y="272">0</text>
 <text class="t-small t-muted mid" x="155" y="272">U →</text>
@@ -176,7 +196,7 @@
               </figure>
               <aside class="note" data-kind="simplified">
                 <p class="note-label">Simplified</p>
-                <p>On a triangle seen at an angle, the blend is corrected for perspective, so the texture does not swim across it. <a class="xref" data-ch="5.3">5.3 Rasterization</a> covers how. Tools also disagree on which way V runs: some put V = 0 at the top of the image, some at the bottom. Exporters and importers convert between the two, and a missed conversion flips the texture upside down.</p>
+                <p>On a triangle seen at an angle, the blend is corrected for perspective, so the texture does not swim across it. <a class="xref" data-ch="5.3" href="05-3-rasterization.html">5.3 Rasterization</a> covers how. Tools also disagree on which way V runs: some put V = 0 at the top of the image, some at the bottom. Exporters and importers convert between the two, and a missed conversion flips the texture upside down.</p>
               </aside>
             </div>
 
@@ -287,7 +307,7 @@
 
             <div class="step">
               <h3 class="step-title" id="cubemaps"><span class="step-num">7</span> Cubemaps and texture arrays</h3>
-              <p>Not every texture is one flat picture. A <dfn class="term" data-term="cubemap">cubemap</dfn> is six square images arranged as the faces of a cube, and it is read with a direction instead of a UV: the GPU finds which face the direction points through and where on that face it lands. That makes it the natural format for anything seen in every direction from one point, such as the sky and the reflections in <a class="xref" data-ch="7.6">7.6 Reflections and image-based lighting</a>.</p>
+              <p>Not every texture is one flat picture. A <dfn class="term" data-term="cubemap">cubemap</dfn> is six square images arranged as the faces of a cube, and it is read with a direction instead of a UV: the GPU finds which face the direction points through and where on that face it lands. That makes it the natural format for anything seen in every direction from one point, such as the sky and the reflections in <a class="xref" data-ch="7.6" href="07-6-reflections-ibl.html">7.6 Reflections and image-based lighting</a>.</p>
               <p>A <dfn class="term" data-term="texture-array">texture array</dfn> is a stack of textures of the same size and format, read with a UV plus a layer number. The shader can choose the layer per pixel, so one binding can serve a terrain's grass, rock, sand and snow, a set of decals or the frames of an animation. Unity's manual describes arrays as an optimisation for techniques that use many textures of the same size and format; Godot's built-in materials cannot show them, so they need a custom shader.</p>
               <figure>
                 <div class="fig-frame">
@@ -313,7 +333,7 @@
             <div class="step">
               <h3 class="step-title" id="channel-packing"><span class="step-num">8</span> Channel packing</h3>
               <p>Many material inputs need one number per texel, not three. <dfn class="term" data-term="channel-packing">Channel packing</dfn> stores up to four of them in the red, green, blue and alpha channels of one texture. The most common is an ORM map: <a class="term" data-term="ambient-occlusion" data-forward href="glossary.html#ambient-occlusion">ambient occlusion</a> in red, roughness in green and metallic in blue. Godot's ORM material reads exactly that order, and many asset stores and texturing tools export it.</p>
-              <p>Packing turns three texture reads into one and three files into one. It also changes how the texture must be imported. The channels hold data, not colour, so the texture must be read as linear values with the sRGB flag off (<a class="xref" data-ch="3.2">3.2 Colour done right</a>); and the shader must agree with the exporter about which channel holds what. There is no standard beyond convention, so write the team's order down.</p>
+              <p>Packing turns three texture reads into one and three files into one. It also changes how the texture must be imported. The channels hold data, not colour, so the texture must be read as linear values with the sRGB flag off (<a class="xref" data-ch="3.2" href="03-2-colour.html">3.2 Colour done right</a>); and the shader must agree with the exporter about which channel holds what. There is no standard beyond convention, so write the team's order down.</p>
               <figure>
                 <div class="fig-frame">
                   <svg class="dg is-wide" viewBox="0 0 900 334" role="img" aria-label="Top, three greyscale maps: ambient occlusion, roughness and metallic, one value per texel. Arrows send each one down into a channel of one packed texture: occlusion into red, roughness into green, metallic into blue; the alpha channel is free. Right, the shader reads the packed texture once and takes occlusion from red, roughness from green and metallic from blue, with sRGB off because the values are data.">
@@ -347,7 +367,7 @@
           <!-- ============ 4. What it costs ============ -->
           <section class="beat" id="cost" data-beat="cost">
             <h2 class="beat-title"><span class="beat-num">4</span> What it costs</h2>
-            <p>Texture memory is texels times bytes per texel, plus a third more for the smaller copies made for distance (<a class="xref" data-ch="6.2">6.2</a>). Here it is for one texture at 4 bytes per texel, and at 1 byte per texel, the size of common compressed formats covered in <a class="xref" data-ch="6.3">6.3 Texture memory</a>.</p>
+            <p>Texture memory is texels times bytes per texel, plus a third more for the smaller copies made for distance (<a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2</a>). Here it is for one texture at 4 bytes per texel, and at 1 byte per texel, the size of common compressed formats covered in <a class="xref" data-ch="6.3" href="06-3-texture-memory.html">6.3 Texture memory</a>.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th scope="col">Resolution</th><th scope="col" class="num">Texels</th><th scope="col" class="num">4 bytes per texel</th><th scope="col" class="num">With smaller copies</th><th scope="col" class="num">Compressed, 1 byte per texel</th></tr></thead>
@@ -381,64 +401,64 @@
             <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
             <p>Most texture mapping faults are visible in a still screenshot. These six cover most of what reaches review.</p>
             <div class="symptoms">
-              <article class="symptom">
+              <article class="symptom" id="symptom-stretched-or-smeared-texture">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A wall with a checker texture whose squares are even on the left and stretch into long rectangles towards the right."><rect class="f-surface s-strong" x="14" y="14" width="212" height="102"/><rect class="f-acc" fill-opacity="0.32" x="14" y="14" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="14" y="48" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="14" y="82" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="31" y="31" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="31" y="65" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="31" y="99" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="48" y="14" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="48" y="48" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="48" y="82" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="65" y="31" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="65" y="65" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="65" y="99" width="17" height="17"/><rect class="f-acc" fill-opacity="0.32" x="82" y="14" width="20" height="17"/><rect class="f-acc" fill-opacity="0.32" x="82" y="48" width="20" height="17"/><rect class="f-acc" fill-opacity="0.32" x="82" y="82" width="20" height="17"/><rect class="f-acc" fill-opacity="0.32" x="102" y="31" width="26" height="17"/><rect class="f-acc" fill-opacity="0.32" x="102" y="65" width="26" height="17"/><rect class="f-acc" fill-opacity="0.32" x="102" y="99" width="26" height="17"/><rect class="f-acc" fill-opacity="0.32" x="128" y="14" width="34" height="17"/><rect class="f-acc" fill-opacity="0.32" x="128" y="48" width="34" height="17"/><rect class="f-acc" fill-opacity="0.32" x="128" y="82" width="34" height="17"/><rect class="f-acc" fill-opacity="0.32" x="162" y="31" width="64" height="17"/><rect class="f-acc" fill-opacity="0.32" x="162" y="65" width="64" height="17"/><rect class="f-acc" fill-opacity="0.32" x="162" y="99" width="64" height="17"/><rect class="s-strong" x="14" y="14" width="212" height="102"/><path class="s-pix w2 dash" d="M82,10 V120"/></svg>
 </div>
-<h4>Stretched or smeared texture</h4>
+<h3>Stretched or smeared texture</h3>
 <dl>
 <div><dt>Cause</dt><dd>The UV island does not match the shape of its face: it was squashed in one direction, or a planar projection was used on a side that faces away from it.</dd></div>
 <div><dt>Ask for</dt><dd>A checker texture on the asset and a re-unwrap of the stretched islands, with the stretch check of the modelling tool turned on.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-a-visible-line-where-the-pattern-breaks">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A pattern of horizontal stripes that jumps out of line across a vertical line down the middle."><rect class="f-surface s-strong" x="14" y="14" width="212" height="102" rx="10"/><rect class="f-acc" fill-opacity="0.35" x="14" y="18" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="120" y="24" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="14" y="35" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="120" y="41" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="14" y="52" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="120" y="58" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="14" y="69" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="120" y="75" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="14" y="86" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="120" y="92" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="14" y="103" width="106" height="8"/><rect class="f-acc" fill-opacity="0.35" x="120" y="109" width="106" height="8"/><line class="s-pix w2" x1="120" y1="14" x2="120" y2="116"/><text class="t-small t-pix" x="126" y="124">seam</text></svg>
 </div>
-<h4>A visible line where the pattern breaks</h4>
+<h3>A visible line where the pattern breaks</h3>
 <dl>
 <div><dt>Cause</dt><dd>A UV seam sits somewhere players look, and the texture does not continue across it. At a distance, islands packed too close bleed into each other along their edges.</dd></div>
 <div><dt>Ask for</dt><dd>Seams moved to hidden edges, texturing painted across seams in 3D, and a wider gap between islands, filled with the colour of the island next to it.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-one-asset-blurry-beside-another">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A small crate with a fine checker beside a wall whose checker squares are three times larger."><rect class="f-surface s-strong" x="20" y="60" width="56" height="56"/><rect class="f-acc" fill-opacity="0.35" x="20" y="60" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="34" y="60" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="48" y="60" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="62" y="60" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="27" y="67" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="41" y="67" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="55" y="67" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="69" y="67" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="20" y="74" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="34" y="74" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="48" y="74" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="62" y="74" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="27" y="81" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="41" y="81" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="55" y="81" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="69" y="81" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="20" y="88" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="34" y="88" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="48" y="88" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="62" y="88" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="27" y="95" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="41" y="95" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="55" y="95" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="69" y="95" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="20" y="102" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="34" y="102" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="48" y="102" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="62" y="102" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="27" y="109" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="41" y="109" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="55" y="109" width="7" height="7"/><rect class="f-acc" fill-opacity="0.35" x="69" y="109" width="7" height="7"/><rect class="s-strong" x="20" y="60" width="56" height="56"/><rect class="f-surface s-strong" x="92" y="16" width="132" height="100"/><rect class="f-acc" fill-opacity="0.35" x="92" y="16" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="136" y="16" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="180" y="16" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="114" y="41" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="158" y="41" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="202" y="41" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="92" y="66" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="136" y="66" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="180" y="66" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="114" y="91" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="158" y="91" width="22" height="25"/><rect class="f-acc" fill-opacity="0.35" x="202" y="91" width="22" height="25"/><rect class="s-strong" x="92" y="16" width="132" height="100"/></svg>
 </div>
-<h4>One asset blurry beside another</h4>
+<h3>One asset blurry beside another</h3>
 <dl>
 <div><dt>Cause</dt><dd>Texel density differs between assets that sit together: the blurry one spreads too few texels over too many metres.</dd></div>
 <div><dt>Ask for</dt><dd>A project texel density target per kind of asset, and an automated check that reports texels per metre for every mesh.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-obvious-tiling-pattern">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A ground surface where the same blotch repeats in a regular grid."><rect class="f-surface s-strong" x="10" y="10" width="220" height="110"/><path class="f-acc" fill-opacity="0.35" d="M18,28 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="42" cy="40" r="3"/><path class="f-acc" fill-opacity="0.35" d="M54,28 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="78" cy="40" r="3"/><path class="f-acc" fill-opacity="0.35" d="M90,28 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="114" cy="40" r="3"/><path class="f-acc" fill-opacity="0.35" d="M126,28 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="150" cy="40" r="3"/><path class="f-acc" fill-opacity="0.35" d="M162,28 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="186" cy="40" r="3"/><path class="f-acc" fill-opacity="0.35" d="M198,28 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="222" cy="40" r="3"/><path class="f-acc" fill-opacity="0.35" d="M18,62 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="42" cy="74" r="3"/><path class="f-acc" fill-opacity="0.35" d="M54,62 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="78" cy="74" r="3"/><path class="f-acc" fill-opacity="0.35" d="M90,62 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="114" cy="74" r="3"/><path class="f-acc" fill-opacity="0.35" d="M126,62 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="150" cy="74" r="3"/><path class="f-acc" fill-opacity="0.35" d="M162,62 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="186" cy="74" r="3"/><path class="f-acc" fill-opacity="0.35" d="M198,62 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="222" cy="74" r="3"/><path class="f-acc" fill-opacity="0.35" d="M18,96 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="42" cy="108" r="3"/><path class="f-acc" fill-opacity="0.35" d="M54,96 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="78" cy="108" r="3"/><path class="f-acc" fill-opacity="0.35" d="M90,96 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="114" cy="108" r="3"/><path class="f-acc" fill-opacity="0.35" d="M126,96 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="150" cy="108" r="3"/><path class="f-acc" fill-opacity="0.35" d="M162,96 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="186" cy="108" r="3"/><path class="f-acc" fill-opacity="0.35" d="M198,96 q8,-12 18,-2 q10,6 4,14 q-8,8 -16,2 q-8,-4 -6,-14 Z"/><circle class="f-acc" fill-opacity="0.5" cx="222" cy="108" r="3"/></svg>
 </div>
-<h4>Obvious tiling pattern</h4>
+<h3>Obvious tiling pattern</h3>
 <dl>
 <div><dt>Cause</dt><dd>A tiling texture repeats at a short interval and has one distinctive feature, which forms a grid at a distance.</dd></div>
 <div><dt>Ask for</dt><dd>Fewer distinctive features in the tile, a second layer at a different scale, decals, or blending between materials by <a class="term" data-term="vertex-colour" href="glossary.html#vertex-colour">vertex colour</a> or a mask.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-thin-lines-along-an-image-s-edge">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A decal on a wall with a thin coloured line along its top edge that is not part of the image."><rect class="f-sunken" x="10" y="10" width="220" height="110"/><rect class="f-surface s-strong" x="60" y="24" width="120" height="82" rx="4"/><path class="f-acc" fill-opacity="0.5" d="M84,94 L120,40 L156,94 Z"/><line class="s-pix w3" x1="62" y1="25.5" x2="178" y2="25.5"/><text class="t-small t-pix" x="62" y="20">stray line</text></svg>
 </div>
-<h4>Thin lines along an image's edge</h4>
+<h3>Thin lines along an image's edge</h3>
 <dl>
 <div><dt>Cause</dt><dd>A texture that must not tile is set to repeat, so filtering blends in texels from the opposite edge. In an atlas, the same happens when a region touches its neighbour.</dd></div>
 <div><dt>Ask for</dt><dd>Clamp for decals, UI and other non-tiling textures, set by an import rule per texture type, and gaps between atlas regions.</dd></div>
 </dl>
 </article>
-<article class="symptom">
+<article class="symptom" id="symptom-wrong-shine-or-metalness">
 <div class="thumb">
 <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two material balls: the expected one is matte, the rendered one shows a sharp glossy highlight."><defs><radialGradient id="tus-ball" cx="0.38" cy="0.35" r="0.75"><stop offset="0" class="stop-surface"/><stop offset="1" class="stop-shade" stop-opacity="0.6"/></radialGradient></defs>
   <circle class="f-solid" cx="70" cy="66" r="44"/><circle cx="70" cy="66" r="44" fill="url(#tus-ball)"/>
   <circle class="f-solid" cx="172" cy="66" r="44"/><circle cx="172" cy="66" r="44" fill="url(#tus-ball)"/><ellipse class="f-surface" cx="158" cy="48" rx="10" ry="7"/>
   <text class="t-small t-muted mid" x="70" y="124">expected: rough</text><text class="t-small t-pix mid" x="172" y="124">got: glossy</text></svg>
 </div>
-<h4>Wrong shine or metalness</h4>
+<h3>Wrong shine or metalness</h3>
 <dl>
 <div><dt>Cause</dt><dd>A packed ORM map was imported as sRGB, which bends its values, or the shader reads roughness from a different channel than the exporter wrote it to.</dd></div>
 <div><dt>Ask for</dt><dd>The packing order written down, sRGB off for every data texture, and a material test scene with known rough, smooth and metal swatches.</dd></div>
@@ -454,7 +474,7 @@
             <p>All three engines take UVs from the imported mesh and keep texture settings on the texture asset or the material. The names differ more than the ideas.</p>
             <div class="table-wrap">
               <table class="engines is-wide">
-                <thead><tr><th scope="col"></th><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
                 <tbody>
                   <tr>
                     <th scope="row">Size cap</th>
@@ -501,7 +521,7 @@
             <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
             <p>Good texture briefs give the engine and version, the target texel density in texels per metre, the texture budget, and say which textures hold colour and which hold data. Adapt these.</p>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-1">
               <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when assets look inconsistently sharp</span></div>
               <pre class="prompt-body">Engine: Unreal Engine 5.7. Our environment art target is 512 texels per metre for anything the player can walk up to, and 256 for background set dressing.
 
@@ -517,7 +537,7 @@ Write the results to a CSV. Explain how it handles UVs outside 0 to 1 and meshes
               </ul>
             </div>
 
-            <div class="prompt">
+            <div class="prompt" id="brief-2">
               <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when edges of images show stray lines</span></div>
               <pre class="prompt-body">Unity 6, URP. Our UI icons come from one 2048 × 2048 atlas and our wall decals are separate textures. Many icons show a thin line of a neighbouring icon's colour along one edge, and the decals show a faint line of colour from their opposite edge along the top.
 
@@ -575,7 +595,7 @@ Find the cause of each. Check the wrap mode on the atlas and the decal textures,
             </ul>
             <div class="next-card">
               <span class="label">Next in the book</span>
-              <p><a class="xref" data-ch="6.2"></a> covers what the GPU does when texels and pixels are different sizes, and the smaller copies that keep distant textures calm.</p>
+              <p><a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a> covers what the GPU does when texels and pixels are different sizes, and the smaller copies that keep distant textures calm.</p>
             </div>
           </section>
 
@@ -593,7 +613,7 @@ Find the cause of each. Check the wrap mode on the atlas and the decal textures,
           </section>
 
         </article>
-        <nav class="pager" id="pager" aria-label="Chapter navigation"></nav>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="05-6-shaders-in-practice.html" rel="prev"><span class="dir">Previous</span><span class="title">5.6 Shaders in practice</span></a><a href="06-2-filtering-mipmaps.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">6.2 Filtering and mipmaps</span></a></nav>
       </div>
     </main>
     <aside class="rail" id="rail" aria-label="On this page"></aside>
@@ -603,7 +623,6 @@ Find the cause of each. Check the wrap mode on the atlas and the decal textures,
   <script src="assets/js/log.js"></script>
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
-  <script src="assets/js/data/search-index.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/demos/kit.js"></script>
   <script src="assets/demos/uv-unfold.js"></script>

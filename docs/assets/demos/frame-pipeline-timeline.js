@@ -158,6 +158,7 @@
         format: function (v) { return v.toFixed(1) + " ms"; }
       }, function (v) {
         state[key] = v;
+        syncPresets();
         render();
       });
       sliders[key] = control.querySelector("input");
@@ -189,11 +190,12 @@
     /* Presets set all three sliders at once, through their own input events
        so the value labels stay in sync. */
     var presets = h("div", { class: "seg", role: "group", "aria-label": "Presets" });
-    [
+    var PRESETS = [
       { label: "GPU-bound", v: { game: 9, render: 6, gpu: 14 } },
       { label: "CPU-bound", v: { game: 20, render: 7, gpu: 10 } },
       { label: "Balanced", v: { game: 12, render: 11, gpu: 12 } }
-    ].forEach(function (preset) {
+    ];
+    PRESETS.forEach(function (preset) {
       var b = h("button", { type: "button", "aria-pressed": "false", text: preset.label });
       b.addEventListener("click", function () {
         ["game", "render", "gpu"].forEach(function (key) {
@@ -205,6 +207,14 @@
       presets.appendChild(b);
     });
     controls2.appendChild(h("div", { class: "control" }, [h("span", { class: "label", text: "Presets" }), presets]));
+    /* Marks the preset the sliders stand at, if any. */
+    function syncPresets() {
+      PRESETS.forEach(function (preset, i) {
+        var on = ["game", "render", "gpu"].every(function (key) { return state[key] === preset.v[key]; });
+        presets.children[i].setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    syncPresets();
     root.appendChild(controls2);
 
     /* ---------- Stage ---------- */
