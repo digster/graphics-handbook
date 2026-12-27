@@ -322,7 +322,7 @@ for (const browserName of BROWSERS) {
     const { tab, context, errors } = await open("12-4-visual-bug-guide.html");
     const demo = tab.locator('[data-demo="fault-lab"]');
     await demo.scrollIntoViewIfNeeded();
-    await demo.locator("canvas").waitFor();
+    await demo.locator(".fault-stage > *").first().waitFor();
     const lab = await tab.evaluate(() => ({
       faults: window.HB.courtyard.faults,
       notes: Object.entries(window.HB.faultLab.notes).map(([id, [ch, first]]) => ({ id, ok: !!window.HB.nav.byNum(ch) && first.length > 20 })),
@@ -332,12 +332,21 @@ for (const browserName of BROWSERS) {
 
     await demo.getByLabel("Fault").selectOption("z-fighting");
     assert.match(await demo.locator(".demo-note").innerText(), /Z-fighting.*Check first:.*Explained in 5\.5/s);
-    await demo.getByRole("button", { name: "Fixed", exact: true }).click();
-    assert.equal(await demo.getByRole("button", { name: "Broken", exact: true }).getAttribute("aria-pressed"), "false");
+    // Without WebGL 2 (headless Firefox) photographs stand in for the live
+    // picture. They have no repaired version, so that switch is not offered.
+    const live = await demo.locator("canvas").count() > 0;
+    if (!live) {
+      assert.match(await demo.locator(".fault-stage img").getAttribute("src"), /fault\/z-fighting\.webp$/);
+      assert.ok(await demo.getByRole("button", { name: "Fixed", exact: true }).isHidden());
+    } else {
+      await demo.getByRole("button", { name: "Fixed", exact: true }).click();
+      assert.equal(await demo.getByRole("button", { name: "Broken", exact: true }).getAttribute("aria-pressed"), "false");
+    }
 
     // Quiz: four choices, the picker hidden so it cannot give the answer away.
     await demo.getByRole("button", { name: "Quiz me" }).click();
     assert.equal(await demo.locator("[data-answer]").count(), 4);
+    if (!live) assert.doesNotMatch(await demo.locator(".fault-stage img").getAttribute("alt"), /shadow|mip|normal|bias/i, "the description does not give the answer away");
     assert.ok(await demo.getByLabel("Fault").isHidden(), "the fault picker is hidden during the quiz");
     await demo.locator(`[data-answer="${await demo.getAttribute("data-fault")}"]`).click();
     assert.match(await demo.locator(".demo-note").innerText(), /Yes\. 1 of 1 so far/);

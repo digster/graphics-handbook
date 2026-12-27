@@ -7,7 +7,8 @@
  *
  * The faults themselves live in courtyard.js (FAULTS), where each one is a
  * real mistake in the renderer. This file adds what a reader needs to act on
- * it. Loads after the courtyard scripts. window.HB.faultLab exposes the
+ * it. Without WebGL 2 it falls back to photographs of the same faults.
+ * Loads after the courtyard scripts. window.HB.faultLab exposes the
  * entries for the tests.
  */
 (function () {
@@ -76,10 +77,19 @@
     var panel = h("div", { class: "demo-note", "aria-live": "polite" });
     root.appendChild(panel);
 
-    if (!view) {
-      // No WebGL 2: the courtyard explains itself; the text still helps.
-      compare.hidden = mode.hidden = true;
-      view = { setView: function () {} };
+    var live = Boolean(view);
+    if (!live) {
+      // No WebGL 2: show the photographs taken for the symptom cards. They
+      // have no repaired twin, so only the comparison goes.
+      compare.hidden = true;
+      var photo = h("img", { width: 480, height: 260, style: "display:block;width:100%;height:auto;border-radius:var(--radius-m)" });
+      stage.replaceChildren(photo);
+      view = {
+        setView: function (id) {
+          photo.src = "assets/img/fault/" + id + ".webp";
+          photo.alt = state.quiz ? "The courtyard with one thing wrong." : HB.courtyard.descriptions[id];
+        }
+      };
     }
 
     function show() {
@@ -135,7 +145,7 @@
         return b;
       });
       panel.replaceChildren(
-        h("p", null, [h("strong", { text: "What is wrong with this picture? " }), "Switch to Fixed if you need a hint."]),
+        h("p", null, [h("strong", { text: "What is wrong with this picture? " }), live ? "Switch to Fixed if you need a hint." : ""]),
         h("p", { class: "review-actions" }, buttons)
       );
     }
