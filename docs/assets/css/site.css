@@ -1678,6 +1678,28 @@ table.engines tbody th {
   background: var(--sunken);
 }
 
+/* One or two captures of the renderer, side by side where there is room. */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--sp-3);
+}
+.shots > div {
+  display: grid;
+  gap: var(--sp-1);
+  max-width: 560px;
+}
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-s);
+}
+.shots span {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
 /* The drawing under an everyday comparison: small, icon-like, few words. */
 .vignette .fig-frame > svg.dg {
   max-width: 600px;

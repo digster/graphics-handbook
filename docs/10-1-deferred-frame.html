@@ -109,11 +109,23 @@
             <div class="step">
               <h3 class="step-title" id="cpu-side"><span class="step-num">2</span> Before the first pass: the CPU</h3>
               <p>The GPU's frame starts on the <a class="term" data-term="cpu" href="glossary.html#cpu">CPU</a>. The engine decides what is visible (<a class="xref" data-ch="4.4" href="04-4-culling.html">4.4 Culling</a>), sorts and batches what is left into <a class="term" data-term="draw-call" href="glossary.html#draw-call">draw calls</a> (<a class="xref" data-ch="4.3" href="04-3-draw-calls.html">4.3 Draw calls</a>), and records them into <a class="term" data-term="command-buffer" href="glossary.html#command-buffer">command buffers</a> that are handed to the GPU. While the GPU draws this frame, the CPU is already preparing the next one (<a class="xref" data-ch="2.2" href="02-2-game-loop-threads.html">2.2 The game loop and threads</a>). Everything below happens on the GPU, in the order the command buffers say.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 222" role="img" aria-label="Four stages that shrink a crowd of objects: 1,200 in the level, 140 in view, 40 batches after sorting, one command buffer. Below, a timeline shows the CPU preparing frame 42 while the GPU draws frame 41."><rect class="f-line" x="24" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="34.5" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="45" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="55.5" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="66" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="76.5" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="87" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="97.5" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="108" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="118.5" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="129" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="139.5" y="24" width="7" height="9" rx="1"/><rect class="f-line" x="24" y="37" width="7" height="9" rx="1"/><rect class="f-line" x="34.5" y="37" width="7" height="9" rx="1"/><rect class="f-line" x="45" y="37" width="7" height="9" rx="1"/><rect class="f-line" x="55.5" y="37" width="7" height="9" rx="1"/><rect class="f-acc" x="66" y="37" width="7" height="9" rx="1"/><rect class="f-acc" x="76.5" y="37" width="7" height="9" rx="1"/><rect class="f-acc" x="87" y="37" width="7" height="9" rx="1"/><rect class="f-line" x="97.5" y="37" width="7" height="9" rx="1"/><rect class="f-line" x="108" y="37" width="7" height="9" rx="1"/><rect class="f-line" x="118.5" y="37" width="7" height="9" rx="1"/><rect class="f-line" x="129" y="37" width="7" height="9" rx="1"/><rect class="f-line" x="139.5" y="37" width="7" height="9" rx="1"/><rect class="f-line" x="24" y="50" width="7" height="9" rx="1"/><rect class="f-line" x="34.5" y="50" width="7" height="9" rx="1"/><rect class="f-line" x="45" y="50" width="7" height="9" rx="1"/><rect class="f-line" x="55.5" y="50" width="7" height="9" rx="1"/><rect class="f-acc" x="66" y="50" width="7" height="9" rx="1"/><rect class="f-acc" x="76.5" y="50" width="7" height="9" rx="1"/><rect class="f-acc" x="87" y="50" width="7" height="9" rx="1"/><rect class="f-acc" x="97.5" y="50" width="7" height="9" rx="1"/><rect class="f-line" x="108" y="50" width="7" height="9" rx="1"/><rect class="f-line" x="118.5" y="50" width="7" height="9" rx="1"/><rect class="f-line" x="129" y="50" width="7" height="9" rx="1"/><rect class="f-line" x="139.5" y="50" width="7" height="9" rx="1"/><rect class="f-line" x="24" y="63" width="7" height="9" rx="1"/><rect class="f-line" x="34.5" y="63" width="7" height="9" rx="1"/><rect class="f-line" x="45" y="63" width="7" height="9" rx="1"/><rect class="f-line" x="55.5" y="63" width="7" height="9" rx="1"/><rect class="f-line" x="66" y="63" width="7" height="9" rx="1"/><rect class="f-acc" x="76.5" y="63" width="7" height="9" rx="1"/><rect class="f-acc" x="87" y="63" width="7" height="9" rx="1"/><rect class="f-acc" x="97.5" y="63" width="7" height="9" rx="1"/><rect class="f-line" x="108" y="63" width="7" height="9" rx="1"/><rect class="f-line" x="118.5" y="63" width="7" height="9" rx="1"/><rect class="f-line" x="129" y="63" width="7" height="9" rx="1"/><rect class="f-line" x="139.5" y="63" width="7" height="9" rx="1"/><rect class="f-line" x="24" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="34.5" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="45" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="55.5" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="66" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="76.5" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="87" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="97.5" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="108" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="118.5" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="129" y="76" width="7" height="9" rx="1"/><rect class="f-line" x="139.5" y="76" width="7" height="9" rx="1"/><line class="s-muted w15" x1="162" y1="56" x2="185" y2="56"/><polygon class="f-muted" points="192,56 185,59.5 185,52.5"/><rect class="f-geo" x="206" y="32" width="14" height="18" rx="1"/><rect class="f-lit" x="228" y="32" width="14" height="18" rx="1"/><rect class="f-pix" x="250" y="32" width="14" height="18" rx="1"/><rect class="f-geo" x="272" y="32" width="14" height="18" rx="1"/><rect class="f-lit" x="294" y="32" width="14" height="18" rx="1"/><rect class="f-pix" x="206" y="60" width="14" height="18" rx="1"/><rect class="f-geo" x="228" y="60" width="14" height="18" rx="1"/><rect class="f-geo" x="250" y="60" width="14" height="18" rx="1"/><rect class="f-lit" x="272" y="60" width="14" height="18" rx="1"/><rect class="f-pix" x="294" y="60" width="14" height="18" rx="1"/><line class="s-muted w15" x1="326" y1="56" x2="349" y2="56"/><polygon class="f-muted" points="356,56 349,59.5 349,52.5"/><rect class="f-geo-soft s-geo" x="366" y="24" width="112" height="19" rx="3"/><rect class="f-geo" x="374" y="28" width="9" height="11" rx="1"/><rect class="f-geo" x="389" y="28" width="9" height="11" rx="1"/><rect class="f-geo" x="404" y="28" width="9" height="11" rx="1"/><rect class="f-geo" x="419" y="28" width="9" height="11" rx="1"/><rect class="f-lit-soft s-lit" x="366" y="47" width="112" height="19" rx="3"/><rect class="f-lit" x="374" y="51" width="9" height="11" rx="1"/><rect class="f-lit" x="389" y="51" width="9" height="11" rx="1"/><rect class="f-lit" x="404" y="51" width="9" height="11" rx="1"/><rect class="f-pix-soft s-pix" x="366" y="70" width="112" height="19" rx="3"/><rect class="f-pix" x="374" y="74" width="9" height="11" rx="1"/><rect class="f-pix" x="389" y="74" width="9" height="11" rx="1"/><rect class="f-pix" x="404" y="74" width="9" height="11" rx="1"/><line class="s-muted w15" x1="488" y1="56" x2="511" y2="56"/><polygon class="f-muted" points="518,56 511,59.5 511,52.5"/><rect class="f-surface s-ink w15" x="530" y="22" width="96" height="68" rx="3"/><line class="s-muted w2" x1="540" y1="35" x2="610" y2="35"/><line class="s-muted w2" x1="540" y1="47" x2="598" y2="47"/><line class="s-muted w2" x1="540" y1="59" x2="614" y2="59"/><line class="s-muted w2" x1="540" y1="71" x2="590" y2="71"/><line class="s-muted w15" x1="634" y1="56" x2="657" y2="56"/><polygon class="f-muted" points="664,56 657,59.5 657,52.5"/><text class="mid t-strong" x="690" y="61">GPU</text><text class="mid t-strong t-small" x="87" y="110">1,200 objects</text><text class="mid t-small t-muted" x="87" y="126">in the level</text><text class="mid t-strong t-small" x="256" y="110">140 visible</text><text class="mid t-small t-muted" x="256" y="126">after culling</text><text class="mid t-strong t-small" x="422" y="110">40 batches</text><text class="mid t-small t-muted" x="422" y="126">sorted by state</text><text class="mid t-strong t-small" x="578" y="110">command buffer</text><text class="mid t-small t-muted" x="578" y="126">a list of orders</text><text class="t-strong t-small" x="24" y="164">CPU</text><rect class="f-acc-soft s-acc" x="66" y="148" width="204" height="22" rx="2"/><text class="mid t-small" x="168" y="163">frame 42</text><rect class="f-acc-soft s-acc" x="276" y="148" width="204" height="22" rx="2"/><text class="mid t-small" x="378" y="163">frame 43</text><rect class="f-acc-soft s-acc" x="486" y="148" width="204" height="22" rx="2"/><text class="mid t-small" x="588" y="163">frame 44</text><text class="t-strong t-small" x="24" y="194">GPU</text><rect class="f-lit-soft s-lit" x="66" y="178" width="204" height="22" rx="2"/><text class="mid t-small" x="168" y="193">frame 41</text><rect class="f-lit-soft s-lit" x="276" y="178" width="204" height="22" rx="2"/><text class="mid t-small" x="378" y="193">frame 42</text><rect class="f-lit-soft s-lit" x="486" y="178" width="204" height="22" rx="2"/><text class="mid t-small" x="588" y="193">frame 43</text></svg>
+                </div>
+                <figcaption><b>Thousands of objects become a short list of orders.</b> While the GPU draws frame 41, the CPU is already preparing frame 42. The counts are illustrative.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
               <h3 class="step-title" id="pass-shadow"><span class="step-num">3</span> Shadow pass</h3>
               <p>The <a class="term" data-term="shadow-pass" href="glossary.html#shadow-pass">shadow pass</a> draws every <a class="term" data-term="shadow-caster" href="glossary.html#shadow-caster">shadow caster</a> from the light's point of view and keeps only depth. The courtyard's sun never moves, so it uses one orthographic camera fitted around the courtyard, with a small depth offset against acne.</p>
+              <figure>
+                <div class="shots">
+                  <div><img src="assets/img/pass/shadow.webp" width="720" height="405" loading="lazy" decoding="async" alt="A greyscale depth picture of the courtyard seen from the low sun, with the arch, crates and walls dark against a pale ground."></div>
+                </div>
+                <figcaption><b>The scene as the sun sees it.</b> Dark is near the sun, light is far. No colour and no light are stored, only depth.</figcaption>
+              </figure>
               <ul>
                 <li><strong>Reads:</strong> the scene's meshes, seen from the sun.</li>
                 <li><strong>Writes:</strong> a 2048 × 2048, 24-bit depth image, the <a class="term" data-term="shadow-map" href="glossary.html#shadow-map">shadow map</a>.</li>
@@ -125,6 +137,12 @@
             <div class="step">
               <h3 class="step-title" id="pass-gbuffer"><span class="step-num">4</span> G-buffer pass</h3>
               <p>Every visible object is drawn once, and instead of colours the <a class="term" data-term="pixel-shader" href="glossary.html#pixel-shader">pixel shader</a> writes what the surface is: its albedo, which way it faces, how rough and metallic it is. That is the <a class="term" data-term="g-buffer" href="glossary.html#g-buffer">G-buffer</a>. Many engines draw a <a class="term" data-term="depth-prepass" href="glossary.html#depth-prepass">depth pre-pass</a> first, so the G-buffer pass shades each pixel only once; the courtyard is simple enough to skip it.</p>
+              <figure>
+                <div class="shots">
+                  <div><img src="assets/img/pass/gbuffer.webp" width="720" height="405" loading="lazy" decoding="async" alt="Four pictures in a grid: flat surface colours, surface directions as bright colours, roughness in grey and depth in grey."></div>
+                </div>
+                <figcaption><b>Four facts about every pixel.</b> Surface colour, direction, roughness and depth. Nothing is lit yet.</figcaption>
+              </figure>
               <ul>
                 <li><strong>Reads:</strong> meshes, and each material's textures (<a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a>, <a class="xref" data-ch="6.5" href="06-5-pbr-materials.html">6.5 PBR materials</a>).</li>
                 <li><strong>Writes:</strong> albedo in 8-bit sRGB, normals in 10:10:10:2, a layer of roughness, metallic, emissive and wetness in 8 bits each, and 24-bit depth.</li>
@@ -136,6 +154,12 @@
             <div class="step">
               <h3 class="step-title" id="pass-ao"><span class="step-num">5</span> Ambient occlusion</h3>
               <p>With depth and normals on hand, the renderer estimates how enclosed each point is. The courtyard uses <a class="term" data-term="ssao" href="glossary.html#ssao">SSAO</a> with 12 <a class="term" data-term="samples-per-pixel" href="glossary.html#samples-per-pixel">samples per pixel</a> at half resolution, then two blur passes that stop at silhouettes.</p>
+              <figure>
+                <div class="shots">
+                  <div><img src="assets/img/pass/ao.webp" width="720" height="405" loading="lazy" decoding="async" alt="A white picture with soft grey only in corners, under the crates and along the walls."></div>
+                </div>
+                <figcaption><b>Corners and contacts, and nothing else.</b> White means open to the sky. Grey means partly enclosed.</figcaption>
+              </figure>
               <ul>
                 <li><strong>Reads:</strong> depth and normals.</li>
                 <li><strong>Writes:</strong> one 8-bit channel at half width and half height.</li>
@@ -147,6 +171,12 @@
             <div class="step">
               <h3 class="step-title" id="pass-lighting"><span class="step-num">6</span> Lighting</h3>
               <p>One full-screen pass turns surfaces into light. For each pixel the courtyard rebuilds the world position from depth, adds the sun with a 12-tap filtered shadow lookup, the lantern with an inverse-square falloff that reaches zero at 10 m, <a class="term" data-term="sky-light" href="glossary.html#sky-light">sky light</a> darkened by AO, and the glow of the lantern's glass. Games with many lights first sort them into tiles or clusters so each pixel loops over only the lights that reach it, and add <a class="term" data-term="global-illumination" href="glossary.html#global-illumination">global illumination</a> here.</p>
+              <figure>
+                <div class="shots">
+                  <div><img src="assets/img/pass/lighting.webp" width="720" height="405" loading="lazy" decoding="async" alt="The courtyard lit by a low sun and a lantern, with shadows. The puddle is black and the air is perfectly clear."></div>
+                </div>
+                <figcaption><b>The first picture you would recognise.</b> Sun, lantern and sky are in. The puddle is still black, because its reflection comes next, and the far ground is too crisp, because there is no air yet.</figcaption>
+              </figure>
               <ul>
                 <li><strong>Reads:</strong> all three G-buffer layers, depth, AO and the shadow map.</li>
                 <li><strong>Writes:</strong> HDR light in 16-bit floating point, values far above 1.</li>
@@ -158,6 +188,13 @@
             <div class="step">
               <h3 class="step-title" id="pass-ssr"><span class="step-num">7</span> Reflections and screen-space GI</h3>
               <p>The courtyard marches reflected rays through the <a class="term" data-term="depth-buffer" href="glossary.html#depth-buffer">depth buffer</a>, but only from puddle pixels; rays that leave the screen take the sky's colour instead. Games apply <a class="term" data-term="ssr" href="glossary.html#ssr">SSR</a> to every glossy surface and blend it with <a class="term" data-term="reflection-probe" href="glossary.html#reflection-probe">reflection probes</a>, and may add <a class="term" data-term="ssgi" href="glossary.html#ssgi">SSGI</a>, the same marching used for bounced light.</p>
+              <figure>
+                <div class="shots">
+                  <div><img src="assets/img/pass/lighting.webp" width="720" height="405" loading="lazy" decoding="async" alt="The puddle in the paving is flat black."><span>before</span></div>
+                  <div><img src="assets/img/pass/ssr.webp" width="720" height="405" loading="lazy" decoding="async" alt="The puddle now shows the pillars, the banner and the evening sky."><span>after</span></div>
+                </div>
+                <figcaption><b>Only the puddle changes.</b> It picks up the pillars and the banner from the picture itself, and the sky where the rays leave the screen.</figcaption>
+              </figure>
               <ul>
                 <li><strong>Reads:</strong> the HDR light, depth, normals and the material layer.</li>
                 <li><strong>Writes:</strong> a new HDR image with reflections added.</li>
@@ -169,6 +206,13 @@
             <div class="step">
               <h3 class="step-title" id="pass-fog"><span class="step-num">8</span> Fog and atmosphere</h3>
               <p>The air goes in after the surfaces are lit. The courtyard applies exponential <a class="term" data-term="height-fog" href="glossary.html#height-fog">height fog</a> in closed form, coloured from the horizon sky, and adds the lantern's glow in the haze. A game may build a froxel volume for <a class="term" data-term="volumetric-fog" href="glossary.html#volumetric-fog">volumetric fog</a> earlier in the frame and only apply it here, and draws the sky in this phase too.</p>
+              <figure>
+                <div class="shots">
+                  <div><img src="assets/img/pass/ssr.webp" width="720" height="405" loading="lazy" decoding="async" alt="The ground beyond the wall ends in a hard dark line against the sky."><span>before</span></div>
+                  <div><img src="assets/img/pass/fog.webp" width="720" height="405" loading="lazy" decoding="async" alt="The distant ground fades softly into the colour of the horizon, and there is a glow around the lantern."><span>after</span></div>
+                </div>
+                <figcaption><b>Distance appears.</b> The far ground melts into the horizon, and the lantern gains a soft glow in the haze.</figcaption>
+              </figure>
               <ul>
                 <li><strong>Reads:</strong> the HDR image and depth.</li>
                 <li><strong>Writes:</strong> a new HDR image with fog.</li>
@@ -208,6 +252,12 @@
             <div class="step">
               <h3 class="step-title" id="pass-bloom"><span class="step-num">11</span> Bloom and the other camera effects</h3>
               <p>The courtyard keeps light brighter than 2.5 after an exposure of 2, shrinks it four times from half size to a sixteenth and blurs it back up. Games add depth of field and motion blur in this phase.</p>
+              <figure>
+                <div class="shots">
+                  <div><img src="assets/img/pass/bloom.webp" width="720" height="405" loading="lazy" decoding="async" alt="A black picture with one soft white glow where the lantern is and a faint orange glow at the edge of the sky."></div>
+                </div>
+                <figcaption><b>Only what is brighter than the threshold.</b> The lantern and the sky beside the sun survive, blurred. A tenth of this is added back in the next pass.</figcaption>
+              </figure>
               <ul>
                 <li><strong>Reads:</strong> the HDR image after fog.</li>
                 <li><strong>Writes:</strong> a chain of HDR images from half to a sixteenth of the width and height.</li>
@@ -219,6 +269,13 @@
             <div class="step">
               <h3 class="step-title" id="pass-tonemap"><span class="step-num">12</span> Tone map</h3>
               <p>One pass turns scene light into display values: the courtyard multiplies by its exposure, adds 10% of the bloom, darkens the corners by up to 30%, applies a fit of the <a class="term" data-term="aces" href="glossary.html#aces">ACES</a> filmic curve, encodes to sRGB and adds a trace of noise against banding.</p>
+              <figure>
+                <div class="shots">
+                  <div><img src="assets/img/pass/clipped.webp" width="480" height="260" loading="lazy" decoding="async" alt="The same scene with the sky near the sun burnt to flat yellow and the lantern a hard white block."><span>without a tone curve</span></div>
+                  <div><img src="assets/img/pass/tone-mapped.webp" width="480" height="260" loading="lazy" decoding="async" alt="The sky near the sun keeps its gradient and the lantern has a soft edge."><span>with the filmic curve</span></div>
+                </div>
+                <figcaption><b>The same light, two ways onto the screen.</b> Without a curve everything above 1 is cut off, and the sky by the sun goes flat. The curve bends it in gently.</figcaption>
+              </figure>
               <ul>
                 <li><strong>Reads:</strong> the HDR image and the bloom chain.</li>
                 <li><strong>Writes:</strong> an 8-bit image, with brightness stored in its alpha channel for FXAA.</li>
@@ -230,6 +287,12 @@
             <div class="step">
               <h3 class="step-title" id="pass-final"><span class="step-num">13</span> Final: anti-aliasing, the UI and present</h3>
               <p>The courtyard's last pass runs <a class="term" data-term="fxaa" href="glossary.html#fxaa">FXAA</a> into the canvas. A game draws its interface here. <dfn class="term" data-term="ui-compositing">UI compositing</dfn> puts the HUD and menus over the finished picture after every camera effect, at the display's own resolution, so text stays sharp and is never blurred, fogged or smeared by TAA. Then the frame is handed to the display with <a class="term" data-term="present" href="glossary.html#present">present</a>, into the <a class="term" data-term="swap-chain" href="glossary.html#swap-chain">swap chain</a>.</p>
+              <figure>
+                <div class="shots">
+                  <div><img src="assets/img/pass/edges.webp" width="480" height="260" loading="lazy" decoding="async" alt="An enlarged corner of the arch. On the left half its sloping edge is a hard staircase; on the right half the steps are softened."></div>
+                </div>
+                <figcaption><b>Edges, before and after FXAA, enlarged.</b> Left of the line is the picture going in, right of it the picture coming out.</figcaption>
+              </figure>
               <ul>
                 <li><strong>Reads:</strong> the tone-mapped image, then the UI's own textures and text.</li>
                 <li><strong>Writes:</strong> the back buffer that is presented.</li>

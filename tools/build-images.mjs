@@ -193,6 +193,7 @@ async function passes(page) {
   const demo = page.locator("#cy-passes");
   const ids = await page.evaluate(() => window.HB.courtyard.passes);
   for (const [i, id] of ids.entries()) {
+    if (id === "tonemap" || id === "final") continue; // comparisons() covers these
     await demo.locator('input[type="range"]').evaluate((el, v) => {
       el.value = v;
       el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -210,6 +211,20 @@ async function passes(page) {
   }
 }
 
+/** Two more for 10.1: the light values without a tone curve, and an edge
+    before and after the last pass, enlarged. Needs faults() to have run. */
+async function comparisons(page) {
+  const canvas = page.locator("#faults canvas");
+  const shoot = async (id, repaired = false) => {
+    await page.evaluate(([v, r]) => window.faultView.setView(v, r), [id, repaired]);
+    await page.waitForTimeout(400);
+    return dataUrl(await canvas.screenshot());
+  };
+  save("pass/clipped.webp", await card(page, await shoot("hdr-clipped"), null));
+  save("pass/tone-mapped.webp", await card(page, await shoot("final"), null));
+  save("pass/edges.webp", await card(page, await shoot("no-aa", true), await shoot("no-aa"), [0.18, 0.06, 0.42]));
+}
+
 const browser = await chromium.launch();
 for (const dir of ["", "fault", "pass"]) mkdirSync(join(IMG, dir), { recursive: true });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
@@ -224,4 +239,5 @@ save("favicon-32.png", await icon(browser, 32));
 save("apple-touch-icon.png", await icon(browser, 180));
 await faults(page);
 await passes(page);
+await comparisons(page);
 await browser.close();
