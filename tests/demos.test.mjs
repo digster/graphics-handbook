@@ -386,6 +386,37 @@ for (const browserName of BROWSERS) {
     await context.close();
   });
 
+  test(`[${browserName}] style bench (7.7): palettes limit colours, lines land where they should`, opts, async () => {
+    const { tab, context, errors } = await open("07-7-stylised-looks.html");
+    const r = await tab.evaluate(() => {
+      const b = window.HB.styleBench;
+      const buf = b.capture(160, 90);
+      const nl = b.light(buf, 130);
+      const run = (o) => { const { colours, lines } = b.render(buf, nl, { light: "smooth", lines: "none", palette: "full", pixel: 4, ...o }); return { colours, lines }; };
+      return {
+        objects: [...new Set(buf.id)].sort(),
+        full: run({}), two: run({ light: "two" }), four: run({ palette: "four" }), bit: run({ palette: "two" }), twelve: run({ palette: "twelve" }),
+        hull: run({ lines: "hull" }), edges: run({ lines: "edges" }),
+        steps: ["two", "three"].map((m) => new Set(Array.from({ length: 101 }, (_, i) => b.ramp(i / 50 - 1, m))).size),
+      };
+    });
+    assert.deepEqual(r.objects, [0, 1, 2, 3, 4], "sky, floor, crate and both balls are in view");
+    assert.ok(r.full.colours > 200, "smooth light uses many colours");
+    assert.ok(r.two.colours < r.full.colours / 3, "bands use far fewer");
+    assert.ok(r.twelve.colours <= 12 && r.four.colours <= 4 && r.bit.colours === 2, "a palette is a hard limit");
+    assert.deepEqual(r.steps, [2, 3], "two and three bands have two and three levels");
+    assert.equal(r.full.lines, 0);
+    assert.ok(r.hull.lines > 0 && r.edges.lines > r.hull.lines, "edge detection adds creases to the silhouettes");
+
+    const demo = tab.locator('[data-demo="style-bench"]');
+    await demo.scrollIntoViewIfNeeded();
+    await demo.getByRole("group", { name: "Palette" }).getByRole("button", { name: "2", exact: true }).click();
+    assert.equal(await demo.getAttribute("data-colours"), "2");
+    assert.match(await demo.locator("canvas").getAttribute("aria-label"), /reduced to 2 colours/);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
   test(`[${browserName}] brief builder (12.2): scores, composes and copies the brief`, opts, async () => {
     const { tab, context, errors } = await open("12-2-briefing-ai.html");
     const r = await tab.evaluate(() => {

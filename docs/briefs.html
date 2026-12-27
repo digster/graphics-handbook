@@ -43,7 +43,7 @@
         <section class="hero" aria-labelledby="briefs-title">
           <p class="eyebrow">Reference</p>
           <h1 id="briefs-title">Brief library</h1>
-          <p class="lead">Every brief from the chapters, ready to copy and adapt: 128 in all. Change the engine, version, platform and numbers to yours before sending one; a brief with someone else's numbers gets someone else's answer. Each links to its chapter, which explains why it is written that way.</p>
+          <p class="lead">Every brief from the chapters, ready to copy and adapt: 130 in all. Change the engine, version, platform and numbers to yours before sending one; a brief with someone else's numbers gets someone else's answer. Each links to its chapter, which explains why it is written that way.</p>
           <div class="glossary-tools needs-js" data-filter-tools>
             <label class="visually-hidden" for="brief-filter">Filter briefs</label>
             <input id="brief-filter" type="search" placeholder="For example: shadows flicker" autocomplete="off">
@@ -959,6 +959,33 @@ Level: a rainy market street at night, wet cobbles (smoothness 0.6 to 0.9), shop
                 <pre class="prompt-body">Unreal Engine 5.8, Lumen on with hardware ray tracing off. In the courtyard the puddles reflect the lanterns well when the camera looks level, but when the player looks down at the puddles the lantern reflections vanish and the puddles show a dull grey.
 
 Find the cause. Explain which part of Lumen's reflection tracing is answering in each case, why the lanterns drop out when they leave the screen, and what the grey comes from. Compare fixes: Lumen Scene settings, emissive lantern meshes in the Lumen Scene, hardware ray tracing, and a planar reflection for the largest puddle. Give the cost of each on PS5 and before-and-after screenshots from the same camera positions.</pre>
+              </div>
+            </article>
+            <article class="brief-item" id="b-7-7-1" data-tags="task">
+              <h3>Use when starting a stylised look</h3>
+              <div class="prompt">
+                <div class="prompt-head"><span class="label">Brief</span><span class="use-when">From <a href="07-7-stylised-looks.html#brief-1">7.7 Stylised looks</a></span></div>
+                <pre class="prompt-body">Engine: Godot 4.8, Forward+. Targets: PC and Steam Deck at 60 fps.
+Build a test scene, not a full pipeline. One character, one crate, one tree, one sun.
+Rules of the look:
+- Three tones per material: lit, mid, shadow. Steps at N·L 0.55 and 0.10.
+- Shadow tone shifts towards #4A3F78, never plain grey. Cast shadows use the same tone.
+- Outlines on characters only, inverted hull, 2 px at 1080p at 5 m, thinner beyond 10 m, none past 30 m.
+- No tone curve. The swatches in palette.png must match on screen within 2 levels per channel.
+Deliver the material, the outline pass and a screenshot at 2 m, 5 m, 15 m and 40 m.
+Tell me what breaks when TAA is on, and measure the GPU cost of the outline pass alone.</pre>
+              </div>
+            </article>
+            <article class="brief-item" id="b-7-7-2" data-tags="think">
+              <h3>Use when the look drifts between scenes</h3>
+              <div class="prompt">
+                <div class="prompt-head"><span class="label">Review request</span><span class="use-when">From <a href="07-7-stylised-looks.html#brief-2">7.7 Stylised looks</a></span></div>
+                <pre class="prompt-body">Attached: three screenshots from different levels of our cel-shaded game, and our style guide (three tones, cool shadows, 2 px lines).
+In level 3 the characters look dirtier and the lines look soft.
+1. List every render setting that could differ between levels and affect flat tones: AO, GI, fog, exposure, tone curve, colour grade, anti-aliasing, resolution scale.
+2. For each, say what it would do to the picture, and whether the screenshots show it.
+3. Give me one debug view or toggle per suspect so an artist can confirm it in the editor.
+Do not propose new effects. We want the third level to match the first two.</pre>
               </div>
             </article>
           </div>

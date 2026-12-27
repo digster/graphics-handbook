@@ -10,6 +10,7 @@
  *   docs/assets/img/fault/*.webp         the renderer broken on purpose, for
  *                                        the symptom cards
  *   docs/assets/img/pass/*.webp          the image after each pass, for 10.1
+ *   docs/assets/img/style/*.webp         one scene in four styles, for 7.7
  *
  * Needs a browser (Playwright). The output is committed; run this only after
  * changing the scene, the renderer or the icon. Renders differ slightly
@@ -225,19 +226,51 @@ async function comparisons(page) {
   save("pass/edges.webp", await card(page, await shoot("no-aa", true), await shoot("no-aa"), [0.18, 0.06, 0.42]));
 }
 
+/** One scene in four styles, for 7.7. Drawn by the chapter's own bench. */
+async function styles(page) {
+  await page.goto(pathToFileURL(join(ROOT, "docs", "07-7-stylised-looks.html")).href);
+  const looks = {
+    smooth: { light: "smooth", lines: "none", palette: "full", pixel: 1 },
+    inked: { light: "tinted", lines: "edges", palette: "full", pixel: 1 },
+    pixel: { light: "three", lines: "none", palette: "twelve", pixel: 5 },
+    onebit: { light: "smooth", lines: "edges", palette: "two", pixel: 2 },
+  };
+  for (const [id, look] of Object.entries(looks)) {
+    const url = await page.evaluate((o) => {
+      const bench = window.HB.styleBench;
+      const buf = bench.capture(640 / o.pixel, 360 / o.pixel);
+      const out = bench.render(buf, bench.light(buf, 130), o);
+      const small = Object.assign(document.createElement("canvas"), { width: buf.w, height: buf.h });
+      small.getContext("2d").putImageData(new ImageData(out.data, buf.w, buf.h), 0, 0);
+      const big = Object.assign(document.createElement("canvas"), { width: 640, height: 360 });
+      const g = big.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      g.drawImage(small, 0, 0, 640, 360);
+      // Dither patterns compress badly as photographs and well as a PNG.
+      return o.palette === "two" ? big.toDataURL("image/png") : big.toDataURL("image/webp", 0.9);
+    }, look);
+    save(`style/${id}.${look.palette === "two" ? "png" : "webp"}`, Buffer.from(url.split(",")[1], "base64"));
+  }
+}
+
 const browser = await chromium.launch();
-for (const dir of ["", "fault", "pass"]) mkdirSync(join(IMG, dir), { recursive: true });
+for (const dir of ["", "fault", "pass", "style"]) mkdirSync(join(IMG, dir), { recursive: true });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
-await page.goto(HARNESS);
-await page.waitForSelector("#cy-views[data-demo-ready] canvas");
-const views = {};
-for (const view of ["wireframe", "normals", "lighting", "final"]) views[view] = await capture(page, view);
-const slices = [views.wireframe, views.normals, views.lighting, views.final];
-save("hero.webp", await sliced(page, slices, 1600, 900));
-save("social-card.jpg", await sliced(page, slices, 1200, 630, { type: "image/jpeg", title: true }));
-save("favicon-32.png", await icon(browser, 32));
-save("apple-touch-icon.png", await icon(browser, 180));
-await faults(page);
-await passes(page);
-await comparisons(page);
+// Name a group to rebuild just that one: npm run build:images -- styles
+const only = process.argv[2];
+if (!only || only === "renderer") {
+  await page.goto(HARNESS);
+  await page.waitForSelector("#cy-views[data-demo-ready] canvas");
+  const views = {};
+  for (const view of ["wireframe", "normals", "lighting", "final"]) views[view] = await capture(page, view);
+  const slices = [views.wireframe, views.normals, views.lighting, views.final];
+  save("hero.webp", await sliced(page, slices, 1600, 900));
+  save("social-card.jpg", await sliced(page, slices, 1200, 630, { type: "image/jpeg", title: true }));
+  save("favicon-32.png", await icon(browser, 32));
+  save("apple-touch-icon.png", await icon(browser, 180));
+  await faults(page);
+  await passes(page);
+  await comparisons(page);
+}
+if (!only || only === "styles") await styles(page);
 await browser.close();

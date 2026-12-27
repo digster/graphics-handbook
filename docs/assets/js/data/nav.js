@@ -99,7 +99,8 @@
         { num: "7.3", slug: "render-paths", title: "Forward, deferred and clustered", terms: "forward, deferred, G-buffer, multiple render targets, tiled and clustered (Forward+), visibility buffer", core: true, status: "published" },
         { num: "7.4", slug: "shadow-maps", title: "Shadow maps", terms: "light-space depth, shadow bias, acne, peter-panning, PCF, PCSS", core: true, status: "published" },
         { num: "7.5", slug: "shadows-at-scale", title: "Shadows at scale", terms: "cascades (CSM), shadow atlas, virtual shadow maps, contact shadows, distance-field shadows, ray-traced shadows", core: false, status: "published" },
-        { num: "7.6", slug: "reflections-ibl", title: "Reflections and image-based lighting", terms: "environment map, reflection probe, box projection, irradiance, SSR, planar reflection", core: false, status: "published" }
+        { num: "7.6", slug: "reflections-ibl", title: "Reflections and image-based lighting", terms: "environment map, reflection probe, box projection, irradiance, SSR, planar reflection", core: false, status: "published" },
+        { num: "7.7", slug: "stylised-looks", title: "Stylised looks", terms: "ramps, coloured shadows, inverted hull, edge detection, posterise, palettes, dithering, pixel art, painterly filters", core: false, status: "published" }
       ]
     },
     {
@@ -122,7 +123,8 @@
         { num: "9.3", slug: "upscaling", title: "Upscaling and frame generation", terms: "DLSS, FSR, XeSS, TSR, internal resolution, dynamic resolution, VRS, frame generation, latency", core: true, status: "published" },
         { num: "9.4", slug: "camera-effects", title: "Camera effects", terms: "bloom, depth of field, circle of confusion, bokeh, motion blur, velocity buffer, grain, vignette", core: false, status: "published" },
         { num: "9.5", slug: "atmosphere", title: "Atmosphere", terms: "height fog, volumetric fog, froxels, god rays, sky scattering, volumetric clouds", core: false, status: "published" },
-        { num: "9.6", slug: "special-surfaces", title: "Special surfaces and effects", terms: "particles, flipbooks, soft particles, decals, water, foliage, subsurface scattering, hair, terrain", core: false, status: "published" }
+        { num: "9.6", slug: "special-surfaces", title: "Special surfaces and effects", terms: "particles, flipbooks, soft particles, decals, water, foliage, subsurface scattering, hair, terrain", core: false, status: "published" },
+        { num: "9.7", slug: "interface-text-2d", title: "Interface, text and 2D", terms: "UI overdraw, canvas rebuild, font atlas, signed distance field text, safe area, contrast ratio, colour blindness, sprites", core: false, status: "planned" }
       ]
     },
     {
@@ -130,7 +132,8 @@
       chapters: [
         { num: "10.1", slug: "deferred-frame", title: "A deferred frame, pass by pass", terms: "shadow pass, depth pre-pass, G-buffer, AO, lighting, SSR and SSGI, fog, transparents, post, UI", core: true, status: "published" },
         { num: "10.2", slug: "mobile-frame", title: "A mobile frame", terms: "forward rendering, tile-based deferred rendering, load and store actions, bandwidth, heat", core: false, status: "published" },
-        { num: "10.3", slug: "modern-feature-stack", title: "A modern feature stack", terms: "Nanite, Lumen, virtual shadow maps, TSR; how to read a feature list", core: false, status: "published" }
+        { num: "10.3", slug: "modern-feature-stack", title: "A modern feature stack", terms: "Nanite, Lumen, virtual shadow maps, TSR; how to read a feature list", core: false, status: "published" },
+        { num: "10.4", slug: "vr-frame", title: "A VR frame", terms: "stereo rendering, multiview, foveated rendering, reprojection, motion-to-photon, MSAA, comfort", core: false, status: "planned" }
       ]
     },
     {

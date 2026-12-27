@@ -43,7 +43,7 @@
         <section class="hero" aria-labelledby="review-title">
           <p class="eyebrow">Reference</p>
           <h1 id="review-title">Review</h1>
-          <p class="lead">All 192 questions from the chapters. Answer in your head, check, and say how it went. The ones you miss come back tomorrow; the ones you know come back later and later. Progress is kept in this browser only.</p>
+          <p class="lead">All 195 questions from the chapters. Answer in your head, check, and say how it went. The ones you miss come back tomorrow; the ones you know come back later and later. Progress is kept in this browser only.</p>
         </section>
         <section class="section needs-js" id="quiz-session" aria-label="Review session"></section>
         <div id="quiz-all">
@@ -713,6 +713,23 @@
               <li data-q="7.6-3">
                 <p class="q">Why can a rough metal ball and a polished one read the same reflection probe for about the same cost?</p>
                 <details><summary>Show answer</summary><p>The probe is prefiltered: blurred versions for increasing roughness are stored in its mip levels ahead of time. Each pixel reads once from the mip its roughness selects, and the split-sum table supplies the rest of the specular response.</p></details>
+              </li>
+            </ol>
+            </section>
+            <section data-ch="7.7" aria-labelledby="q-7-7">
+            <h3 id="q-7-7"><a href="07-7-stylised-looks.html">7.7 Stylised looks</a></h3>
+            <ol class="quiz">
+              <li data-q="7.7-1">
+                <p class="q">Your crate's hull outline has a gap at every corner. Your round barrels are fine. Why?</p>
+                <details><summary>Show answer</summary><p>The crate has hard edges, so each corner is stored as several split vertices with different normals. The enlarged copy moves them in different directions and tears open. Use a second set of smooth normals for the outline.</p></details>
+              </li>
+              <li data-q="7.7-2">
+                <p class="q">Pixel art drawn at 320 × 180 looks perfect on a 1080p screen and uneven on a 1440 × 900 laptop. What is different?</p>
+                <details><summary>Show answer</summary><p>1080p is exactly 6 times larger. 1440 × 900 would need 4.5 times across and 5 times down, so some pixels come out fatter than others. Scale by 4 and add a border, or allow a slightly wider view.</p></details>
+              </li>
+              <li data-q="7.7-3">
+                <p class="q">An edge-detection pass outlines every character but draws no line between two crates pushed flush together. What is missing?</p>
+                <details><summary>Show answer</summary><p>The two crates have the same depth and the same normal where they meet, so neither test sees a jump. Write an object number per pixel and compare that too.</p></details>
               </li>
             </ol>
             </section>

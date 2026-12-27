@@ -38,13 +38,13 @@ function namespaceIds(svg, prefix) {
     title add more, so a slow shadow appears under both. */
 export const SEEN = [
   { id: "shadows", label: "Shadows", chapters: ["7.4", "7.5"], words: /\bshadow/i },
-  { id: "light", label: "Light and reflections", chapters: ["7.1", "7.2", "7.3", "7.6", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6", "8.7"], words: /\b(light|lit|reflection|glow|lamp|highlight)/i },
+  { id: "light", label: "Light and reflections", chapters: ["7.1", "7.2", "7.3", "7.6", "7.7", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6", "8.7"], words: /\b(light|lit|reflection|glow|lamp|highlight)/i },
   { id: "shape", label: "Shape and movement", chapters: ["0.1", "3.3", "3.4", "4.1", "4.2", "4.4", "4.5", "4.6", "5.2"], words: /\b(spike|stretch|feet|limb|mesh|pop\b|popping)/i },
   { id: "surface", label: "Textures and materials", chapters: ["6.1", "6.2", "6.3", "6.4", "6.5"], words: /\b(texture|material|seam|bump)/i },
-  { id: "edges", label: "Edges, blur and trails", chapters: ["5.3", "9.2", "9.3"], words: /\b(edge|blur|smear|trail|ghost|shimmer|jagged|stair|crawl|flicker)/i },
-  { id: "colour", label: "Colour and the whole image", chapters: ["3.1", "3.2", "9.1", "9.4", "9.5"], words: /\b(colou?r|grey|dark|washed|banding|bands|black|tear|torn)/i },
+  { id: "edges", label: "Edges, blur and trails", chapters: ["5.3", "7.7", "9.2", "9.3", "10.4"], words: /\b(edge|blur|smear|trail|ghost|shimmer|jagged|stair|crawl|flicker)/i },
+  { id: "colour", label: "Colour and the whole image", chapters: ["3.1", "3.2", "7.7", "9.1", "9.4", "9.5", "9.7"], words: /\b(colou?r|grey|dark|washed|banding|bands|black|tear|torn)/i },
   { id: "effects", label: "Transparency and effects", chapters: ["5.5", "9.6"], words: /\b(glass|smoke|particle|water|transparent|hair|foliage)/i },
-  { id: "speed", label: "Speed and hitches", chapters: ["0.2", "2.2", "3.5", "4.3", "5.1", "5.4", "5.6", "10.1", "10.2", "10.3", "11.1", "11.2", "11.3", "11.4", "11.5"], words: /\b(slow|frame rate|fps|freeze|hitch|stutter|spike|cost|budget)/i },
+  { id: "speed", label: "Speed and hitches", chapters: ["0.2", "2.2", "3.5", "4.3", "5.1", "5.4", "5.6", "10.1", "10.2", "10.3", "10.4", "11.1", "11.2", "11.3", "11.4", "11.5"], words: /\b(slow|frame rate|fps|freeze|hitch|stutter|spike|cost|budget)/i },
   { id: "build", label: "Builds and content", chapters: ["1.3", "1.4", "2.1", "2.3", "2.4"], words: /\b(build|import|version)/i },
   { id: "team", label: "Team and AI work", chapters: ["1.1", "1.2", "12.1", "12.2", "12.3", "12.4", "12.5"], words: /\b(schedule|review|brief)/i },
 ];
