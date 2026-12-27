@@ -417,6 +417,41 @@ for (const browserName of BROWSERS) {
     await context.close();
   });
 
+  test(`[${browserName}] HUD checker (9.7): contrast and colour vision follow the published formulas`, opts, async () => {
+    const { tab, context, errors } = await open("09-7-interface-text-2d.html");
+    const r = await tab.evaluate(() => {
+      const c = window.HB.hudChecker;
+      const gap = (team, v) => c.difference(c.simulate(c.teams[team].a, v), c.simulate(c.teams[team].b, v));
+      return {
+        whiteBlack: c.contrast([1, 1, 1], [0, 0, 0]), same: c.contrast([0.5, 0.5, 0.5], [0.5, 0.5, 0.5]),
+        grey: c.contrast([0x76 / 255, 0x76 / 255, 0x76 / 255], [1, 1, 1]),
+        whites: c.visions.map((v) => Math.min(...c.simulate([1, 1, 1], v))),
+        rg: { typical: gap("redgreen", "typical"), deutan: gap("redgreen", "deutan") },
+        ob: c.visions.filter((v) => v !== "grey").map((v) => gap("orangeblue", v)),
+      };
+    });
+    assert.ok(Math.abs(r.whiteBlack - 21) < 0.01 && Math.abs(r.same - 1) < 0.001, "the scale runs from 1 to 21");
+    assert.ok(Math.abs(r.grey - 4.54) < 0.02, "mid grey #767676 on white is the textbook 4.54");
+    assert.ok(r.whites.every((w) => w > 0.99), "white stays white for every kind of vision");
+    assert.ok(r.rg.typical > 40 && r.rg.deutan < 10, "red and green collapse for deutan vision");
+    assert.ok(Math.min(...r.ob) > 40, "orange and blue stay apart for all three types, as the text says");
+
+    const demo = tab.locator('[data-demo="hud-checker"]');
+    await demo.scrollIntoViewIfNeeded();
+    const ratio = async () => Number(await demo.getAttribute("data-ratio"));
+    assert.ok(await ratio() < 4.5, "it opens on a subtitle that fails");
+    const [r0, g0, b0] = (await demo.locator("svg text").evaluate((el) => getComputedStyle(el).fill)).match(/\d+/g).map(Number);
+    assert.ok(Math.min(r0, g0, b0) > 230, "the subtitle is drawn in the colour that is measured");
+    await demo.getByRole("button", { name: "Panel" }).click();
+    assert.ok(await ratio() > 4.5, "a panel fixes it");
+    await demo.getByRole("button", { name: "Deutan" }).click();
+    assert.match(await demo.locator(".demo-readout").innerText(), /hardly at all/);
+    await demo.getByLabel("Different shapes").check();
+    assert.match(await demo.locator(".demo-readout").innerText(), /by colour or shape/);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
   test(`[${browserName}] brief builder (12.2): scores, composes and copies the brief`, opts, async () => {
     const { tab, context, errors } = await open("12-2-briefing-ai.html");
     const r = await tab.evaluate(() => {

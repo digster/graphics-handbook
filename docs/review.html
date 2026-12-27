@@ -43,7 +43,7 @@
         <section class="hero" aria-labelledby="review-title">
           <p class="eyebrow">Reference</p>
           <h1 id="review-title">Review</h1>
-          <p class="lead">All 195 questions from the chapters. Answer in your head, check, and say how it went. The ones you miss come back tomorrow; the ones you know come back later and later. Progress is kept in this browser only.</p>
+          <p class="lead">All 198 questions from the chapters. Answer in your head, check, and say how it went. The ones you miss come back tomorrow; the ones you know come back later and later. Progress is kept in this browser only.</p>
         </section>
         <section class="section needs-js" id="quiz-session" aria-label="Review session"></section>
         <div id="quiz-all">
@@ -957,6 +957,23 @@
               <li data-q="9.6-3">
                 <p class="q">A URP terrain uses six layers and renders more slowly than expected. What is happening?</p>
                 <details><summary>Show answer</summary><p>URP renders four terrain layers per pass, so six layers need a second pass over the terrain. Unity recommends four layers per terrain tile; painting different tiles with different sets of four keeps each tile to one pass.</p></details>
+              </li>
+            </ol>
+            </section>
+            <section data-ch="9.7" aria-labelledby="q-9-7">
+            <h3 id="q-9-7"><a href="09-7-interface-text-2d.html">9.7 Interface, text and 2D</a></h3>
+            <ol class="quiz">
+              <li data-q="9.7-1">
+                <p class="q">A menu alternates 20 icons and 20 labels. The icons share one atlas and the labels another. Nothing overlaps. How many draws does it need as listed, and how many could it need?</p>
+                <details><summary>Show answer</summary><p>Up to 40, one for each change of texture. Drawn as all icons and then all labels it needs 2, and it looks the same because nothing overlaps.</p></details>
+              </li>
+              <li data-q="9.7-2">
+                <p class="q">White subtitles measure 14 to 1 in the cave level. Is the contrast requirement met?</p>
+                <details><summary>Show answer</summary><p>Not proven. Contrast has to hold against the worst background, such as snow or a bright sky. Measure there, or put a panel behind the text.</p></details>
+              </li>
+              <li data-q="9.7-3">
+                <p class="q">Your title text is crisp at 1080p and blurry at 4K. The body text is fine at both. What is the likely difference?</p>
+                <details><summary>Show answer</summary><p>The title is a bitmap font stored at one size and stretched, while the body text is redrawn for each size. Use a distance-field font for the title, or let its atlas entries follow the screen size.</p></details>
               </li>
             </ol>
             </section>

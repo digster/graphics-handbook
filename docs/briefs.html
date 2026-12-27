@@ -43,7 +43,7 @@
         <section class="hero" aria-labelledby="briefs-title">
           <p class="eyebrow">Reference</p>
           <h1 id="briefs-title">Brief library</h1>
-          <p class="lead">Every brief from the chapters, ready to copy and adapt: 130 in all. Change the engine, version, platform and numbers to yours before sending one; a brief with someone else's numbers gets someone else's answer. Each links to its chapter, which explains why it is written that way.</p>
+          <p class="lead">Every brief from the chapters, ready to copy and adapt: 132 in all. Change the engine, version, platform and numbers to yours before sending one; a brief with someone else's numbers gets someone else's answer. Each links to its chapter, which explains why it is written that way.</p>
           <div class="glossary-tools needs-js" data-filter-tools>
             <label class="visually-hidden" for="brief-filter">Filter briefs</label>
             <input id="brief-filter" type="search" placeholder="For example: shadows flicker" autocomplete="off">
@@ -1311,6 +1311,31 @@ The hero has long hair seen in close-up cutscenes; 20 other characters are seen 
 2. Describe how one groom becomes cards and level-of-detail meshes, and how the switch between them should look.
 3. List the risks for each choice: sorting, anti-aliasing, shadows, physics, memory.
 4. Give a GPU budget for hair per platform, and how to measure it in a cutscene.</pre>
+              </div>
+            </article>
+            <article class="brief-item" id="b-9-7-1" data-tags="task">
+              <h3>Use when building a HUD</h3>
+              <div class="prompt">
+                <div class="prompt-head"><span class="label">Brief</span><span class="use-when">From <a href="09-7-interface-text-2d.html#brief-1">9.7 Interface, text and 2D</a></span></div>
+                <pre class="prompt-body">Engine: Unity 6.6, URP, uGUI. Targets: Switch 2 handheld and docked, PC. 60 fps.
+Build the combat HUD from the attached mock-up: health, ammo, minimap, objective, subtitles.
+Constraints:
+- Budget: 0.5 ms GPU and 1.0 ms CPU on the handheld, measured in a build.
+- Ammo and health change often. Nothing else may rebuild when they do.
+- Body text at least 26 px at 1080p. Everything scales to 200%.
+- Subtitles: optional panel, 0 to 100% opacity, at most 2 lines of 40 characters.
+- Friend and enemy markers differ in shape as well as colour.
+- All text comes from the string table. Test with German and Japanese.
+Deliver screenshots at 16:9, 21:9 and 4:3, one per colour-vision simulation, and a profiler capture while ammo changes every frame.</pre>
+              </div>
+            </article>
+            <article class="brief-item" id="b-9-7-2" data-tags="bug">
+              <h3>Use when the interface causes hitches</h3>
+              <div class="prompt">
+                <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">From <a href="09-7-interface-text-2d.html#brief-2">9.7 Interface, text and 2D</a></span></div>
+                <pre class="prompt-body">Unreal Engine 5.9. Opening the inventory drops one frame to 45 ms on console, every first time per session. Later openings take 9 ms. The game runs at 60 fps otherwise.
+Find the cause. Consider, in this order: widget construction, synchronous loading of icons, glyphs drawn into the font atlas for the first time, material compilation.
+For each, tell me what the trace in Unreal Insights would show and how to rule it out. Then propose the smallest change that moves the work to a loading screen.</pre>
               </div>
             </article>
           </div>

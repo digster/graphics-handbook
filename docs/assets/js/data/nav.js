@@ -124,7 +124,7 @@
         { num: "9.4", slug: "camera-effects", title: "Camera effects", terms: "bloom, depth of field, circle of confusion, bokeh, motion blur, velocity buffer, grain, vignette", core: false, status: "published" },
         { num: "9.5", slug: "atmosphere", title: "Atmosphere", terms: "height fog, volumetric fog, froxels, god rays, sky scattering, volumetric clouds", core: false, status: "published" },
         { num: "9.6", slug: "special-surfaces", title: "Special surfaces and effects", terms: "particles, flipbooks, soft particles, decals, water, foliage, subsurface scattering, hair, terrain", core: false, status: "published" },
-        { num: "9.7", slug: "interface-text-2d", title: "Interface, text and 2D", terms: "UI overdraw, canvas rebuild, font atlas, signed distance field text, safe area, contrast ratio, colour blindness, sprites", core: false, status: "planned" }
+        { num: "9.7", slug: "interface-text-2d", title: "Interface, text and 2D", terms: "UI overdraw, canvas rebuild, font atlas, signed distance field text, safe area, contrast ratio, colour blindness, sprites", core: false, status: "published" }
       ]
     },
     {

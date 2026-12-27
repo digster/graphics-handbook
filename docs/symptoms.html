@@ -43,7 +43,7 @@
         <section class="hero" aria-labelledby="symptoms-title">
           <p class="eyebrow">Reference</p>
           <h1 id="symptoms-title">Symptom index</h1>
-          <p class="lead">Something looks wrong or runs slowly, and you do not know what to call it. Pick where you see it, or describe it in your own words. Each of the 363 cards gives the usual cause and what to ask for.</p>
+          <p class="lead">Something looks wrong or runs slowly, and you do not know what to call it. Pick where you see it, or describe it in your own words. Each of the 369 cards gives the usual cause and what to ask for.</p>
           <div class="glossary-tools needs-js" data-filter-tools>
             <label class="visually-hidden" for="symptom-filter">Describe what you see</label>
             <input id="symptom-filter" type="search" placeholder="For example: stripes on the floor" autocomplete="off">
@@ -4204,6 +4204,60 @@
                 <div><dt>Cause</dt><dd>One texture per layer tiled at one scale across the whole terrain.</dd></div>
                 <div><dt>Ask for</dt><dd>A large-scale variation texture, detail at two scales, randomised tiling, and a review from a high vantage point, not only at ground level.</dd></div>
                 <div><dt>Explained in</dt><dd><a href="09-6-special-surfaces.html#symptom-terrain-that-shows-a-repeating-grid">9.6 Special surfaces and effects</a></dd></div>
+              </dl>
+            </article>
+            <article class="symptom" id="s-9-7-1" data-tags="edges colour">
+              <div class="thumb"><svg data-labels="overlap" class="dg" viewBox="0 0 240 130" role="img" aria-label="The word Settings twice: once blurred and once sharp."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><text class="mid t-strong" x="120" y="58" style="font-size:26px" opacity="0.35">Settings</text><text class="mid t-strong" x="122" y="58" style="font-size:26px" opacity="0.3">Settings</text><text class="mid t-strong" x="118" y="58" style="font-size:26px" opacity="0.3">Settings</text><text class="mid t-strong" x="124" y="58" style="font-size:26px" opacity="0.15">Settings</text><text class="mid t-strong" x="116" y="58" style="font-size:26px" opacity="0.15">Settings</text><text class="mid t-strong" x="120" y="102" style="font-size:26px">Settings</text></svg></div>
+              <h3>Text looks soft or smeared</h3>
+              <dl>
+                <div><dt>Cause</dt><dd>The text is drawn before the upscaler, TAA or bloom, or a bitmap font is shown larger than the size stored in its atlas.</dd></div>
+                <div><dt>Ask for</dt><dd>The interface drawn after post-processing at output resolution, and distance-field fonts for text that scales. Check world-space text separately.</dd></div>
+                <div><dt>Explained in</dt><dd><a href="09-7-interface-text-2d.html#symptom-text-looks-soft-or-smeared">9.7 Interface, text and 2D</a></dd></div>
+              </dl>
+            </article>
+            <article class="symptom" id="s-9-7-2" data-tags="colour">
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A word in which two letters have been replaced by empty rectangles."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><text class="mid t-strong" x="39" y="76" style="font-size:30px">P</text><text class="mid t-strong" x="71" y="76" style="font-size:30px">r</text><rect class="s-pix w2" x="92" y="48" width="22" height="32" rx="0"/><text class="mid t-strong" x="135" y="76" style="font-size:30px">x</text><rect class="s-pix w2" x="156" y="48" width="22" height="32" rx="0"/><text class="mid t-strong" x="199" y="76" style="font-size:30px">ż</text></svg></div>
+              <h3>Empty boxes instead of letters</h3>
+              <dl>
+                <div><dt>Cause</dt><dd>The font has no glyph for that character, or the atlas was built with a fixed character list that leaves it out.</dd></div>
+                <div><dt>Ask for</dt><dd>A fallback font for every shipped language, and an automatic test that renders all localised strings and reports missing glyphs.</dd></div>
+                <div><dt>Explained in</dt><dd><a href="09-7-interface-text-2d.html#symptom-empty-boxes-instead-of-letters">9.7 Interface, text and 2D</a></dd></div>
+              </dl>
+            </article>
+            <article class="symptom" id="s-9-7-3" data-tags="colour speed">
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A row of even frame-time bars with two tall spikes, and a small label reading score plus one."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><line class="s-strong" x1="16" y1="100" x2="224" y2="100"/><line class="s-acc dash" x1="16" y1="72" x2="224" y2="72"/><rect class="f-muted" x="18" y="86" width="6" height="14" rx="0"/><rect class="f-muted" x="26" y="84" width="6" height="16" rx="0"/><rect class="f-muted" x="34" y="87" width="6" height="13" rx="0"/><rect class="f-muted" x="42" y="85" width="6" height="15" rx="0"/><rect class="f-muted" x="50" y="86" width="6" height="14" rx="0"/><rect class="f-muted" x="58" y="84" width="6" height="16" rx="0"/><rect class="f-muted" x="66" y="87" width="6" height="13" rx="0"/><rect class="f-muted" x="74" y="85" width="6" height="15" rx="0"/><rect class="f-pix" x="82" y="28" width="6" height="72" rx="0"/><rect class="f-muted" x="90" y="84" width="6" height="16" rx="0"/><rect class="f-muted" x="98" y="87" width="6" height="13" rx="0"/><rect class="f-muted" x="106" y="85" width="6" height="15" rx="0"/><rect class="f-muted" x="114" y="86" width="6" height="14" rx="0"/><rect class="f-muted" x="122" y="84" width="6" height="16" rx="0"/><rect class="f-muted" x="130" y="87" width="6" height="13" rx="0"/><rect class="f-muted" x="138" y="85" width="6" height="15" rx="0"/><rect class="f-muted" x="146" y="86" width="6" height="14" rx="0"/><rect class="f-pix" x="154" y="26" width="6" height="74" rx="0"/><rect class="f-muted" x="162" y="87" width="6" height="13" rx="0"/><rect class="f-muted" x="170" y="85" width="6" height="15" rx="0"/><rect class="f-muted" x="178" y="86" width="6" height="14" rx="0"/><rect class="f-muted" x="186" y="84" width="6" height="16" rx="0"/><rect class="f-muted" x="194" y="87" width="6" height="13" rx="0"/><rect class="f-muted" x="202" y="85" width="6" height="15" rx="0"/><rect class="f-muted" x="210" y="86" width="6" height="14" rx="0"/><rect class="f-muted" x="218" y="84" width="6" height="16" rx="0"/><rect class="f-surface s-strong" x="150" y="14" width="74" height="22" rx="4"/><text class="mid t-small" x="187" y="30">score +1</text></svg></div>
+              <h3>Small hitches whenever the score changes</h3>
+              <dl>
+                <div><dt>Cause</dt><dd>One changing number makes the whole canvas or widget tree lay itself out again.</dd></div>
+                <div><dt>Ask for</dt><dd>The changing element on its own canvas or marked as volatile, updates only when the value changes, and a profile of layout time before and after.</dd></div>
+                <div><dt>Explained in</dt><dd><a href="09-7-interface-text-2d.html#symptom-small-hitches-whenever-the-score-changes">9.7 Interface, text and 2D</a></dd></div>
+              </dl>
+            </article>
+            <article class="symptom" id="s-9-7-4" data-tags="edges colour">
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A phone screen whose notch covers the start of a blue bar."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><rect class="f-ink" x="30" y="20" width="180" height="90" rx="14"/><rect class="f-lit-soft" x="36" y="26" width="168" height="78" rx="9"/><rect class="f-ink" x="36" y="48" width="16" height="34" rx="8"/><rect class="f-acc" x="40" y="56" width="60" height="14" rx="7"/><rect class="f-ink" x="36" y="48" width="16" height="34" rx="8"/></svg></div>
+              <h3>Buttons under the notch or off the edge</h3>
+              <dl>
+                <div><dt>Cause</dt><dd>The layout uses the full screen and ignores the safe area, or it was only checked in one aspect ratio.</dd></div>
+                <div><dt>Ask for</dt><dd>Important elements inside the reported safe area, and screenshots at 16:9, 20:9, 4:3 and 21:9.</dd></div>
+                <div><dt>Explained in</dt><dd><a href="09-7-interface-text-2d.html#symptom-buttons-under-the-notch-or-off-the-edge">9.7 Interface, text and 2D</a></dd></div>
+              </dl>
+            </article>
+            <article class="symptom" id="s-9-7-5" data-tags="colour">
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="White text that is almost invisible on a pale background, above the same text on a dark panel."><rect class="f-buf-hi" x="0" y="0" width="240" height="130" rx="4"/><text class="t-on-buf mid" x="120" y="60" style="font-size:20px;font-weight:600" opacity=".16">Meet me at the bridge</text><rect class="f-buf-lo" x="30" y="82" width="180" height="28" rx="4"/><text class="t-on-buf-dark mid" x="120" y="102" style="font-size:16px">Meet me at the bridge</text></svg></div>
+              <h3>Subtitles vanish over bright scenes</h3>
+              <dl>
+                <div><dt>Cause</dt><dd>White text without a backing. It was checked in a dark scene.</dd></div>
+                <div><dt>Ask for</dt><dd>A contrast check against the brightest scene in the game, and a panel or outline that players can switch on.</dd></div>
+                <div><dt>Explained in</dt><dd><a href="09-7-interface-text-2d.html#symptom-subtitles-vanish-over-bright-scenes">9.7 Interface, text and 2D</a></dd></div>
+              </dl>
+            </article>
+            <article class="symptom" id="s-9-7-6" data-tags="colour">
+              <div class="thumb"><svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A row of alternating red and green dots above the same row seen as identical grey-brown dots."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><circle class="f-paint-green" cx="40" cy="44" r="11"/><circle class="f-muted" cx="40" cy="92" r="11"/><circle class="f-paint-red" cx="72" cy="44" r="11"/><circle class="f-muted" cx="72" cy="92" r="11"/><circle class="f-paint-green" cx="104" cy="44" r="11"/><circle class="f-muted" cx="104" cy="92" r="11"/><circle class="f-paint-red" cx="136" cy="44" r="11"/><circle class="f-muted" cx="136" cy="92" r="11"/><circle class="f-paint-green" cx="168" cy="44" r="11"/><circle class="f-muted" cx="168" cy="92" r="11"/><circle class="f-paint-red" cx="200" cy="44" r="11"/><circle class="f-muted" cx="200" cy="92" r="11"/><text class="t-small" x="228" y="26"></text></svg></div>
+              <h3>Teams nobody can tell apart</h3>
+              <dl>
+                <div><dt>Cause</dt><dd>The two groups differ only in hue, and that hue pair collapses for some players.</dd></div>
+                <div><dt>Ask for</dt><dd>A second cue such as shape or a symbol, plus a simulated screenshot for protan, deutan and tritan vision in every UI review.</dd></div>
+                <div><dt>Explained in</dt><dd><a href="09-7-interface-text-2d.html#symptom-teams-nobody-can-tell-apart">9.7 Interface, text and 2D</a></dd></div>
               </dl>
             </article>
           </div>
