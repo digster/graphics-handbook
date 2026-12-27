@@ -272,7 +272,9 @@
     var fill = rimArea(lods[0].rim);         // silhouette area / height²
     var triCounts = lods.map(function (l) { return l.tris.length; }).concat([2, 0]);
 
-    var state = { d: 24, mode: "pop", bias: 1, force: false, last: null, level: null, raf: 0 };
+    // 15 m is in the middle of a fade zone, so the two ways of switching differ
+    // from the first press.
+    var state = { d: 15, mode: "pop", bias: 1, force: false, last: null, level: null, raf: 0 };
 
     root.replaceChildren();
     root.appendChild(h("div", { class: "demo-head" }, [

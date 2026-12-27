@@ -141,7 +141,7 @@
 
     /* Controls. Slider positions for distance are logarithmic. */
     var controls = h("div", { class: "demo-controls" });
-    var countSeg = HB.segmented("Cascades", [1, 2, 3, 4].map(function (n) { return { value: n, label: String(n) }; }), state.count, function (v) { state.count = v; draw(); });
+    var countSeg = HB.segmented("Cascades", [1, 2, 3, 4].map(function (n) { return { value: n, label: String(n) }; }), state.count, function (v) { state.count = v; syncSpacing(); draw(); });
     var distC = HB.slider("cs-dist", "Shadow distance", {
       min: 0, max: 100, step: 1, value: distToSlider(state.far),
       format: function (v) { return metres(sliderToDist(v)); }
@@ -183,7 +183,10 @@
       state.count = p.count;
       pressSeg(countSeg, p.count);
       setSlider(lamC, p.lambda);   // redraws
+      syncSpacing();
     }
+    /* One map has no splits to space. */
+    function syncSpacing() { HB.setDisabled(lamC, state.count === 1); }
 
     var stage = h("div", { class: "demo-stage" });
     var svg = svgEl("svg", { class: "dg is-wide", viewBox: "0 0 " + VW + " " + VH, role: "img", "aria-label": "Cascade splits seen from above, and the shadow texel size each cascade gives" });

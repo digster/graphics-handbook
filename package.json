@@ -14,7 +14,7 @@
     "build": "node tools/add-anchors.mjs && node tools/build-sources-page.mjs && node tools/build-library-pages.mjs && node tools/sync-pages.mjs && node tools/build-search-index.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:structure": "node --test tests/structure.test.mjs tests/search.test.mjs",
-    "test:browser": "node --test tests/browser.test.mjs tests/courtyard.test.mjs tests/demos.test.mjs tests/diagrams.test.mjs tests/a11y.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs tests/courtyard.test.mjs tests/demos.test.mjs tests/controls.test.mjs tests/diagrams.test.mjs tests/a11y.test.mjs",
     "build:images": "node tools/build-images.mjs",
     "lint": "eslint .",
     "check:links": "node tools/check-links.mjs",
