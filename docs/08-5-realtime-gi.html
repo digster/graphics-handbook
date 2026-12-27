@@ -47,7 +47,8 @@
             <dl class="chapter-meta">
               <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a>, <a class="xref" data-ch="8.2" href="08-2-baked-lighting.html">8.2 Baked lighting</a>, <a class="xref" data-ch="8.4" href="08-4-screen-space.html">8.4 Screen-space tricks</a>, <a class="xref" data-ch="7.5" href="07-5-shadows-at-scale.html">7.5 Shadows at scale</a></dd></div>
               <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.6" href="08-6-ray-tracing.html">8.6 Ray tracing</a>, <a class="xref" data-ch="8.7" href="08-7-path-tracing.html">8.7 Path tracing and denoising</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Interactive</dt><dd>Light leak</dd></div>
             </dl>
           </header>
 
@@ -367,6 +368,12 @@
                 <figcaption><b>Distance turns a blind blend into a visibility test.</b> Before a pixel uses a probe, it checks whether the probe could have seen it. Here the probe's rays towards the pixel stopped at the wall, much nearer than the pixel, so the pixel must be behind something and the probe's weight drops almost to zero. Storing the average distance and its spread, as variance shadow maps do, lets the test fade smoothly instead of snapping on and off.</figcaption>
               </figure>
               <p>The paper's timings, on a GeForce RTX 2080 Ti, are 2.6 ms for the indirect lighting of a scene with 32 × 8 × 32 probes and 64 rays per probe, updating every probe every frame. Light reacts within a few frames, set by a <strong>hysteresis</strong> value that controls how much old light each update keeps. A 2021 follow-up by Majercik, Marrs, Spjut and McGuire describes the changes needed for production: moving probes out of walls automatically, switching off probes that cannot affect the image, and cascaded volumes for large worlds. It reports integrations in NVIDIA's RTXGI SDK, in Unity and in <a class="term" data-term="unreal-engine" href="glossary.html#unreal-engine">Unreal Engine</a> 4, and in several commercial games.</p>
+              <figure>
+                <div class="demo" data-demo="leak-lab">
+                  <p class="demo-hint">The light leak demo needs JavaScript. It shows daylight and a dark room with a wall between them. With probes every metre and a 10 cm wall, points just inside the wall receive over 40% of the daylight. Checking for walls between probe and point removes the leak.</p>
+                </div>
+                <figcaption><strong>Light leak.</strong> Try three cures. Thicken the wall, bring the probes closer together, or let each probe check for walls. Moving the grid shows why leaks come and go when a level is shifted by half a metre.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -878,5 +885,7 @@ For each problem, explain the cause in terms of SDFGI's cascades, cell sizes and
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
   <script src="assets/js/shell.js"></script>
+  <script src="assets/demos/kit.js"></script>
+  <script src="assets/demos/leak-lab.js"></script>
 </body>
 </html>

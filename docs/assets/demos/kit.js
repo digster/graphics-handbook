@@ -178,6 +178,32 @@
     };
   };
 
+  /* The three parts nearly every interactive starts with: a heading row, a
+     drawing area and a row of numbers underneath. */
+  HB.demoHead = function (title, hint) {
+    return HB.html("div", { class: "demo-head" }, [
+      HB.html("span", { class: "label", text: "Interactive" }),
+      HB.html("span", { class: "demo-title", text: title }),
+      HB.html("span", { class: "demo-hint", text: hint })
+    ]);
+  };
+
+  /* Returns { node, set }. set([[label, value], ...]) replaces the numbers. */
+  HB.readout = function () {
+    var node = HB.html("div", { class: "demo-readout", "aria-live": "polite" });
+    return {
+      node: node,
+      set: function (pairs) {
+        node.replaceChildren.apply(node, pairs.map(function (p) {
+          return HB.html("span", { class: "r" }, [
+            HB.html("span", { class: "label", text: p[0] }),
+            HB.html("span", { class: "v", text: p[1] })
+          ]);
+        }));
+      }
+    };
+  };
+
   HB.fmt = {
     int: function (n) {
       return Math.round(n).toLocaleString("en-GB");

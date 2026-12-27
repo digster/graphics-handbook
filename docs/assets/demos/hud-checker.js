@@ -104,7 +104,7 @@
         { value: "none", label: "Nothing" }, { value: "shadow", label: "Dark outline" }, { value: "panel", label: "Panel" }
       ], state.backing, function (v) { state.backing = v; draw(); }),
       HB.segmented("Team colours", Object.keys(TEAMS).map(function (k) { return { value: k, label: TEAMS[k].label }; }), state.teams, function (v) { state.teams = v; draw(); }),
-      h("div", { class: "control" }, [h("span", { class: "label", text: "Second cue" }), h("label", { class: "check" }, [shapes, " Different shapes"])]),
+      h("div", { class: "control" }, [h("span", { class: "label", text: "Second cue" }), h("div", { class: "checks" }, [h("label", null, [shapes, " Different shapes"])])]),
       HB.slider("hud-light", "Scene brightness", {
         min: 5, max: 100, step: 5, value: state.light, format: function (v) { return v + "%"; }
       }, function (v) { state.light = v; draw(); })

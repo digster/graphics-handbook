@@ -47,7 +47,8 @@
             <dl class="chapter-meta">
               <div><dt>Builds on</dt><dd><a class="xref" data-ch="8.1" href="08-1-indirect-light.html">8.1 Direct and indirect light</a>, <a class="xref" data-ch="7.1" href="07-1-lights.html">7.1 Lights</a>, <a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a></dd></div>
               <div><dt>Leads to</dt><dd><a class="xref" data-ch="8.3" href="08-3-ambient-occlusion.html">8.3 Ambient occlusion</a>, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI families</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Interactive</dt><dd>Lightmap resolution</dd></div>
             </dl>
           </header>
 
@@ -363,6 +364,12 @@
               </figure>
               <p>Each engine sets density differently. Unity's Lighting window has <strong>Lightmap Resolution</strong> in texels per unit, scaled per object by <strong>Scale In Lightmap</strong>. Unreal sets a <strong>Light Map Resolution</strong> per static mesh, the size of the texture area its whole UV layout gets, so the density on screen depends on the mesh's size; the <strong>Lightmap Density</strong> view mode colours every mesh by its actual density so mismatches stand out. Godot's import option <strong>Lightmap Texel Size</strong> defaults to 0.2 m per texel, five texels per metre, which its documentation suits to small and medium scenes and suggests raising to 0.5 or more for large ones.</p>
               <p>Unity also stores, by default, a second texture with the main direction light arrives from at each texel, called <strong>Directional</strong> mode. <a class="term" data-term="normal-map" href="glossary.html#normal-map">Normal maps</a> can then catch baked light from the right side. Unity says it takes about twice the memory of non-directional lightmaps; Godot's LightmapGI offers the same as <strong>Directional</strong>, off by default.</p>
+              <figure>
+                <div class="demo" data-demo="lightmap-lab">
+                  <p class="demo-hint">The lightmap resolution demo needs JavaScript. It bakes sunlight through a window at 1 to 32 texels per metre. The cross bar of the window appears at about 8 to 16 texels per metre, and memory for a large level grows from under 1 MB to about 50 MB.</p>
+                </div>
+                <figcaption><strong>Lightmap resolution.</strong> Raise the density until the window's cross bar appears, then read what the whole level costs. Switch to raw texels to see what the bake stored before filtering smoothed it.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -925,5 +932,7 @@ After the last bake: hard lines across the curved concrete wall in the atrium, a
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
   <script src="assets/js/shell.js"></script>
+  <script src="assets/demos/kit.js"></script>
+  <script src="assets/demos/lightmap-lab.js"></script>
 </body>
 </html>

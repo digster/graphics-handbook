@@ -791,3 +791,40 @@ svg.dg [role="button"]:focus-visible .hit-ring {
     min-height: 44px;
   }
 }
+
+/* The stack planner's list of answers that disagree with each other. */
+.planner-warnings {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5);
+  border-left: 3px solid var(--lit);
+  background: var(--lit-soft);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  color: var(--ink);
+}
+.planner-warnings[hidden] {
+  display: none;
+}
+
+/* On a phone each decision becomes a small card instead of a wide row. */
+@media (max-width: 599px) {
+  .planner-table thead {
+    display: none;
+  }
+  .planner-table :is(tbody, tr, th, td) {
+    display: block;
+    min-width: 0;
+  }
+  .planner-table tr {
+    padding: var(--sp-3);
+  }
+  .planner-table :is(th, td) {
+    padding: 0 0 var(--sp-1);
+    border: 0;
+  }
+  .planner-table th {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+}

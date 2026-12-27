@@ -481,6 +481,122 @@ for (const browserName of BROWSERS) {
     await context.close();
   });
 
+  test(`[${browserName}] texture budget (6.3): the arithmetic matches the chapter`, opts, async () => {
+    const { tab, context, errors } = await open("06-3-texture-memory.html");
+    const r = await tab.evaluate(() => {
+      const b = window.HB.textureBudget;
+      const mb = (o) => b.total({ size: 2048, format: "best", count: 1, streaming: false, ...o }).mb;
+      return { bc7: b.mapBytes(2048, 8) / 1048576, raw: b.mapBytes(2048, 32) / 1048576, hero: mb({ size: 4096 }) , four: mb({ count: 4 }), stream: mb({ streaming: true }) / mb({}) };
+    });
+    assert.equal(r.bc7.toFixed(1), "5.3");
+    assert.equal(r.raw.toFixed(1), "21.3");
+    assert.ok(Math.abs(r.hero - r.four) < 0.01, "twice the size costs as much as four materials");
+    assert.equal(r.stream, 0.25, "a fifth at full size and the rest two mips lower is a quarter");
+    const demo = tab.locator('[data-demo="texture-budget"]');
+    await demo.scrollIntoViewIfNeeded();
+    assert.match(await demo.locator(".demo-readout").innerText(), /too much/, "it opens on a level that does not fit");
+    await demo.getByRole("button", { name: "BC7 and BC5" }).click();
+    assert.match(await demo.locator(".demo-readout").innerText(), /fits/);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
+  test(`[${browserName}] lightmap resolution (8.2): sharper costs the square`, opts, async () => {
+    const { tab, context, errors } = await open("08-2-baked-lighting.html");
+    const r = await tab.evaluate(() => {
+      const l = window.HB.lightmapLab;
+      return { err: [1, 2, 4, 8, 16, 32].map(l.error), mb: [4, 8].map((d) => l.megabytes(d)), dir: l.megabytes(8, true), size: [l.bake(4).w, l.bake(4).h] };
+    });
+    assert.ok(r.err.every((v, i) => i === 0 || v < r.err[i - 1]), "every step comes closer to the true light");
+    assert.equal(r.mb[1] / r.mb[0], 4);
+    assert.equal(r.dir, r.mb[1] * 2, "directional lightmaps double the memory");
+    assert.deepEqual(r.size, [16, 8]);
+    const demo = tab.locator('[data-demo="lightmap-lab"]');
+    await demo.scrollIntoViewIfNeeded();
+    const before = Number(await demo.getAttribute("data-mb"));
+    await demo.locator("#lm-density").press("ArrowRight");
+    assert.ok(Math.abs(Number(await demo.getAttribute("data-mb")) / before - 4) < 0.02);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
+  test(`[${browserName}] light leak (8.5): thick walls, dense probes or a wall check stop it`, opts, async () => {
+    const { tab, context, errors } = await open("08-5-realtime-gi.html");
+    const r = await tab.evaluate(() => {
+      const l = window.HB.leakLab;
+      const m = (o) => l.measure({ thick: 0.1, gap: 1, shift: 0.5, test: false, ...o });
+      const tested = [];
+      for (const thick of [0.05, 0.1, 0.4, 1]) for (const gap of [0.5, 1, 2]) for (const shift of [0, 0.3, 0.5, 0.9]) tested.push(m({ thick, gap, shift, test: true }).worst);
+      return { thin: m({}), thick: m({ thick: 1 }), dense: m({ gap: 0.5 }), worstTested: Math.max(...tested), inside: l.inside, outside: l.lightAt(1.2, { thick: 0.1, gap: 1, shift: 0.5, test: false }) };
+    });
+    assert.ok(r.thin.worst > 0.4 && r.thin.reach > 0.3, "a thin wall leaks");
+    assert.equal(r.thick.reach, 0, "a wall as thick as the spacing does not");
+    assert.ok(r.dense.reach < r.thin.reach, "denser probes leak less far");
+    assert.ok(r.worstTested <= r.inside + 1e-6, "with the wall check nothing leaks, wherever the grid falls");
+    assert.equal(r.outside, 1);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
+  test(`[${browserName}] pixels, frames and response (9.3): the two routes to more frames differ`, opts, async () => {
+    const { tab, context, errors } = await open("09-3-upscaling.html");
+    const r = await tab.evaluate(() => {
+      const m = (o) => window.HB.upscaleLab.model({ output: "2160", mode: "native", load: 1, gen: 1, ...o });
+      return { native: m({}), perf: m({ mode: "performance" }), quality: m({ mode: "quality" }), gen: m({ gen: 4 }) };
+    });
+    assert.deepEqual([r.perf.w, r.perf.h, r.perf.share, r.perf.recover], [1920, 1080, 0.25, 4], "Performance at 4K, as in the table");
+    assert.deepEqual([r.quality.w, r.quality.h], [2560, 1440]);
+    assert.ok(r.perf.shown > r.native.shown && r.perf.latency < r.native.latency, "upscaling: more frames, quicker response");
+    assert.ok(r.gen.shown > r.native.shown && r.gen.latency > r.native.latency, "frame generation: more frames, slower response");
+    assert.equal(r.gen.rendered, r.native.rendered);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
+  test(`[${browserName}] stack planner (12.5): answers follow the decision trees`, opts, async () => {
+    const { tab, context, errors } = await open("12-5-decision-guides.html");
+    const r = await tab.evaluate(() => {
+      const s = window.HB.stackPlanner;
+      const base = { platform: "pc", engine: "unreal", look: "real", light: "sun", lights: "many" };
+      const p = (o) => s.plan({ ...base, ...o });
+      // Every combination must give four complete rows that point at real chapters.
+      let combos = 0;
+      const bad = [];
+      const walk = (i, a) => {
+        if (i === s.questions.length) {
+          combos++;
+          const out = s.plan(a);
+          for (const k of ["path", "shadows", "gi", "aa"]) if (!out[k] || /undefined/.test(out[k].join()) || !window.HB.nav.byNum(out[k][2])) bad.push(JSON.stringify(a) + k);
+          if (/undefined/.test(s.brief(a))) bad.push("brief " + JSON.stringify(a));
+          return;
+        }
+        for (const [v] of s.questions[i].options) walk(i + 1, { ...a, [s.questions[i].id]: v });
+      };
+      walk(0, {});
+      return {
+        combos, bad, pc: p({}), still: p({ light: "still" }), phone: p({ platform: "phone", engine: "unity" }), vr: p({ platform: "vr" }),
+        pixel: p({ look: "pixel", engine: "godot" }), godot: p({ engine: "godot" }),
+      };
+    });
+    assert.equal(r.combos, 4 * 3 * 3 * 3 * 2);
+    assert.deepEqual(r.bad, []);
+    assert.match(r.pc.shadows[0], /Virtual shadow maps/);
+    assert.match(r.pc.gi[0], /Lumen/);
+    assert.match(r.still.gi[0], /Lightmaps/);
+    assert.match(r.phone.path[0], /Forward/);
+    assert.match(r.phone.aa[0], /MSAA/);
+    assert.match(r.vr.aa[0], /no temporal/);
+    assert.match(r.pixel.aa[0], /whole numbers/);
+    assert.match(r.godot.path[0], /no deferred/);
+    const demo = tab.locator('[data-demo="stack-planner"]');
+    await demo.scrollIntoViewIfNeeded();
+    await demo.getByRole("button", { name: "Standalone VR" }).click();
+    assert.match(await demo.locator('[data-row="aa"]').innerText(), /MSAA 4×/);
+    assert.match(await demo.locator(".prompt-body").innerText(), /Standalone VR[\s\S]*Known tensions/);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
   test(`[${browserName}] brief builder (12.2): scores, composes and copies the brief`, opts, async () => {
     const { tab, context, errors } = await open("12-2-briefing-ai.html");
     const r = await tab.evaluate(() => {

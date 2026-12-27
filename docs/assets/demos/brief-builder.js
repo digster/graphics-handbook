@@ -112,27 +112,6 @@
 
   HB.briefBuilder = { elements: ELEMENTS, tasks: TASKS, compose: compose, score: score };
 
-  /* ---------- Clipboard ---------- */
-
-  function copyText(text, body, done) {
-    function fallback() {
-      // Older app views refuse the async clipboard: select the text instead.
-      var range = document.createRange();
-      range.selectNodeContents(body);
-      var sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
-      done(ok ? "Copied" : "Selected, press Ctrl+C");
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done("Copied"); }, fallback);
-    } else {
-      fallback();
-    }
-  }
-
   /* ---------- Demo ---------- */
 
   function init(root) {
@@ -191,7 +170,7 @@
 
     var right = h("div", { class: "demo-panel" });
     var body = h("pre", { class: "prompt-body", "aria-live": "polite" });
-    var copyBtn = h("button", { class: "btn copy-btn", type: "button", text: "Copy brief" });
+    var copyBtn = HB.copyButton(body, "Copy brief");
     var prompt = h("div", { class: "prompt" }, [
       h("div", { class: "prompt-head" }, [h("span", { class: "label", text: "Your brief" }), h("span", { class: "use-when", text: "assembled from the elements switched on" }), copyBtn]),
       body
@@ -202,13 +181,6 @@
 
     var readout = h("div", { class: "demo-readout", "aria-live": "polite" });
     root.appendChild(readout);
-
-    copyBtn.addEventListener("click", function () {
-      copyText(compose(state.task, state.on), body, function (label) {
-        copyBtn.textContent = label;
-        setTimeout(function () { copyBtn.textContent = "Copy brief"; }, 1800);
-      });
-    });
 
     /* ---------- Drawing ---------- */
 

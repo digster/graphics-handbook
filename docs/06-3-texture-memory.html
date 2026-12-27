@@ -47,7 +47,8 @@
             <dl class="chapter-meta">
               <div><dt>Builds on</dt><dd><a class="xref" data-ch="6.1" href="06-1-textures-uvs.html">6.1 Textures and UVs</a>, <a class="xref" data-ch="6.2" href="06-2-filtering-mipmaps.html">6.2 Filtering and mipmaps</a>, <a class="xref" data-ch="3.5" href="03-5-cpu-gpu-apis.html">3.5 CPUs, GPUs and graphics APIs</a></dd></div>
               <div><dt>Leads to</dt><dd><a class="xref" data-ch="6.4" href="06-4-normal-maps.html">6.4 Normal maps and fake detail</a>, <a class="xref" data-ch="11.4" href="11-4-memory-hitches.html">11.4 Memory, streaming and hitches</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Reading time</dt><dd>About 30 minutes</dd></div>
+              <div><dt>Interactive</dt><dd>Texture budget</dd></div>
             </dl>
           </header>
 
@@ -480,6 +481,12 @@
                 <figcaption><b>Memory follows the camera.</b> The streamer keeps each texture at the sharpness its nearest visible use needs, inside a fixed pool. After a load, small mips arrive first because they are tiny, then the large ones. The timings are an example: how long the blur lasts depends on disk speed and how much changed at once.</figcaption>
               </figure>
               <p>Each engine sets the pool in its own way, and the names matter when you brief someone. Unreal calls it the texture streaming pool and sizes it in MB; Unity's Mipmap Streaming works to a single Memory Budget that also counts textures that do not stream. Textures that do not stream, which usually includes UI, stay at full size and take their share out of the same memory. In Unity, textures on objects the streamer cannot measure fall back to low-resolution mips until their level is set by hand.</p>
+              <figure>
+                <div class="demo" data-demo="texture-budget">
+                  <p class="demo-hint">The texture budget needs JavaScript. It adds up the memory of a level's textures. 100 materials with three 2048 × 2048 maps take 6.3 GB uncompressed, 1.6 GB in BC7 and BC5, and 400 MB when only the needed mips are loaded.</p>
+                </div>
+                <figcaption><strong>Texture budget.</strong> It opens on 100 uncompressed materials, which do not fit anywhere. Change one thing at a time and see which saves most. Streaming is simplified: a fifth of the materials are assumed close enough for full size, and the rest two mips lower.</figcaption>
+              </figure>
             </div>
 
             <div class="step">
@@ -924,5 +931,7 @@ Find out whether this is the memory budget or loading speed. Report Texture.desi
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
   <script src="assets/js/shell.js"></script>
+  <script src="assets/demos/kit.js"></script>
+  <script src="assets/demos/texture-budget.js"></script>
 </body>
 </html>

@@ -936,38 +936,42 @@
     });
   }
 
-  /* ---------- Copy buttons on briefs ---------- */
+  /* ---------- Copying briefs ---------- */
+
+  /* A button that copies `body`'s text and says so for a moment. Also used by
+     the interactives that compose a brief. */
+  HB.copyButton = function (body, label) {
+    var btn = h("button", { class: "btn copy-btn", type: "button", text: label || "Copy" });
+    function done(message) {
+      btn.textContent = message;
+      setTimeout(function () { btn.textContent = label || "Copy"; }, 1800);
+    }
+    function fallback() {
+      // Older app views refuse the async clipboard: select the text instead.
+      var range = document.createRange();
+      range.selectNodeContents(body);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      done(ok ? "Copied" : "Selected, press Ctrl+C");
+    }
+    btn.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(body.textContent.trim()).then(function () { done("Copied"); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+    return btn;
+  };
 
   function wireCopyButtons() {
     document.querySelectorAll(".prompt").forEach(function (prompt) {
       var head = prompt.querySelector(".prompt-head");
       var body = prompt.querySelector(".prompt-body");
-      if (!head || !body) return;
-      var btn = h("button", { class: "btn copy-btn", type: "button", text: "Copy" });
-      head.appendChild(btn);
-      btn.addEventListener("click", function () {
-        var text = body.textContent.trim();
-        var done = function (label) {
-          btn.textContent = label;
-          setTimeout(function () { btn.textContent = "Copy"; }, 1800);
-        };
-        var fallback = function () {
-          // Older app views refuse the async clipboard: select the text instead.
-          var range = document.createRange();
-          range.selectNodeContents(body);
-          var sel = window.getSelection();
-          sel.removeAllRanges();
-          sel.addRange(range);
-          var ok = false;
-          try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
-          done(ok ? "Copied" : "Selected, press Ctrl+C");
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () { done("Copied"); }, fallback);
-        } else {
-          fallback();
-        }
-      });
+      if (head && body) head.appendChild(HB.copyButton(body));
     });
   }
 

@@ -47,7 +47,8 @@
             <dl class="chapter-meta">
               <div><dt>Builds on</dt><dd><a class="xref" data-ch="1.4" href="01-4-platforms.html">1.4 Platforms and what they change</a>, <a class="xref" data-ch="2.4" href="02-4-engine-landscape.html">2.4 The engine landscape</a>, <a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="7.5" href="07-5-shadows-at-scale.html">7.5 Shadows at scale</a>, <a class="xref" data-ch="8.5" href="08-5-realtime-gi.html">8.5 Real-time GI families</a>, <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a>, <a class="xref" data-ch="10.3" href="10-3-modern-feature-stack.html">10.3 A modern feature stack</a></dd></div>
               <div><dt>Leads to</dt><dd><a class="xref" data-ch="12.2" href="12-2-briefing-ai.html">12.2 Briefing AI on graphics work</a>, <a class="xref" data-ch="12.3" href="12-3-reviewing-ai-code.html">12.3 Reviewing AI-written graphics code</a>, and back to <a class="xref" data-ch="0.1" href="00-1-whole-journey.html">0.1 The whole journey on one page</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
+              <div><dt>Interactive</dt><dd>Stack planner</dd></div>
             </dl>
           </header>
 
@@ -119,6 +120,13 @@
           <section class="beat" id="how" data-beat="how">
             <h2 class="beat-title"><span class="beat-num">3</span> How it works</h2>
             <p>Each guide is a short tree. Questions run down the left; a "yes" leads right to a starting choice, with what it trades away and the chapters that explain it; the final "no" drops to the default answer. Read the questions with your own targets in mind, and treat each leaf as the first option to prototype and measure.</p>
+
+            <figure>
+              <div class="demo" data-demo="stack-planner">
+                <p class="demo-hint">The stack planner needs JavaScript. Without it, follow the five decision guides below in order: they reach the same answers.</p>
+              </div>
+              <figcaption><strong>Stack planner.</strong> It walks the decision guides below for all your answers at once and names your engine's version of each choice. Read the warnings first: they mark where two answers want different things. The brief at the bottom is ready to copy.</figcaption>
+            </figure>
 
             <div class="step">
               <h3 class="step-title" id="render-path"><span class="step-num">1</span> Choosing a render path</h3>
@@ -518,5 +526,7 @@ Be specific to our engine version and platforms. If the decision holds up, say s
   <script src="assets/js/data/nav.js"></script>
   <script src="assets/js/data/glossary.js"></script>
   <script src="assets/js/shell.js"></script>
+  <script src="assets/demos/kit.js"></script>
+  <script src="assets/demos/stack-planner.js"></script>
 </body>
 </html>
