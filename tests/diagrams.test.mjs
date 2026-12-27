@@ -7,6 +7,8 @@
  *   - no label runs past the edge of its diagram
  *   - no line runs through a label, unless the label has a halo (.t-halo)
  *     and is drawn after the line
+ *   - on a phone, the drawings under "In plain words" keep readable labels
+ *     (theirs grow there, see .vignette in site.css) that still fit
  *
  * A drawing that overlaps labels on purpose, such as a ghosted caption,
  * carries data-labels="overlap" on its <svg>. Text inside a clipped group is
@@ -79,6 +81,28 @@ function measure() {
   return [...new Set(problems)];
 }
 
+/** Runs in the page at phone width, for the .vignette drawings only. */
+function measureOnPhone() {
+  const problems = [];
+  for (const svg of document.querySelectorAll(".vignette svg.dg")) {
+    const frame = svg.getBoundingClientRect();
+    const scale = frame.width / svg.viewBox.baseVal.width;
+    const labels = [...svg.querySelectorAll("text")].map((el) => ({
+      text: el.textContent, box: el.getBoundingClientRect(), px: parseFloat(getComputedStyle(el).fontSize) * scale,
+    }));
+    labels.forEach((a, i) => {
+      if (a.px < 9) problems.push(`"${a.text}" is ${a.px.toFixed(1)}px on a phone`);
+      if (a.box.left < frame.left - 3 || a.box.right > frame.right + 3) problems.push(`"${a.text}" runs off the drawing on a phone`);
+      for (const b of labels.slice(i + 1)) {
+        const w = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+        const h = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+        if (w > 1 && h > 3) problems.push(`"${a.text}" overlaps "${b.text}" on a phone`);
+      }
+    });
+  }
+  return problems;
+}
+
 describe("diagram labels", { concurrency: 6 }, () => {
   let browser;
   before(async () => { browser = await require("playwright").chromium.launch(); });
@@ -92,6 +116,10 @@ describe("diagram labels", { concurrency: 6 }, () => {
       await tab.waitForFunction(() => document.documentElement.classList.contains("hb-ready"));
       await tab.evaluate(() => document.fonts.ready);
       const problems = await tab.evaluate(measure);
+      await tab.setViewportSize({ width: 390, height: 844 });
+      // The phone styles land a frame or two after the window changes size.
+      await tab.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 50)))));
+      problems.push(...await tab.evaluate(measureOnPhone));
       await context.close();
       assert.deepEqual(problems, []);
     });

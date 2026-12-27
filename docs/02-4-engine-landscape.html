@@ -47,7 +47,7 @@
             <dl class="chapter-meta">
               <div><dt>Builds on</dt><dd><a class="xref" data-ch="2.1" href="02-1-engine-anatomy.html">2.1 Anatomy of an engine</a>, <a class="xref" data-ch="2.3" href="02-3-scenes-objects.html">2.3 Scenes, objects and components</a></dd></div>
               <div><dt>Leads to</dt><dd><a class="xref" data-ch="7.3" href="07-3-render-paths.html">7.3 Forward, deferred and clustered</a>, <a class="xref" data-ch="10.3" href="10-3-modern-feature-stack.html">10.3 A modern feature stack</a>, <a class="xref" data-ch="12.5" href="12-5-decision-guides.html">12.5 Decision guides</a></dd></div>
-              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
+              <div><dt>Reading time</dt><dd>About 25 minutes</dd></div>
             </dl>
           </header>
 
@@ -95,6 +95,12 @@
                 <p>Knowing the landscape lets you make that decision once, on purpose.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="Three kitchens cook the same dish. The drawer that holds the same tool is labelled Actor in Unreal, GameObject in Unity and Node in Godot."><rect class="f-surface s-strong" x="20" y="22" width="132" height="112" rx="2"/><text class="mid t-strong" x="86" y="154">Unreal</text><path class="f-lit-soft s-lit w15" d="M64,50 h44 a22,16 0 0 1 -44,0 z"/><path class="s-muted" d="M76,42 q-5,-6 0,-12 M92,42 q-5,-6 0,-12"/><rect class="f-acc-soft s-acc" x="28" y="74" width="116" height="16" rx="2"/><text class="mid t-small t-acc t-strong" x="86" y="86.5">Actor</text><rect class="f-sunken s-line" x="28" y="93" width="116" height="16" rx="2"/><line class="s-strong w2" x1="76" y1="101" x2="96" y2="101"/><rect class="f-sunken s-line" x="28" y="112" width="116" height="16" rx="2"/><line class="s-strong w2" x1="76" y1="120" x2="96" y2="120"/><rect class="f-surface s-strong" x="174" y="22" width="132" height="112" rx="2"/><text class="mid t-strong" x="240" y="154">Unity</text><path class="f-lit-soft s-lit w15" d="M218,50 h44 a22,16 0 0 1 -44,0 z"/><path class="s-muted" d="M230,42 q-5,-6 0,-12 M246,42 q-5,-6 0,-12"/><rect class="f-sunken s-line" x="182" y="74" width="116" height="16" rx="2"/><line class="s-strong w2" x1="230" y1="82" x2="250" y2="82"/><rect class="f-acc-soft s-acc" x="182" y="93" width="116" height="16" rx="2"/><text class="mid t-small t-acc t-strong" x="240" y="105.5">GameObject</text><rect class="f-sunken s-line" x="182" y="112" width="116" height="16" rx="2"/><line class="s-strong w2" x1="230" y1="120" x2="250" y2="120"/><rect class="f-surface s-strong" x="328" y="22" width="132" height="112" rx="2"/><text class="mid t-strong" x="394" y="154">Godot</text><path class="f-lit-soft s-lit w15" d="M372,50 h44 a22,16 0 0 1 -44,0 z"/><path class="s-muted" d="M384,42 q-5,-6 0,-12 M400,42 q-5,-6 0,-12"/><rect class="f-sunken s-line" x="336" y="74" width="116" height="16" rx="2"/><line class="s-strong w2" x1="384" y1="82" x2="404" y2="82"/><rect class="f-sunken s-line" x="336" y="93" width="116" height="16" rx="2"/><line class="s-strong w2" x1="384" y1="101" x2="404" y2="101"/><rect class="f-acc-soft s-acc" x="336" y="112" width="116" height="16" rx="2"/><text class="mid t-small t-acc t-strong" x="394" y="124.5">Node</text><text class="mid t-small t-muted" x="240" y="174">one idea, three names</text></svg>
+              </div>
+              <figcaption><b>Same dish, different drawers.</b> The recipe carries over. What you relearn is where things live and what they are called.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Engine choice is one of the earliest and most expensive decisions a project makes, and the render pipeline inside the engine is a second one that is nearly as hard to undo. Every AI brief also needs the engine, its version and its pipeline at the top: answers for Unreal, Unity URP, Unity HDRP and Godot differ, and an answer for the wrong one can look right and still fail to compile.</p>

@@ -82,6 +82,12 @@
                 <p>Early depth testing, sensible draw order and pre-passes keep opaque scenes close to one run per pixel, so the budget goes on the layers you can actually see.</p>
               </div>
             </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg" viewBox="0 0 480 180" role="img" aria-label="A mural on a wall. Opaque posters hide half of it, and the painting beneath them is marked as wasted. A sheet of tracing paper lets the mural show through."><rect class="f-geo-soft s-strong" x="20" y="18" width="440" height="112" rx="0"/><path class="f-geo" d="M20,130 L20,96 C70,60 110,110 160,80 S250,60 300,92 S400,70 460,88 V130 z"/><circle class="f-lit" cx="410" cy="46" r="15"/><rect class="f-surface s-ink w15" x="76" y="30" width="84" height="88" rx="0"/><rect class="f-surface s-ink w15" x="178" y="30" width="84" height="88" rx="0"/><text class="mid t-strong" x="118" y="70">poster</text><text class="mid t-tight t-pix" x="118" y="88">wasted paint</text><text class="mid t-strong" x="220" y="70">poster</text><text class="mid t-tight t-pix" x="220" y="88">wasted paint</text><rect class="f-bg s-strong dash" x="306" y="26" width="74" height="92" rx="0"/><rect class="f-geo" x="306" y="84" width="74" height="34" opacity=".45"/><text class="mid t-small" x="343" y="56">tracing</text><text class="mid t-small" x="343" y="71">paper</text><text class="mid t-small t-muted" x="119" y="152">opaque: hides what is behind</text><text class="mid t-small t-muted" x="343" y="152">transparent: costs twice</text><text class="mid t-strong t-small" x="220" y="170">overdraw</text></svg>
+              </div>
+              <figcaption><b>Paint under a poster is wasted.</b> Knowing first where the posters hang saves the work. Tracing paper cannot save any, because you see through it.</figcaption>
+            </figure>
             <aside class="note" data-kind="lead">
               <p class="note-label">Why a lead cares</p>
               <p>Pixel shading cost is resolution × overdraw × shader cost. Two of those three are content decisions: how many particles an effect stacks, how much of a foliage card is empty, how expensive a material is. Every engine has a view that shows overdraw and shader cost as a heat map, and reading one is a skill worth having before you sign off an effect, a forest or a new material.</p>
