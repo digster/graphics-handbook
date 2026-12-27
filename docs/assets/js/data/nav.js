@@ -133,7 +133,7 @@
         { num: "10.1", slug: "deferred-frame", title: "A deferred frame, pass by pass", terms: "shadow pass, depth pre-pass, G-buffer, AO, lighting, SSR and SSGI, fog, transparents, post, UI", core: true, status: "published" },
         { num: "10.2", slug: "mobile-frame", title: "A mobile frame", terms: "forward rendering, tile-based deferred rendering, load and store actions, bandwidth, heat", core: false, status: "published" },
         { num: "10.3", slug: "modern-feature-stack", title: "A modern feature stack", terms: "Nanite, Lumen, virtual shadow maps, TSR; how to read a feature list", core: false, status: "published" },
-        { num: "10.4", slug: "vr-frame", title: "A VR frame", terms: "stereo rendering, multiview, foveated rendering, reprojection, motion-to-photon, MSAA, comfort", core: false, status: "planned" }
+        { num: "10.4", slug: "vr-frame", title: "A VR frame", terms: "stereo rendering, multiview, foveated rendering, reprojection, motion-to-photon, MSAA, comfort", core: false, status: "published" }
       ]
     },
     {

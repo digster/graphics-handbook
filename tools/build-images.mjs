@@ -10,7 +10,8 @@
  *   docs/assets/img/fault/*.webp         the renderer broken on purpose, for
  *                                        the symptom cards
  *   docs/assets/img/pass/*.webp          the image after each pass, for 10.1
- *   docs/assets/img/style/*.webp         one scene in four styles, for 7.7
+ *   docs/assets/img/style/*              one scene in four styles, for 7.7
+ *   docs/assets/img/vr/*.webp            one picture per eye, for 10.4
  *
  * Needs a browser (Playwright). The output is committed; run this only after
  * changing the scene, the renderer or the icon. Renders differ slightly
@@ -170,13 +171,17 @@ async function card(page, broken, fixed, [x, y, w] = [0, 0, 1]) {
 
 const dataUrl = (png) => `data:image/png;base64,${png.toString("base64")}`;
 
-async function faults(page) {
+/** Puts a bare courtyard on the harness page; window.faultView drives it. */
+async function mountBare(page) {
   await page.evaluate(() => {
     const el = Object.assign(document.createElement("div"), { id: "faults", className: "demo" });
     el.dataset.bare = "on";
     document.querySelector("article").prepend(el);
     window.faultView = window.HB.courtyard.mount(el);
   });
+}
+
+async function faults(page) {
   const canvas = page.locator("#faults canvas");
   const shoot = async (id, repaired) => {
     await page.evaluate(([v, r]) => window.faultView.setView(v, r), [id, repaired]);
@@ -226,6 +231,58 @@ async function comparisons(page) {
   save("pass/edges.webp", await card(page, await shoot("no-aa", true), await shoot("no-aa"), [0.18, 0.06, 0.42]));
 }
 
+/** The courtyard as a headset draws it, for 10.4: one picture per eye, from
+    two points 63 mm apart, round like the visible part of a lens. The right
+    file also shows the left eye's picture squeezed by the lens correction. */
+async function stereo(page) {
+  const canvas = page.locator("#faults canvas");
+  const yaw = 0.42;
+  const eye = async (side) => {
+    const half = 0.0315 * side; // half the distance between the eyes, in metres
+    const target = [2.42 + Math.cos(yaw) * half, 2.3, 1.28 - Math.sin(yaw) * half];
+    await page.evaluate((cam) => window.faultView.setView("final", false, cam), { target, dist: 1.3, yaw, pitch: 0.02 });
+    await page.waitForTimeout(400);
+    return dataUrl(await canvas.screenshot());
+  };
+  const left = await eye(-1);
+  const right = await eye(1);
+  for (const [name, src, warp] of [["left", left, 0], ["right", right, 0], ["warped", left, 1]]) {
+    const url = await page.evaluate(async ({ src, warp }) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const size = 420;
+      const make = () => Object.assign(document.createElement("canvas"), { width: size, height: size });
+      const flat = make();
+      const s = img.height;
+      flat.getContext("2d").drawImage(img, (img.width - s) / 2, 0, s, s, 0, 0, size, size);
+      const from = flat.getContext("2d").getImageData(0, 0, size, size);
+      const out = make();
+      const g = out.getContext("2d");
+      const to = g.createImageData(size, size);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const u = (x + 0.5) / size * 2 - 1;
+          const v = (y + 0.5) / size * 2 - 1;
+          const r2 = u * u + v * v;
+          // Barrel distortion: the picture is pulled in towards the edges,
+          // so that the lens, which stretches them, cancels it out.
+          const k = warp ? 0.72 + 0.42 * r2 : 1;
+          const a = u * k;
+          const b = v * k;
+          if ((warp ? a * a + b * b : r2) > 0.98) continue;
+          const sx = Math.min(size - 1, Math.max(0, Math.round((a + 1) / 2 * size)));
+          const sy = Math.min(size - 1, Math.max(0, Math.round((b + 1) / 2 * size)));
+          to.data.set(from.data.subarray((sy * size + sx) * 4, (sy * size + sx) * 4 + 4), (y * size + x) * 4);
+        }
+      }
+      g.putImageData(to, 0, 0);
+      return out.toDataURL("image/webp", 0.85);
+    }, { src, warp });
+    save(`vr/${name}.webp`, Buffer.from(url.split(",")[1], "base64"));
+  }
+}
+
 /** One scene in four styles, for 7.7. Drawn by the chapter's own bench. */
 async function styles(page) {
   await page.goto(pathToFileURL(join(ROOT, "docs", "07-7-stylised-looks.html")).href);
@@ -254,7 +311,7 @@ async function styles(page) {
 }
 
 const browser = await chromium.launch();
-for (const dir of ["", "fault", "pass", "style"]) mkdirSync(join(IMG, dir), { recursive: true });
+for (const dir of ["", "fault", "pass", "style", "vr"]) mkdirSync(join(IMG, dir), { recursive: true });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
 // Name a group to rebuild just that one: npm run build:images -- styles
 const only = process.argv[2];
@@ -268,9 +325,18 @@ if (!only || only === "renderer") {
   save("social-card.jpg", await sliced(page, slices, 1200, 630, { type: "image/jpeg", title: true }));
   save("favicon-32.png", await icon(browser, 32));
   save("apple-touch-icon.png", await icon(browser, 180));
+  await mountBare(page);
   await faults(page);
   await passes(page);
   await comparisons(page);
+  await stereo(page);
+}
+if (only === "stereo") {
+  await page.goto(HARNESS);
+  await page.waitForSelector("#cy-views[data-demo-ready] canvas");
+  await mountBare(page);
+  await page.locator("#faults canvas").waitFor();
+  await stereo(page);
 }
 if (!only || only === "styles") await styles(page);
 await browser.close();

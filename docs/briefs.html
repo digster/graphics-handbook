@@ -43,7 +43,7 @@
         <section class="hero" aria-labelledby="briefs-title">
           <p class="eyebrow">Reference</p>
           <h1 id="briefs-title">Brief library</h1>
-          <p class="lead">Every brief from the chapters, ready to copy and adapt: 132 in all. Change the engine, version, platform and numbers to yours before sending one; a brief with someone else's numbers gets someone else's answer. Each links to its chapter, which explains why it is written that way.</p>
+          <p class="lead">Every brief from the chapters, ready to copy and adapt: 134 in all. Change the engine, version, platform and numbers to yours before sending one; a brief with someone else's numbers gets someone else's answer. Each links to its chapter, which explains why it is written that way.</p>
           <div class="glossary-tools needs-js" data-filter-tools>
             <label class="visually-hidden" for="brief-filter">Filter briefs</label>
             <input id="brief-filter" type="search" placeholder="For example: shadows flicker" autocomplete="off">
@@ -1416,6 +1416,30 @@ After 12 minutes the game drops to 42 fps and the phone is hot. Attached: Render
 2. For virtual shadow maps, list the likely invalidation sources in foliage and how to confirm them with the Cached Page view.
 3. For Lumen, say what to check first: instance count, glossy pixels, or scalability level.
 4. Rank fixes by visual risk and say which need content changes rather than settings.</pre>
+              </div>
+            </article>
+            <article class="brief-item" id="b-10-4-1" data-tags="task">
+              <h3>Use when planning the renderer for a VR game</h3>
+              <div class="prompt">
+                <div class="prompt-head"><span class="label">Brief</span><span class="use-when">From <a href="10-4-vr-frame.html#brief-1">10.4 A VR frame</a></span></div>
+                <pre class="prompt-body">Target: Meta Quest 3, standalone, 90 Hz. Engine: Unity 6.6, URP. Two people on rendering.
+Game: seated puzzle rooms, up to 3 m of reach, mostly static, a few glowing props.
+Propose a rendering setup. Constraints:
+- 11.1 ms per frame with 2 ms of headroom. Never rely on SpaceWarp to hit it.
+- Forward, 4x MSAA, no TAA, no screen-space reflections, no depth of field.
+- At most 700 draw calls and 1.5 million triangles per frame.
+- Menus in world space at 2 m. Nothing locked to the head.
+For each setting name the exact option, what it costs and how to check it on the device.
+List what we must bake, what may be dynamic, and the three effects most likely to break the budget.</pre>
+              </div>
+            </article>
+            <article class="brief-item" id="b-10-4-2" data-tags="bug">
+              <h3>Use when an effect looks wrong in one eye</h3>
+              <div class="prompt">
+                <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">From <a href="10-4-vr-frame.html#brief-2">10.4 A VR frame</a></span></div>
+                <pre class="prompt-body">Unreal Engine 5.9, mobile renderer, multi-view on, Quest 3. Our water shader reflects the sky correctly in the left eye. In the right eye the reflection is offset and swims when the head tilts. With multi-view off both eyes are correct.
+Find the cause. Check every place the shader or its inputs use a view matrix, camera position, screen position or scene texture, and tell me which one is still using the first eye's value.
+Give me the corrected node or code, and a test scene that would show the same mistake in our other materials.</pre>
               </div>
             </article>
           </div>

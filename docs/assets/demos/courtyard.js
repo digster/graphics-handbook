@@ -1155,8 +1155,9 @@
 
     /* -- State changes -- */
     /* repaired: show a fault's view with the fault put right. */
-    function setView(v, repaired) {
-      var look = (VIEW_BY_ID[v] || {}).look || {};
+    /* camera: { target, dist, yaw, pitch }, for pictures from a chosen place. */
+    function setView(v, repaired, camera) {
+      var look = Object.assign({}, (VIEW_BY_ID[v] || {}).look, camera ? { cam: camera } : null);
       var hadLook = (VIEW_BY_ID[state.view] || {}).look;
       if (look.cam || hadLook) {
         var cam = look.cam || CAMERA;

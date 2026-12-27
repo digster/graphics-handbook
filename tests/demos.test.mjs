@@ -452,6 +452,35 @@ for (const browserName of BROWSERS) {
     await context.close();
   });
 
+  test(`[${browserName}] VR pixel budget (10.4): counts match the chapter's table`, opts, async () => {
+    const { tab, context, errors } = await open("10-4-vr-frame.html");
+    const r = await tab.evaluate(() => {
+      const v = window.HB.vrPixels;
+      const at = (o) => v.count({ headset: "quest", scale: 1, hz: 90, level: "off", gaze: 0, ...o });
+      return {
+        valve: at({ headset: "first", scale: 1.4 }), quest: at({}), low: at({ level: "low" }), high: at({ level: "high" }),
+        eye: at({ level: "eye" }), side: at({ level: "eye", gaze: 0.5 }), flat: v.flat, budget: at({ hz: 120 }).budget,
+      };
+    });
+    assert.deepEqual([r.valve.width, r.valve.height], [1512, 1680], "1.4 times the first PC headsets, as Valve published");
+    assert.equal(Math.round(r.valve.drawn * 90 / 1e6), 457, "457 million pixels a second");
+    assert.equal((r.quest.drawn * 90 / r.flat).toFixed(2), "1.65", "the standalone headset against 4K at 60");
+    assert.ok(r.quest.share < 0.9 && r.quest.share > 0.78, "about a sixth of the picture is never seen");
+    assert.ok(r.quest.share > r.low.share && r.low.share > r.high.share && r.high.share > r.eye.share, "each level shades less than the one before");
+    assert.ok(r.high.share < 1 / 3 && Math.abs(r.eye.share - 1 / 7) < 0.02, "the fractions in the fallback text");
+    assert.ok(Math.abs(r.side.share - r.eye.share) < 0.05, "looking aside costs about the same");
+    assert.equal(r.budget.toFixed(1), "8.3");
+
+    const demo = tab.locator('[data-demo="vr-pixels"]');
+    await demo.scrollIntoViewIfNeeded();
+    assert.ok(await demo.locator("#vr-gaze").isDisabled(), "the gaze slider needs eye tracking");
+    await demo.getByRole("button", { name: "Follows the eye" }).click();
+    assert.ok(await demo.locator("#vr-gaze").isEnabled());
+    assert.equal(Number(await demo.getAttribute("data-shaded")), r.eye.shaded);
+    assert.deepEqual(errors, [], "console errors");
+    await context.close();
+  });
+
   test(`[${browserName}] brief builder (12.2): scores, composes and copies the brief`, opts, async () => {
     const { tab, context, errors } = await open("12-2-briefing-ai.html");
     const r = await tab.evaluate(() => {

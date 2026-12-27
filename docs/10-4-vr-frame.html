@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>10.4 A VR frame · Graphics Handbook</title>
+  <meta name="description" content="What changes when a frame is drawn for a headset: two eyes, refresh rates that must not be missed, multiview, lens correction, foveated rendering, reprojection, MSAA, comfort distances and budgets.">
+  <link rel="canonical" href="https://digster.github.io/graphics-handbook/10-4-vr-frame.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Graphics Handbook">
+  <meta property="og:title" content="10.4 A VR frame">
+  <meta property="og:description" content="What changes when a frame is drawn for a headset: two eyes, refresh rates that must not be missed, multiview, lens correction, foveated rendering, reprojection, MSAA, comfort distances and budgets.">
+  <meta property="og:url" content="https://digster.github.io/graphics-handbook/10-4-vr-frame.html">
+  <meta property="og:image" content="https://digster.github.io/graphics-handbook/assets/img/social-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A stone courtyard at dusk, shown as wireframe, surface directions, light and the finished picture.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <script src="assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/diagrams.css">
+</head>
+<body data-page="10.4">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M4 19.5L12 4.5L20 19.5Z"/><circle class="dot" cx="20" cy="19.5" r="2.6"/></svg>
+      Graphics Handbook
+    </a>
+    <div class="header-tools" id="header-tools"></div>
+  </header>
+
+  <div class="layout has-rail">
+    <nav class="sidebar" id="sidebar" aria-label="Chapters"></nav>
+    <main id="main" class="main">
+      <div class="content">
+        <article class="chapter">
+
+          <header class="chapter-head">
+            <p class="eyebrow">Part 10 · Anatomy of a frame</p>
+            <h1><span class="ch-num">10.4</span> A VR frame</h1>
+            <p class="lead">A headset asks for two pictures instead of one, more often, at higher resolution, and it makes people ill if they come late. This chapter replays the frame under those rules: what is drawn once for both eyes, which pixels can be skipped, and what the system does when the game misses its slot.</p>
+            <dl class="chapter-meta">
+              <div><dt>Builds on</dt><dd><a class="xref" data-ch="10.1" href="10-1-deferred-frame.html">10.1 A deferred frame, pass by pass</a>, <a class="xref" data-ch="10.2" href="10-2-mobile-frame.html">10.2 A mobile frame</a>, <a class="xref" data-ch="9.2" href="09-2-anti-aliasing.html">9.2 Anti-aliasing</a></dd></div>
+              <div><dt>Leads to</dt><dd><a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a>, <a class="xref" data-ch="11.2" href="11-2-gpu-time.html">11.2 Where GPU time goes</a></dd></div>
+              <div><dt>Reading time</dt><dd>About 20 minutes</dd></div>
+              <div><dt>Interactive</dt><dd>Pixel budget for two eyes</dd></div>
+            </dl>
+          </header>
+
+          <!-- ============ 1. The picture ============ -->
+          <section class="beat" id="picture" data-beat="picture">
+            <h2 class="beat-title is-quiet"><span class="beat-num">1</span> The picture</h2>
+            <figure>
+              <div class="shots">
+                <div><img src="assets/img/vr/left.webp" width="420" height="420" loading="lazy" decoding="async" alt="A round view of the courtyard with a lit lantern close by, to the right of a red banner further away."><span>left eye</span></div>
+                <div><img src="assets/img/vr/right.webp" width="420" height="420" loading="lazy" decoding="async" alt="Almost the same view. The lantern has moved left compared with the banner, and the far horizon has not moved."><span>right eye, 63 mm further right</span></div>
+              </div>
+              <figcaption><strong>Two pictures, 63 millimetres apart.</strong> The courtyard renderer drew both. Compare the lantern with the banner behind it: near things move between the two pictures, far things do not. Your brain turns that difference into depth.</figcaption>
+            </figure>
+          </section>
+
+          <!-- ============ 2. In plain words ============ -->
+          <section class="beat" id="plain" data-beat="plain">
+            <h2 class="beat-title"><span class="beat-num">2</span> In plain words</h2>
+            <p>On a monitor, a late frame is a small annoyance. In a headset the picture replaces the world. When you turn your head and the world follows a moment late, your eyes and your sense of balance disagree, and many people feel sick within minutes. So the first rule of VR rendering is that the frame is never late.</p>
+            <p>The second rule is that everything is seen from two places. The two pictures are nearly the same, which is a waste and an opportunity. Most of the work can be shared if the renderer is built for it.</p>
+            <p>The third is that people only see sharply in a small area. The lens blurs the edge of the picture anyway, and the eye itself is only sharp in the centre. Pixels at the edge can be drawn more coarsely without anyone noticing.</p>
+            <div class="analogy">
+              <div>
+                <span class="label">Everyday comparison</span>
+                <p>A cinema shows one picture to everyone, and if you turn your head the screen stays where it is. A headset is a private cinema with one small screen for each eye, strapped to a head that never stops moving. The projectionist has to redraw both screens for every nod, before the nod is over.</p>
+              </div>
+              <div>
+                <span class="label">The problem it solves</span>
+                <p>Two high-resolution views at 90 frames a second can ask for more pixels than a 4K television at 60, on hardware that may be a phone chip on someone's face.</p>
+            <p>The techniques here either share work between the eyes, skip pixels nobody sees or hide a late frame.</p>
+              </div>
+            </div>
+            <figure class="vignette">
+              <div class="fig-frame">
+                <svg class="dg " viewBox="0 0 480 180" role="img" aria-label="People watching one cinema screen, and a single head wearing a headset with a separate small picture in front of each eye."><rect class="f-lit-soft s-ink w2" x="24" y="30" width="190" height="86" rx="0"/><polygon class="f-geo" points="24,116 90,60 140,92 180,70 214,116"/><circle class="f-muted" cx="60" cy="126" r="4.5"/><path class="f-muted" d="M54,146 v-9 a6,5.5 0 0 1 12,0 v9 z"/><circle class="f-muted" cx="90" cy="126" r="4.5"/><path class="f-muted" d="M84,146 v-9 a6,5.5 0 0 1 12,0 v9 z"/><circle class="f-muted" cx="120" cy="126" r="4.5"/><path class="f-muted" d="M114,146 v-9 a6,5.5 0 0 1 12,0 v9 z"/><circle class="f-muted" cx="150" cy="126" r="4.5"/><path class="f-muted" d="M144,146 v-9 a6,5.5 0 0 1 12,0 v9 z"/><circle class="f-muted" cx="180" cy="126" r="4.5"/><path class="f-muted" d="M174,146 v-9 a6,5.5 0 0 1 12,0 v9 z"/><circle class="f-surface s-ink w3" cx="360" cy="74" r="46"/><rect class="f-ink" x="316" y="60" width="88" height="30" rx="8"/><rect class="f-lit-soft" x="322" y="66" width="34" height="18" rx="3"/><rect class="f-lit-soft" x="364" y="66" width="34" height="18" rx="3"/><polygon class="f-geo" points="326,84 338,72 352,84"/><polygon class="f-geo" points="368,84 380,72 394,84"/><line class="s-ink w3" x1="314" y1="75" x2="300" y2="72"/><line class="s-ink w3" x1="406" y1="75" x2="420" y2="72"/><text class="mid t-strong t-small" x="119" y="172">a cinema: one picture</text><text class="mid t-strong t-small" x="360" y="150">a private screen per eye</text><text class="mid t-small t-muted" x="360" y="167">that must follow every nod</text></svg>
+              </div>
+              <figcaption><strong>One screen for everyone, or one for each eye.</strong> The second kind has to keep up with your neck.</figcaption>
+            </figure>
+            <aside class="note" data-kind="lead">
+              <p class="note-label">Why a lead cares</p>
+              <p>VR is a platform decision with rendering consequences on day one. It fixes the frame rate, rules out several popular effects and favours a simpler renderer than the one your flat game would use. Porting a finished flat game to a headset means redoing its lighting, its interface and its camera work. Budget it as a new platform, and test on heads other than your own.</p>
+            </aside>
+          </section>
+
+          <!-- ============ 3. How it works ============ -->
+          <section class="beat" id="how" data-beat="how">
+            <h2 class="beat-title"><span class="beat-num">3</span> How it works</h2>
+            <p>Start with the deadline. Then follow a frame: two eyes, one set of draws, the lens, the skipped pixels, the edges, and the correction at the last moment. Comfort and distance close the chapter, because they decide what may be drawn at all.</p>
+            <div class="step">
+              <h3 class="step-title" id="deadline"><span class="step-num">1</span> The deadline does not move</h3>
+              <p>Headsets refresh 72 to 120 times a second. Meta's store requires interactive apps to use one of those rates. At 90 Hz a frame has 11.1 ms, about a third less than a 60 fps game on a television, and the scene is drawn from two viewpoints in that time.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 192" role="img" aria-label="Bars showing the time for one frame: 33.3 ms at 30 fps, 16.7 at 60, 13.9 at 72 Hz, 11.1 at 90 Hz and 8.3 at 120 Hz."><text class="end t-small t-muted" x="190" y="33">30 fps, story game</text><rect class="f-muted" x="200" y="18" width="432.9" height="20" rx="2"/><text class="t-small t-mono" x="640.9" y="33">33.3 ms</text><text class="end t-small t-muted" x="190" y="63">60 fps, action game</text><rect class="f-muted" x="200" y="48" width="217.1" height="20" rx="2"/><text class="t-small t-mono" x="425.1" y="63">16.7 ms</text><text class="end t-small t-strong" x="190" y="93">72 Hz headset</text><rect class="f-acc" x="200" y="78" width="180.7" height="20" rx="2"/><text class="t-small t-mono" x="388.7" y="93">13.9 ms</text><text class="end t-small t-strong" x="190" y="123">90 Hz headset</text><rect class="f-acc" x="200" y="108" width="144.3" height="20" rx="2"/><text class="t-small t-mono" x="352.3" y="123">11.1 ms</text><text class="end t-small t-strong" x="190" y="153">120 Hz headset</text><rect class="f-acc" x="200" y="138" width="107.9" height="20" rx="2"/><text class="t-small t-mono" x="315.9" y="153">8.3 ms</text><text class="t-small t-muted" x="200" y="184">time for one frame, and VR draws the scene twice in it</text></svg>
+                </div>
+                <figcaption><strong>Less time, twice the views.</strong> An average that meets the target is not enough. The slowest frames decide how it feels, so leave headroom.</figcaption>
+              </figure>
+            </div>
+
+            <div class="step">
+              <h3 class="step-title" id="two-eyes"><span class="step-num">2</span> Two eyes</h3>
+              <p><dfn class="term" data-term="stereo-rendering">Stereo rendering</dfn> draws the scene from two cameras, one per eye. The distance between them follows the player's own eyes, the <dfn class="term" data-term="ipd">interpupillary distance</dfn>, on average about 62 mm for women and 64 mm for men. The headset reports it and the engine must use it. A wrong value makes the world look too big, too small or uncomfortable.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 220" role="img" aria-label="Seen from above, two eyes look at a near box and a far ball. In the two pictures beside it the box sits right of centre for the left eye and left of centre for the right eye, while the ball barely moves."><ellipse class="f-surface s-ink w15" cx="150" cy="176" rx="13" ry="9"/><circle class="f-ink" cx="150" cy="174" r="4"/><ellipse class="f-surface s-ink w15" cx="210" cy="176" rx="13" ry="9"/><circle class="f-ink" cx="210" cy="174" r="4"/><rect class="f-lit" x="168" y="96" width="24" height="24" rx="2"/><circle class="f-geo" cx="180" cy="28" r="13"/><line class="s-lit w15" x1="150" y1="172" x2="180" y2="108"/><line class="s-geo dash" x1="150" y1="172" x2="180" y2="28"/><line class="s-lit w15" x1="210" y1="172" x2="180" y2="108"/><line class="s-geo dash" x1="210" y1="172" x2="180" y2="28"/><line class="s-ink w15" x1="180" y1="196" x2="159" y2="196"/><polygon class="f-ink" points="152,196 159,192.5 159,199.5"/><line class="s-ink w15" x1="180" y1="196" x2="201" y2="196"/><polygon class="f-ink" points="208,196 201,199.5 201,192.5"/><text class="mid t-small t-strong" x="180" y="212">about 63 mm</text><text class="t-small t-lit t-strong" x="204" y="112">near</text><text class="t-small t-geo t-strong" x="202" y="32">far</text><rect class="f-sunken s-strong" x="330" y="40" width="160" height="110" rx="3"/><line class="s-line dash" x1="410" y1="46" x2="410" y2="144"/><circle class="f-geo" cx="413" cy="76" r="10"/><rect class="f-lit" x="416" y="94" width="24" height="30" rx="2"/><text class="mid t-strong t-small" x="410" y="168">left eye</text><rect class="f-sunken s-strong" x="510" y="40" width="160" height="110" rx="3"/><line class="s-line dash" x1="590" y1="46" x2="590" y2="144"/><circle class="f-geo" cx="587" cy="76" r="10"/><rect class="f-lit" x="560" y="94" width="24" height="30" rx="2"/><text class="mid t-strong t-small" x="590" y="168">right eye</text><text class="mid t-small t-muted" x="500" y="196">the near box moves a lot between the pictures, the far ball hardly at all</text></svg>
+                </div>
+                <figcaption><strong>Depth is a difference between two pictures.</strong> That is why flat tricks fail up close. A <a class="term" data-term="normal-map" href="glossary.html#normal-map">normal map</a> shades both eyes the same way, so a painted-on bump looks painted on.</figcaption>
+              </figure>
+            </div>
+
+            <div class="step">
+              <h3 class="step-title" id="multiview"><span class="step-num">3</span> Draw once for both eyes</h3>
+              <p>Drawing everything twice doubles the <a class="term" data-term="cpu" href="glossary.html#cpu">CPU</a>'s work, although nearly all of it is identical. With <dfn class="term" data-term="multiview">multiview</dfn>, also called single-pass instanced stereo, each <a class="term" data-term="draw-call" href="glossary.html#draw-call">draw call</a> produces two instances, one per eye, into a texture with two layers. The CPU prepares one list. The <a class="term" data-term="gpu" href="glossary.html#gpu">GPU</a> still shades the pixels of both eyes.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 196" role="img" aria-label="Top: a list of draws for the left eye followed by the same list for the right. Bottom: one list where every draw has two halves, feeding two layers. The CPU work is twice as long at the top."><text class="t-caps" x="20" y="24">TWICE</text><text class="t-caps" x="20" y="122">ONCE, FOR BOTH EYES</text><rect class="f-acc-soft s-acc" x="20" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="40" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="60" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="80" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="100" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="120" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="140" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="160" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="180" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="200" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="220" y="34" width="17" height="24" rx="2"/><rect class="f-acc-soft s-acc" x="240" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="268" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="288" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="308" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="328" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="348" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="368" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="388" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="408" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="428" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="448" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="468" y="34" width="17" height="24" rx="2"/><rect class="f-lit-soft s-lit" x="488" y="34" width="17" height="24" rx="2"/><text class="mid t-small t-muted" x="136" y="76">every draw, left eye</text><text class="mid t-small t-muted" x="384" y="76">every draw again, right eye</text><rect class="f-acc-soft s-acc" x="20" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="20" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="40" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="40" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="60" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="60" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="80" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="80" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="100" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="100" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="120" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="120" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="140" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="140" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="160" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="160" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="180" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="180" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="200" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="200" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="220" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="220" y="144" width="17" height="12" rx="1"/><rect class="f-acc-soft s-acc" x="240" y="132" width="17" height="12" rx="1"/><rect class="f-lit-soft s-lit" x="240" y="144" width="17" height="12" rx="1"/><text class="mid t-small t-muted" x="136" y="174">every draw has two instances</text><line class="s-muted w15" x1="268" y1="144" x2="301" y2="144"/><polygon class="f-muted" points="308,144 301,147.5 301,140.5"/><rect class="f-acc-soft s-acc w15" x="318" y="122" width="58" height="46" rx="3"/><rect class="f-lit-soft s-lit w15" x="380" y="122" width="58" height="46" rx="3"/><text class="mid t-small" x="347" y="150">left</text><text class="mid t-small" x="409" y="150">right</text><rect class="f-pix-soft s-pix" x="530" y="34" width="170" height="24" rx="2"/><text class="mid t-small t-pix t-strong" x="615" y="51">CPU work: 2×</text><rect class="f-geo-soft s-geo" x="530" y="132" width="86" height="24" rx="2"/><text class="mid t-small t-geo t-strong" x="573" y="149">about 1×</text><text class="t-small t-muted" x="530" y="186">pixels: 2× either way</text></svg>
+                </div>
+                <figcaption><strong>It halves the work of asking, not of shading.</strong> Custom shaders must support it. In Unity an unmodified hand-written shader draws in one eye only.</figcaption>
+              </figure>
+            </div>
+
+            <div class="step">
+              <h3 class="step-title" id="lens"><span class="step-num">4</span> The lens, and pixels nobody sees</h3>
+              <p>The lenses magnify a small screen to fill your view, and stretch the picture towards the edges. The system corrects for it by squeezing the finished picture the opposite way. Squeezing would soften the centre, so the scene is rendered larger than the screen. In Valve's 2015 numbers for a 1080 × 1200 display per eye, the picture was drawn 1.4 times larger each way, at 1512 × 1680.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 202" role="img" aria-label="A square grid, the same grid squeezed into a barrel shape, and the grid as seen through the lens, straight again."><polyline class="s-acc" points="26.0,25.3 26.0,32.9 26.0,40.5 26.0,48.0 26.0,55.6 26.0,63.2 26.0,70.8 26.0,78.4 26.0,86.0 26.0,93.6 26.0,101.2 26.0,108.8 26.0,116.4 26.0,124.0 26.0,131.5 26.0,139.1 26.0,146.7"/><polyline class="s-acc" points="26.0,25.3 34.6,25.3 43.2,25.3 51.9,25.3 60.5,25.3 69.1,25.3 77.8,25.3 86.4,25.3 95.0,25.3 103.6,25.3 112.2,25.3 120.9,25.3 129.5,25.3 138.1,25.3 146.8,25.3 155.4,25.3 164.0,25.3"/><polyline class="s-acc" points="49.0,25.3 49.0,32.9 49.0,40.5 49.0,48.0 49.0,55.6 49.0,63.2 49.0,70.8 49.0,78.4 49.0,86.0 49.0,93.6 49.0,101.2 49.0,108.8 49.0,116.4 49.0,124.0 49.0,131.5 49.0,139.1 49.0,146.7"/><polyline class="s-acc" points="26.0,45.5 34.6,45.5 43.2,45.5 51.9,45.5 60.5,45.5 69.1,45.5 77.8,45.5 86.4,45.5 95.0,45.5 103.6,45.5 112.2,45.5 120.9,45.5 129.5,45.5 138.1,45.5 146.8,45.5 155.4,45.5 164.0,45.5"/><polyline class="s-acc" points="72.0,25.3 72.0,32.9 72.0,40.5 72.0,48.0 72.0,55.6 72.0,63.2 72.0,70.8 72.0,78.4 72.0,86.0 72.0,93.6 72.0,101.2 72.0,108.8 72.0,116.4 72.0,124.0 72.0,131.5 72.0,139.1 72.0,146.7"/><polyline class="s-acc" points="26.0,65.8 34.6,65.8 43.2,65.8 51.9,65.8 60.5,65.8 69.1,65.8 77.8,65.8 86.4,65.8 95.0,65.8 103.6,65.8 112.2,65.8 120.9,65.8 129.5,65.8 138.1,65.8 146.8,65.8 155.4,65.8 164.0,65.8"/><polyline class="s-acc" points="95.0,25.3 95.0,32.9 95.0,40.5 95.0,48.0 95.0,55.6 95.0,63.2 95.0,70.8 95.0,78.4 95.0,86.0 95.0,93.6 95.0,101.2 95.0,108.8 95.0,116.4 95.0,124.0 95.0,131.5 95.0,139.1 95.0,146.7"/><polyline class="s-acc" points="26.0,86.0 34.6,86.0 43.2,86.0 51.9,86.0 60.5,86.0 69.1,86.0 77.8,86.0 86.4,86.0 95.0,86.0 103.6,86.0 112.2,86.0 120.9,86.0 129.5,86.0 138.1,86.0 146.8,86.0 155.4,86.0 164.0,86.0"/><polyline class="s-acc" points="118.0,25.3 118.0,32.9 118.0,40.5 118.0,48.0 118.0,55.6 118.0,63.2 118.0,70.8 118.0,78.4 118.0,86.0 118.0,93.6 118.0,101.2 118.0,108.8 118.0,116.4 118.0,124.0 118.0,131.5 118.0,139.1 118.0,146.7"/><polyline class="s-acc" points="26.0,106.2 34.6,106.2 43.2,106.2 51.9,106.2 60.5,106.2 69.1,106.2 77.8,106.2 86.4,106.2 95.0,106.2 103.6,106.2 112.2,106.2 120.9,106.2 129.5,106.2 138.1,106.2 146.8,106.2 155.4,106.2 164.0,106.2"/><polyline class="s-acc" points="141.0,25.3 141.0,32.9 141.0,40.5 141.0,48.0 141.0,55.6 141.0,63.2 141.0,70.8 141.0,78.4 141.0,86.0 141.0,93.6 141.0,101.2 141.0,108.8 141.0,116.4 141.0,124.0 141.0,131.5 141.0,139.1 141.0,146.7"/><polyline class="s-acc" points="26.0,126.5 34.6,126.5 43.2,126.5 51.9,126.5 60.5,126.5 69.1,126.5 77.8,126.5 86.4,126.5 95.0,126.5 103.6,126.5 112.2,126.5 120.9,126.5 129.5,126.5 138.1,126.5 146.8,126.5 155.4,126.5 164.0,126.5"/><polyline class="s-acc" points="164.0,25.3 164.0,32.9 164.0,40.5 164.0,48.0 164.0,55.6 164.0,63.2 164.0,70.8 164.0,78.4 164.0,86.0 164.0,93.6 164.0,101.2 164.0,108.8 164.0,116.4 164.0,124.0 164.0,131.5 164.0,139.1 164.0,146.7"/><polyline class="s-acc" points="26.0,146.7 34.6,146.7 43.2,146.7 51.9,146.7 60.5,146.7 69.1,146.7 77.8,146.7 86.4,146.7 95.0,146.7 103.6,146.7 112.2,146.7 120.9,146.7 129.5,146.7 138.1,146.7 146.8,146.7 155.4,146.7 164.0,146.7"/><text class="mid t-strong t-small" x="95" y="176">rendered</text><text class="mid t-small t-muted" x="95" y="193">straight lines</text><polyline class="s-acc" points="307.9,40.2 306.0,44.4 304.2,49.2 302.6,54.4 301.2,60.1 300.0,66.2 299.2,72.6 298.7,79.3 298.5,86.0 298.7,92.7 299.2,99.4 300.0,105.8 301.2,111.9 302.6,117.6 304.2,122.8 306.0,127.6 307.9,131.8"/><polyline class="s-acc" points="307.9,40.2 312.7,38.5 318.1,36.9 324.1,35.5 330.6,34.2 337.5,33.2 344.8,32.5 352.3,32.1 360.0,31.9 367.7,32.1 375.2,32.5 382.5,33.2 389.4,34.2 395.9,35.5 401.9,36.9 407.3,38.5 412.1,40.2"/><polyline class="s-acc" points="322.1,35.9 320.5,40.4 319.1,45.5 317.8,51.2 316.6,57.4 315.7,64.1 315.0,71.2 314.6,78.5 314.5,86.0 314.6,93.5 315.0,100.8 315.7,107.9 316.6,114.6 317.8,120.8 319.1,126.5 320.5,131.6 322.1,136.1"/><polyline class="s-acc" points="303.1,52.6 308.2,51.3 314.0,50.0 320.4,48.8 327.5,47.8 335.1,47.0 343.1,46.4 351.5,46.0 360.0,45.9 368.5,46.0 376.9,46.4 384.9,47.0 392.5,47.8 399.6,48.8 406.0,50.0 411.8,51.3 416.9,52.6"/><polyline class="s-acc" points="339.9,33.0 339.0,37.6 338.2,42.9 337.5,48.9 336.8,55.4 336.3,62.5 335.9,70.1 335.7,78.0 335.6,86.0 335.7,94.0 335.9,101.9 336.3,109.5 336.8,116.6 337.5,123.1 338.2,129.1 339.0,134.4 339.9,139.0"/><polyline class="s-acc" points="299.7,68.3 305.0,67.6 311.0,66.8 317.8,66.2 325.3,65.6 333.4,65.2 341.9,64.8 350.9,64.6 360.0,64.5 369.1,64.6 378.1,64.8 386.6,65.2 394.7,65.6 402.2,66.2 409.0,66.8 415.0,67.6 420.3,68.3"/><polyline class="s-acc" points="360.0,31.9 360.0,36.6 360.0,42.0 360.0,48.0 360.0,54.7 360.0,62.0 360.0,69.7 360.0,77.8 360.0,86.0 360.0,94.2 360.0,102.3 360.0,110.0 360.0,117.3 360.0,124.0 360.0,130.0 360.0,135.4 360.0,140.1"/><polyline class="s-acc" points="298.5,86.0 303.8,86.0 309.9,86.0 316.8,86.0 324.5,86.0 332.7,86.0 341.5,86.0 350.7,86.0 360.0,86.0 369.3,86.0 378.5,86.0 387.3,86.0 395.5,86.0 403.2,86.0 410.1,86.0 416.2,86.0 421.5,86.0"/><polyline class="s-acc" points="380.1,33.0 381.0,37.6 381.8,42.9 382.5,48.9 383.2,55.4 383.7,62.5 384.1,70.1 384.3,78.0 384.4,86.0 384.3,94.0 384.1,101.9 383.7,109.5 383.2,116.6 382.5,123.1 381.8,129.1 381.0,134.4 380.1,139.0"/><polyline class="s-acc" points="299.7,103.7 305.0,104.4 311.0,105.2 317.8,105.8 325.3,106.4 333.4,106.8 341.9,107.2 350.9,107.4 360.0,107.5 369.1,107.4 378.1,107.2 386.6,106.8 394.7,106.4 402.2,105.8 409.0,105.2 415.0,104.4 420.3,103.7"/><polyline class="s-acc" points="397.9,35.9 399.5,40.4 400.9,45.5 402.2,51.2 403.4,57.4 404.3,64.1 405.0,71.2 405.4,78.5 405.5,86.0 405.4,93.5 405.0,100.8 404.3,107.9 403.4,114.6 402.2,120.8 400.9,126.5 399.5,131.6 397.9,136.1"/><polyline class="s-acc" points="303.1,119.4 308.2,120.7 314.0,122.0 320.4,123.2 327.5,124.2 335.1,125.0 343.1,125.6 351.5,126.0 360.0,126.1 368.5,126.0 376.9,125.6 384.9,125.0 392.5,124.2 399.6,123.2 406.0,122.0 411.8,120.7 416.9,119.4"/><polyline class="s-acc" points="412.1,40.2 414.0,44.4 415.8,49.2 417.4,54.4 418.8,60.1 420.0,66.2 420.8,72.6 421.3,79.3 421.5,86.0 421.3,92.7 420.8,99.4 420.0,105.8 418.8,111.9 417.4,117.6 415.8,122.8 414.0,127.6 412.1,131.8"/><polyline class="s-acc" points="307.9,131.8 312.7,133.5 318.1,135.1 324.1,136.5 330.6,137.8 337.5,138.8 344.8,139.5 352.3,139.9 360.0,140.1 367.7,139.9 375.2,139.5 382.5,138.8 389.4,137.8 395.9,136.5 401.9,135.1 407.3,133.5 412.1,131.8"/><text class="mid t-strong t-small" x="360" y="176">sent to the display</text><text class="mid t-small t-muted" x="360" y="193">squeezed at the edges</text><polyline class="s-acc" points="556.0,25.3 556.0,32.9 556.0,40.5 556.0,48.0 556.0,55.6 556.0,63.2 556.0,70.8 556.0,78.4 556.0,86.0 556.0,93.6 556.0,101.2 556.0,108.8 556.0,116.4 556.0,124.0 556.0,131.5 556.0,139.1 556.0,146.7"/><polyline class="s-acc" points="556.0,25.3 564.6,25.3 573.2,25.3 581.9,25.3 590.5,25.3 599.1,25.3 607.8,25.3 616.4,25.3 625.0,25.3 633.6,25.3 642.2,25.3 650.9,25.3 659.5,25.3 668.1,25.3 676.8,25.3 685.4,25.3 694.0,25.3"/><polyline class="s-acc" points="579.0,25.3 579.0,32.9 579.0,40.5 579.0,48.0 579.0,55.6 579.0,63.2 579.0,70.8 579.0,78.4 579.0,86.0 579.0,93.6 579.0,101.2 579.0,108.8 579.0,116.4 579.0,124.0 579.0,131.5 579.0,139.1 579.0,146.7"/><polyline class="s-acc" points="556.0,45.5 564.6,45.5 573.2,45.5 581.9,45.5 590.5,45.5 599.1,45.5 607.8,45.5 616.4,45.5 625.0,45.5 633.6,45.5 642.2,45.5 650.9,45.5 659.5,45.5 668.1,45.5 676.8,45.5 685.4,45.5 694.0,45.5"/><polyline class="s-acc" points="602.0,25.3 602.0,32.9 602.0,40.5 602.0,48.0 602.0,55.6 602.0,63.2 602.0,70.8 602.0,78.4 602.0,86.0 602.0,93.6 602.0,101.2 602.0,108.8 602.0,116.4 602.0,124.0 602.0,131.5 602.0,139.1 602.0,146.7"/><polyline class="s-acc" points="556.0,65.8 564.6,65.8 573.2,65.8 581.9,65.8 590.5,65.8 599.1,65.8 607.8,65.8 616.4,65.8 625.0,65.8 633.6,65.8 642.2,65.8 650.9,65.8 659.5,65.8 668.1,65.8 676.8,65.8 685.4,65.8 694.0,65.8"/><polyline class="s-acc" points="625.0,25.3 625.0,32.9 625.0,40.5 625.0,48.0 625.0,55.6 625.0,63.2 625.0,70.8 625.0,78.4 625.0,86.0 625.0,93.6 625.0,101.2 625.0,108.8 625.0,116.4 625.0,124.0 625.0,131.5 625.0,139.1 625.0,146.7"/><polyline class="s-acc" points="556.0,86.0 564.6,86.0 573.2,86.0 581.9,86.0 590.5,86.0 599.1,86.0 607.8,86.0 616.4,86.0 625.0,86.0 633.6,86.0 642.2,86.0 650.9,86.0 659.5,86.0 668.1,86.0 676.8,86.0 685.4,86.0 694.0,86.0"/><polyline class="s-acc" points="648.0,25.3 648.0,32.9 648.0,40.5 648.0,48.0 648.0,55.6 648.0,63.2 648.0,70.8 648.0,78.4 648.0,86.0 648.0,93.6 648.0,101.2 648.0,108.8 648.0,116.4 648.0,124.0 648.0,131.5 648.0,139.1 648.0,146.7"/><polyline class="s-acc" points="556.0,106.2 564.6,106.2 573.2,106.2 581.9,106.2 590.5,106.2 599.1,106.2 607.8,106.2 616.4,106.2 625.0,106.2 633.6,106.2 642.2,106.2 650.9,106.2 659.5,106.2 668.1,106.2 676.8,106.2 685.4,106.2 694.0,106.2"/><polyline class="s-acc" points="671.0,25.3 671.0,32.9 671.0,40.5 671.0,48.0 671.0,55.6 671.0,63.2 671.0,70.8 671.0,78.4 671.0,86.0 671.0,93.6 671.0,101.2 671.0,108.8 671.0,116.4 671.0,124.0 671.0,131.5 671.0,139.1 671.0,146.7"/><polyline class="s-acc" points="556.0,126.5 564.6,126.5 573.2,126.5 581.9,126.5 590.5,126.5 599.1,126.5 607.8,126.5 616.4,126.5 625.0,126.5 633.6,126.5 642.2,126.5 650.9,126.5 659.5,126.5 668.1,126.5 676.8,126.5 685.4,126.5 694.0,126.5"/><polyline class="s-acc" points="694.0,25.3 694.0,32.9 694.0,40.5 694.0,48.0 694.0,55.6 694.0,63.2 694.0,70.8 694.0,78.4 694.0,86.0 694.0,93.6 694.0,101.2 694.0,108.8 694.0,116.4 694.0,124.0 694.0,131.5 694.0,139.1 694.0,146.7"/><polyline class="s-acc" points="556.0,146.7 564.6,146.7 573.2,146.7 581.9,146.7 590.5,146.7 599.1,146.7 607.8,146.7 616.4,146.7 625.0,146.7 633.6,146.7 642.2,146.7 650.9,146.7 659.5,146.7 668.1,146.7 676.8,146.7 685.4,146.7 694.0,146.7"/><text class="mid t-strong t-small" x="625" y="176">seen through the lens</text><text class="mid t-small t-muted" x="625" y="193">straight again</text><line class="s-muted w15" x1="186" y1="86" x2="263" y2="86"/><polygon class="f-muted" points="270,86 263,89.5 263,82.5"/><line class="s-muted w15" x1="450" y1="86" x2="529" y2="86"/><polygon class="f-muted" points="536,86 529,89.5 529,82.5"/><text class="mid t-small t-muted" x="228" y="76">correct</text><text class="mid t-small t-muted" x="493" y="76">lens stretches</text></svg>
+                </div>
+                <figcaption><strong>Squeezed on purpose, so that the lens can stretch it back.</strong> The corrected picture is made by the headset's own software, after your frame.</figcaption>
+              </figure>
+              <p>The corners of the rendered picture never reach the eye. A <dfn class="term" data-term="hidden-area-mesh">hidden area mesh</dfn> marks them in the depth or <a class="term" data-term="stencil-buffer" href="glossary.html#stencil-buffer">stencil buffer</a> before anything else is drawn, so no pixel there is shaded. Valve measured 17% fewer pixels from this alone. Check that your engine does it. It costs nothing.</p>
+            </div>
+
+            <div class="step">
+              <h3 class="step-title" id="foveation"><span class="step-num">5</span> Foveated rendering</h3>
+              <p><dfn class="term" data-term="foveated-rendering">Foveated rendering</dfn> goes further. The middle is shaded in full, and towards the edge one shading result is shared by 4 or 16 pixels, using <a class="term" data-term="vrs" href="glossary.html#vrs">variable rate shading</a> or a similar feature of mobile GPUs. Edges of objects stay sharp, because only the shading is coarser.</p>
+              <figure>
+                <div class="demo" data-demo="vr-pixels">
+                  <p class="demo-hint">This interactive needs JavaScript. It draws both eye buffers as tiles and shows how many pixels are shaded for three headsets at 72, 90 and 120 Hz. With strong fixed foveation under a third of the pixels need shading; when it follows the eye, about a seventh.</p>
+                </div>
+                <figcaption><strong>Pixel budget for two eyes.</strong> The standalone headset at 90 Hz without foveation asks for more shaded pixels per second than a 4K television at 60. Turn foveation up and watch the comparison. The sizes are real, the ring positions illustrative.</figcaption>
+              </figure>
+              <p><strong>Fixed</strong> foveation assumes you look straight ahead, which is mostly true because the lens is sharpest there. <strong>Eye-tracked</strong> foveation moves the sharp area to where you look, so it can be much smaller. It needs a headset with eye tracking and a very quick response. Many systems also have a dynamic mode, which raises the level only when the GPU is falling behind.</p>
+              <aside class="note" data-kind="warning">
+                <p class="note-label">It saves shading and nothing else</p>
+                <p>Foveation helps when pixel shading is the limit. A scene held back by triangles, draw calls or the CPU will not get faster. <a class="xref" data-ch="11.2" href="11-2-gpu-time.html">11.2 Where GPU time goes</a> shows how to tell.</p>
+              </aside>
+            </div>
+
+            <div class="step">
+              <h3 class="step-title" id="clean-edges"><span class="step-num">6</span> Clean edges without smearing</h3>
+              <p>Your head never holds still, so edges crawl all the time, and each pixel covers more of your view than on a monitor. Valve's comparison was about 15 pixels per degree in a 2015 headset against about 50 on a large monitor. Aliasing that nobody notices on a desk sparkles in a headset.</p>
+              <p><a class="term" data-term="taa" href="glossary.html#taa">TAA</a> is the usual cure on flat screens. In a headset the constant small motion makes it blurry. Epic's documentation says so directly and recommends <a class="term" data-term="msaa" href="glossary.html#msaa">MSAA</a> with the forward renderer instead. Valve called 4× MSAA the minimum. MSAA needs a <a class="term" data-term="forward-rendering" href="glossary.html#forward-rendering">forward renderer</a> in practice, which is the main reason VR games so often use one.</p>
+              <div class="table-wrap">
+                <table class="fig-table is-dense">
+                  <caption>What happens to familiar effects</caption>
+                  <thead><tr><th scope="col">Effect</th><th scope="col">In a headset</th><th scope="col">Why</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">MSAA</th><td>keep</td><td>sharp edges, no history to smear</td></tr>
+                    <tr><th scope="row">Baked lighting</th><td>keep</td><td>almost free, and correct for both eyes</td></tr>
+                    <tr><th scope="row">Bloom, colour grading</th><td>careful</td><td>full-screen passes over two large pictures</td></tr>
+                    <tr><th scope="row">Normal maps</th><td>careful</td><td>fine at a distance, look painted within reach</td></tr>
+                    <tr><th scope="row">Screen-space reflections</th><td>drop</td><td>each eye reflects something different, and the mismatch hurts</td></tr>
+                    <tr><th scope="row">TAA</th><td>mostly drop</td><td>blurs with every small head movement</td></tr>
+                    <tr><th scope="row">Depth of field, motion blur, lens flare</th><td>drop</td><td>the player's own eyes do the focusing</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="step">
+              <h3 class="step-title" id="reprojection"><span class="step-num">7</span> The last-moment correction</h3>
+              <p>Between the moment the game reads the head position and the moment the picture lights up, about two frames pass. The system does two things about it. First, it does not ask where the head is. It predicts where it will be when the picture appears, and the game renders for that. The remaining delay from movement to light is the <dfn class="term" data-term="motion-to-photon">motion-to-photon</dfn> latency.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 188" role="img" aria-label="A timeline at 90 Hz. The CPU works on the frame for the first 9 ms using a predicted head position. The GPU draws both eyes until about 20 ms, then a short correction re-aims the picture, and the display lights up for about 2 ms."><line class="s-strong" x1="110" y1="160" x2="700" y2="160"/><line class="s-line dash" x1="110" y1="30" x2="110" y2="164"/><text class="mid t-small t-muted" x="110" y="178">0 ms</text><line class="s-line dash" x1="301.453" y1="30" x2="301.453" y2="164"/><text class="mid t-small t-muted" x="301.453" y="178">11.1 ms</text><line class="s-line dash" x1="492.906" y1="30" x2="492.906" y2="164"/><text class="mid t-small t-muted" x="492.906" y="178">22.2 ms</text><line class="s-line dash" x1="684.358" y1="30" x2="684.358" y2="164"/><text class="mid t-small t-muted" x="684.358" y="178">33.3 ms</text><text class="end t-small t-strong" x="100" y="57">CPU</text><rect class="f-acc-soft s-acc" x="110" y="40" width="155.2" height="26" rx="3"/><text class="mid t-small" x="187.6" y="57">game, draw calls</text><circle class="f-pix" cx="110" cy="53" r="6"/><text class="end t-small t-strong" x="100" y="97">GPU</text><rect class="f-lit-soft s-lit" x="268.7" y="80" width="179.4" height="26" rx="3"/><text class="mid t-small" x="358.4" y="97">both eyes</text><rect class="f-geo s-geo" x="455" y="80" width="34.5" height="26" rx="3"/><text class="end t-small t-strong" x="100" y="137">display</text><rect class="f-ink" x="492.9" y="120" width="34.5" height="26" rx="3"/><path class="s-pix w15 dash" d="M110.0,42 C179.0,8 386.0,8 506.7,112"/><polygon class="f-pix" points="508.4,119 501.5,110 515.3,111"/><text class="t-small t-pix" x="265.2" y="20">head position predicted for here</text><text class="t-small t-geo t-strong" x="499.8" y="97">re-aim to the newest head position</text><text class="t-small t-muted" x="536" y="137">lit for about 2 ms</text></svg>
+                </div>
+                <figcaption><strong>Predict early, correct late.</strong> The short green step just before the display uses the newest head position, long after the game has finished with the frame.</figcaption>
+              </figure>
+              <p>Second, just before display, it shifts the finished picture to match the newest reading. This is <a class="term" data-term="vr-reprojection" href="glossary.html#vr-reprojection">reprojection</a>, or timewarp. It also saves you when the game is late: the headset takes the last finished picture and re-aims that.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 160" role="img" aria-label="A finished picture of a hill and a ball, the same picture slid sideways after the head turned, with a black strip at one edge, and a dashed circle where the ball should have moved to."><rect class="f-buf-lo" x="20" y="24" width="140" height="92" rx="3"/><g transform="translate(20 24)"><rect class="f-lit-soft" x="0" y="0" width="140" height="92"/><polygon class="f-geo" points="20,92 52,34 84,92"/><circle class="f-pix" cx="106" cy="62" r="11"/></g><rect class="s-strong w15" x="20" y="24" width="140" height="92" rx="3"/><line class="s-muted w15" x1="168" y1="70" x2="197" y2="70"/><polygon class="f-muted" points="204,70 197,73.5 197,66.5"/><rect class="f-buf-lo" x="214" y="24" width="140" height="92" rx="3"/><g transform="translate(192 24)"><rect class="f-lit-soft" x="22" y="0" width="118" height="92"/><polygon class="f-geo" points="20,92 52,34 84,92"/><circle class="f-pix" cx="106" cy="62" r="11"/></g><rect class="s-strong w15" x="214" y="24" width="140" height="92" rx="3"/><text class="mid t-strong t-small" x="90" y="136">last finished picture</text><text class="mid t-strong t-small" x="284" y="136">head turned: slide it</text><text class="mid t-small t-muted" x="284" y="153">the world stays put, an edge is black</text><line class="s-muted w15" x1="362" y1="70" x2="391" y2="70"/><polygon class="f-muted" points="398,70 391,73.5 391,66.5"/><rect class="f-buf-lo" x="408" y="24" width="140" height="92" rx="3"/><g transform="translate(386 24)"><rect class="f-lit-soft" x="22" y="0" width="118" height="92"/><polygon class="f-geo" points="20,92 52,34 84,92"/><circle class="f-pix" cx="106" cy="62" r="11"/></g><rect class="s-strong w15" x="408" y="24" width="140" height="92" rx="3"/><circle class="s-pix w2 dash" cx="527" cy="86" r="11"/><text class="mid t-strong t-small" x="478" y="136">what it cannot know</text><text class="mid t-small t-muted" x="478" y="153">where the moving ball went</text><text class="t-small" x="570" y="48">Cheap, and it runs even</text><text class="t-small" x="570" y="65">when the game is late.</text><text class="t-small t-strong" x="570" y="92">A safety net,</text><text class="t-small t-strong" x="570" y="109">not a frame rate.</text></svg>
+                </div>
+                <figcaption><strong>A corrected old picture beats a late new one.</strong> It fixes the turning of your head. It cannot know what moved in the scene.</figcaption>
+              </figure>
+            </div>
+
+            <div class="step">
+              <h3 class="step-title" id="half-rate"><span class="step-num">8</span> Rendering half the frames</h3>
+              <p>The next step is to do it on purpose. Meta's <dfn class="term" data-term="application-spacewarp">Application SpaceWarp</dfn> lets a game render at half the <a class="term" data-term="refresh-rate" href="glossary.html#refresh-rate">refresh rate</a>, 36 frames for a 72 Hz display. The game also hands over depth and <a class="term" data-term="motion-vectors" href="glossary.html#motion-vectors">motion vectors</a>, and the system builds each missing frame from them. In Meta's first tests that freed up to 70% more time for the game, after its own cost.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 160" role="img" aria-label="Seven frames in a row, alternating between rendered and made up. A ball moves steadily across them."><rect class="f-acc-soft s-acc w15" x="20" y="24" width="84" height="56" rx="4"/><circle class="f-pix" cx="36" cy="52" r="8"/><text class="mid t-small t-strong" x="62" y="100">rendered</text><line class="s-muted w15" x1="106" y1="52" x2="109" y2="52"/><polygon class="f-muted" points="116,52 109,55.5 109,48.5"/><rect class="f-surface s-acc dash" x="118" y="24" width="84" height="56" rx="4"/><circle class="f-pix-soft s-pix" cx="142" cy="52" r="8"/><text class="mid t-small t-muted" x="160" y="100">made up</text><line class="s-muted w15" x1="204" y1="52" x2="207" y2="52"/><polygon class="f-muted" points="214,52 207,55.5 207,48.5"/><rect class="f-acc-soft s-acc w15" x="216" y="24" width="84" height="56" rx="4"/><circle class="f-pix" cx="248" cy="52" r="8"/><text class="mid t-small t-strong" x="258" y="100">rendered</text><line class="s-muted w15" x1="302" y1="52" x2="305" y2="52"/><polygon class="f-muted" points="312,52 305,55.5 305,48.5"/><rect class="f-surface s-acc dash" x="314" y="24" width="84" height="56" rx="4"/><circle class="f-pix-soft s-pix" cx="354" cy="52" r="8"/><text class="mid t-small t-muted" x="356" y="100">made up</text><line class="s-muted w15" x1="400" y1="52" x2="403" y2="52"/><polygon class="f-muted" points="410,52 403,55.5 403,48.5"/><rect class="f-acc-soft s-acc w15" x="412" y="24" width="84" height="56" rx="4"/><circle class="f-pix" cx="460" cy="52" r="8"/><text class="mid t-small t-strong" x="454" y="100">rendered</text><line class="s-muted w15" x1="498" y1="52" x2="501" y2="52"/><polygon class="f-muted" points="508,52 501,55.5 501,48.5"/><rect class="f-surface s-acc dash" x="510" y="24" width="84" height="56" rx="4"/><circle class="f-pix-soft s-pix" cx="566" cy="52" r="8"/><text class="mid t-small t-muted" x="552" y="100">made up</text><line class="s-muted w15" x1="596" y1="52" x2="599" y2="52"/><polygon class="f-muted" points="606,52 599,55.5 599,48.5"/><rect class="f-acc-soft s-acc w15" x="608" y="24" width="84" height="56" rx="4"/><circle class="f-pix" cx="672" cy="52" r="8"/><text class="mid t-small t-strong" x="650" y="100">rendered</text><text class="t-small t-strong" x="20" y="134">36 rendered frames a second, 72 shown.</text><text class="t-small t-muted" x="20" y="151">Each made-up frame moves every pixel along its motion vector, one step ahead.</text></svg>
+                </div>
+                <figcaption><strong>Half the frames are made up.</strong> Unlike <a class="xref" data-ch="9.3" href="09-3-upscaling.html">9.3 Upscaling and frame generation</a> on a television, the made-up frame is ahead in time, because waiting for the next real one would add delay.</figcaption>
+              </figure>
+              <p>The usual weak spots apply. Transparent things have no motion vector of their own, thin objects tear, and fast hands leave a shimmer around them.</p>
+            </div>
+
+            <div class="step">
+              <h3 class="step-title" id="comfort"><span class="step-num">9</span> Distances and comfort</h3>
+              <p>A headset's lenses focus at one fixed distance, somewhere between 1.25 and 2.5 metres by Microsoft's account. Your eyes turn inwards to look at something near, but must keep focusing at that distance. The disagreement is the <dfn class="term" data-term="vergence-accommodation">vergence-accommodation conflict</dfn>, and it is tiring at close range. Microsoft's guideline for its headsets puts comfortable content between 1.25 and 5 metres, and advises against anything closer than 40 centimetres.</p>
+              <figure>
+                <div class="fig-frame">
+                  <svg class="dg is-mid" viewBox="0 0 720 182" role="img" aria-label="A scale from 0 to 6 metres in front of a person. Under 40 centimetres is marked never. 1.25 to 5 metres is comfortable. A menu stands at about 2 metres."><circle class="f-ink" cx="60" cy="88" r="9.9"/><path class="f-ink" d="M46.8,132 v-19.8 a13.2,12.1 0 0 1 26.4,0 v19.8 z"/><rect class="f-pix" x="70" y="134" width="36.8" height="18" rx="0"/><rect class="f-pix-soft s-pix" x="106.8" y="134" width="55.2" height="18" rx="0"/><rect class="f-lit-soft s-lit" x="162" y="134" width="23" height="18" rx="0"/><rect class="f-geo-soft s-geo" x="185" y="134" width="345" height="18" rx="0"/><rect class="f-lit-soft s-lit" x="530" y="134" width="165.6" height="18" rx="0"/><text class="mid t-small t-mono" x="70" y="170">0 m</text><text class="mid t-small t-mono" x="162" y="170">1 m</text><text class="mid t-small t-mono" x="254" y="170">2 m</text><text class="mid t-small t-mono" x="346" y="170">3 m</text><text class="mid t-small t-mono" x="438" y="170">4 m</text><text class="mid t-small t-mono" x="530" y="170">5 m</text><text class="mid t-small t-mono" x="622" y="170">6 m</text><rect class="f-acc" x="250" y="56" width="8" height="66" rx="1"/><text class="t-small t-acc t-strong" x="266" y="70">menus and text</text><text class="t-small t-muted" x="266" y="86">about 2 m, slightly below the eyes</text><text class="t-small t-pix t-strong" x="74.6" y="40">never closer than 40 cm</text><line class="s-pix dash" x1="88.4" y1="46" x2="88.4" y2="130"/><text class="mid t-small t-geo" x="364.4" y="116">comfortable for longer reading</text></svg>
+                </div>
+                <figcaption><strong>Put reading matter at about two metres.</strong> A HUD glued to the glass, as in <a class="xref" data-ch="9.7" href="09-7-interface-text-2d.html">9.7 Interface, text and 2D</a>, is the worst case: too close, and it never leaves.</figcaption>
+              </figure>
+              <p>Three habits prevent most sickness. Never move the camera without the player's own movement or consent. Offer snap turning and teleporting next to smooth movement. Never freeze the picture while loading: keep head tracking alive, even over an empty scene.</p>
+              <aside class="note" data-kind="example">
+                <p class="note-label">Mixed reality adds a layer</p>
+                <p>When cameras show the real room behind the scene, called passthrough, the system blends your picture over the camera image. The game must output where it is see-through, and real lighting now sits right next to yours, so flat or wrongly lit objects stand out.</p>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ============ 4. What it costs ============ -->
+          <section class="beat" id="cost" data-beat="cost">
+            <h2 class="beat-title"><span class="beat-num">4</span> What it costs</h2>
+            <p>The pixel counts below are exact for the resolutions given. A 4K television at 60 fps needs 498 million pixels a second.</p>
+            <div class="table-wrap">
+              <table class="is-wide">
+                <thead><tr><th scope="col">Setup</th><th scope="col" class="num">Pixels per second</th><th scope="col" class="num">Against 4K at 60</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">2015 PC headset, 1512 × 1680 per eye, 90 Hz</th><td class="num">457 million</td><td class="num">0.92×</td></tr>
+                  <tr><th scope="row">The same with a hidden area mesh</th><td class="num">378 million</td><td class="num">0.76×</td></tr>
+                  <tr><th scope="row">Standalone headset, 2064 × 2208 per eye, 90 Hz</th><td class="num">820 million</td><td class="num">1.65×</td></tr>
+                  <tr><th scope="row">A 4K panel per eye, 3840 × 3840, 90 Hz</th><td class="num">2,654 million</td><td class="num">5.3×</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>On a standalone headset the scene itself has a budget too. These are the ranges Meta recommends for its Quest 3 generation, for the whole frame.</p>
+            <div class="table-wrap">
+              <table class="is-wide">
+                <thead><tr><th scope="col">Type of game</th><th scope="col" class="num">Draw calls per frame</th><th scope="col" class="num">Triangles per frame</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Busy simulation: many players or characters</th><td class="num">200 to 300</td><td class="num">1.3 to 1.8 million</td></tr>
+                  <tr><th scope="row">Medium simulation: most games</th><td class="num">400 to 600</td><td class="num">1.3 to 1.8 million</td></tr>
+                  <tr><th scope="row">Light simulation: puzzles, escape rooms</th><td class="num">700 to 1,000</td><td class="num">1.3 to 1.8 million</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>What makes it grow</h3>
+            <ul class="grows">
+              <li><strong>Render scale</strong><span>Pixels grow with its square. Going from 1.0 to 1.4 is almost twice the work.</span></li>
+              <li><strong>Refresh rate</strong><span>90 to 120 Hz takes a quarter of the time per frame away.</span></li>
+              <li><strong>Full-screen passes</strong><span>Every one runs over both eyes. On a tile-based mobile GPU each also breaks the pass structure of <a class="xref" data-ch="10.2" href="10-2-mobile-frame.html">10.2 A mobile frame</a>.</span></li>
+              <li><strong>MSAA samples</strong><span>Cheap on <a class="term" data-term="tile-based-gpu" href="glossary.html#tile-based-gpu">tile-based GPUs</a>, dearer on PC. Epic measured about 25% more GPU <a class="term" data-term="frame-time" href="glossary.html#frame-time">frame time</a> than TAA in its own test.</span></li>
+            </ul>
+            <aside class="note" data-kind="lead">
+              <p class="note-label">In proportion</p>
+              <p>Fix the refresh rate first, then render scale, then content. If you have to give something up later, give up render scale at the edges, then effects, and the refresh rate never.</p>
+            </aside>
+          </section>
+
+          <!-- ============ 5. How it breaks ============ -->
+          <section class="beat" id="breaks" data-beat="breaks">
+            <h2 class="beat-title"><span class="beat-num">5</span> How it breaks</h2>
+            <p>Problems in a headset are felt before they are seen. Ask testers what felt wrong, then look for one of these.</p>
+            <div class="symptoms">
+              <article class="symptom" id="symptom-black-borders-creep-in-when-you-turn">
+                <div class="thumb">
+                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A view of a hill with a black strip down its left side."><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="4"/><rect class="f-lit-soft" x="44" y="0" width="196" height="130" rx="0"/><polygon class="f-geo" points="80,130 130,50 180,130"/><line class="s-pix w2" x1="196" y1="30" x2="167" y2="30"/><polygon class="f-pix" points="160,30 167,26.5 167,33.5"/></svg>
+                </div>
+                <h3>Black borders creep in when you turn</h3>
+                <dl>
+                  <div><dt>Cause</dt><dd>The game missed its frame, and the headset is re-aiming an old picture that has no pixels beyond its edge.</dd></div>
+                  <div><dt>Ask for</dt><dd>The frame rate at that place and the longest frames, not the average. Then the CPU and GPU times for them.</dd></div>
+                </dl>
+              </article>
+              <article class="symptom" id="symptom-moving-things-look-doubled">
+                <div class="thumb">
+                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A solid square followed by two fainter copies."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><g opacity="1"><rect class="f-pix" x="60" y="46" width="46" height="40" rx="6"/></g><g opacity="0.45"><rect class="f-pix" x="86" y="46" width="46" height="40" rx="6"/></g><g opacity="0.25"><rect class="f-pix" x="112" y="46" width="46" height="40" rx="6"/></g><line class="s-muted w15" x1="180" y1="110" x2="127" y2="110"/><polygon class="f-muted" points="120,110 127,106.5 127,113.5"/></svg>
+                </div>
+                <h3>Moving things look doubled</h3>
+                <dl>
+                  <div><dt>Cause</dt><dd>The game runs at half the refresh rate, so each picture is shown twice while your eyes track smoothly between them.</dd></div>
+                  <div><dt>Ask for</dt><dd>Full rate at that place, or proper motion vectors for frame synthesis, including on animated and hand-held objects.</dd></div>
+                </dl>
+              </article>
+              <article class="symptom" id="symptom-something-is-different-in-one-eye">
+                <div class="thumb">
+                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two views of the same hill. The left has a sun and a shadow and the right has neither."><rect class="f-lit-soft s-strong" x="12" y="18" width="102" height="94" rx="3"/><polygon class="f-geo" points="32,112 62,60 92,112"/><polygon class="f-shade" points="62,112 112,96 112,112"/><circle class="f-lit" cx="88" cy="40" r="9"/><rect class="f-lit-soft s-strong" x="126" y="18" width="102" height="94" rx="3"/><polygon class="f-geo" points="146,112 176,60 206,112"/><text class="t-small" x="63" y="126"></text></svg>
+                </div>
+                <h3>Something is different in one eye</h3>
+                <dl>
+                  <div><dt>Cause</dt><dd>A shader or effect that does not support single-pass stereo, or screen-space data taken from the other eye.</dd></div>
+                  <div><dt>Ask for</dt><dd>A list of custom shaders and post effects tested one eye at a time, and stereo support as a rule in shader review.</dd></div>
+                </dl>
+              </article>
+              <article class="symptom" id="symptom-blocky-swimming-edges-of-the-view">
+                <div class="thumb">
+                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="A sharp circle in the middle of large flickering blocks."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><rect class="f-geo" x="0" y="0" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="0" y="20" width="20" height="20" rx="0"/><rect class="f-geo" x="0" y="80" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="0" y="100" width="20" height="20" rx="0"/><rect class="f-geo" x="20" y="20" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="20" y="40" width="20" height="20" rx="0"/><rect class="f-geo" x="20" y="100" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="20" y="120" width="20" height="20" rx="0"/><rect class="f-geo" x="40" y="40" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="40" y="60" width="20" height="20" rx="0"/><rect class="f-geo" x="40" y="120" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="60" y="0" width="20" height="20" rx="0"/><rect class="f-geo" x="160" y="0" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="160" y="100" width="20" height="20" rx="0"/><rect class="f-geo" x="180" y="20" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="180" y="40" width="20" height="20" rx="0"/><rect class="f-geo" x="180" y="100" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="180" y="120" width="20" height="20" rx="0"/><rect class="f-geo" x="200" y="40" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="200" y="60" width="20" height="20" rx="0"/><rect class="f-geo" x="200" y="120" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="220" y="0" width="20" height="20" rx="0"/><rect class="f-geo" x="220" y="60" width="20" height="20" rx="0"/><rect class="f-geo-soft" x="220" y="80" width="20" height="20" rx="0"/><circle class="f-surface" cx="120" cy="65" r="46"/><text class="mid t-strong" x="120" y="71" style="font-size:18px">sharp</text></svg>
+                </div>
+                <h3>Blocky, swimming edges of the view</h3>
+                <dl>
+                  <div><dt>Cause</dt><dd>Fixed foveation set too strong, most visible on bright, detailed or text-covered surfaces near the edge.</dd></div>
+                  <div><dt>Ask for</dt><dd>A lower level, or dynamic foveation, and no small text or bright patterns where the coarse rings fall.</dd></div>
+                </dl>
+              </article>
+              <article class="symptom" id="symptom-thin-lines-and-distant-detail-sparkle">
+                <div class="thumb">
+                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Rows of broken bright dashes on a dark background."><rect class="f-buf-lo" x="0" y="0" width="240" height="130" rx="4"/><rect class="f-buf-hi" x="16" y="20" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="28" y="20" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="40" y="20" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="88" y="20" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="100" y="20" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="112" y="20" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="160" y="20" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="172" y="20" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="184" y="20" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="28" y="32" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="40" y="32" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="52" y="32" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="100" y="32" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="112" y="32" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="124" y="32" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="172" y="32" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="184" y="32" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="196" y="32" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="40" y="44" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="52" y="44" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="64" y="44" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="112" y="44" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="124" y="44" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="136" y="44" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="184" y="44" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="196" y="44" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="208" y="44" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="52" y="56" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="64" y="56" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="76" y="56" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="124" y="56" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="136" y="56" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="148" y="56" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="196" y="56" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="208" y="56" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="220" y="56" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="16" y="68" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="64" y="68" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="76" y="68" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="88" y="68" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="136" y="68" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="148" y="68" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="160" y="68" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="208" y="68" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="220" y="68" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="16" y="80" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="28" y="80" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="76" y="80" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="88" y="80" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="100" y="80" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="148" y="80" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="160" y="80" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="172" y="80" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="220" y="80" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="16" y="92" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="28" y="92" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="40" y="92" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="88" y="92" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="100" y="92" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="112" y="92" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="160" y="92" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="172" y="92" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="184" y="92" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="28" y="104" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="40" y="104" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="52" y="104" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="100" y="104" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="112" y="104" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="124" y="104" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="172" y="104" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="184" y="104" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="196" y="104" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="40" y="116" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="52" y="116" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="64" y="116" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="112" y="116" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="124" y="116" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="136" y="116" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="184" y="116" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="196" y="116" width="8" height="1.6" rx="0"/><rect class="f-buf-hi" x="208" y="116" width="8" height="1.6" rx="0"/></svg>
+                </div>
+                <h3>Thin lines and distant detail sparkle</h3>
+                <dl>
+                  <div><dt>Cause</dt><dd>Not enough anti-aliasing for a head that never stops moving, missing mipmaps, or shiny surfaces with sharp normal maps.</dd></div>
+                  <div><dt>Ask for</dt><dd>4× MSAA as the baseline, mipmaps everywhere, and thicker or simpler geometry for wires and railings.</dd></div>
+                </dl>
+              </article>
+              <article class="symptom" id="symptom-eye-strain-when-reading-menus">
+                <div class="thumb">
+                  <svg class="dg" viewBox="0 0 240 130" role="img" aria-label="Two eyes turned in towards text close by, while their focus sits further away."><rect class="f-sunken" x="0" y="0" width="240" height="130" rx="4"/><ellipse class="f-surface s-ink w15" cx="40" cy="44" rx="12" ry="9"/><circle class="f-ink" cx="46" cy="44" r="4"/><ellipse class="f-surface s-ink w15" cx="40" cy="86" rx="12" ry="9"/><circle class="f-ink" cx="46" cy="86" r="4"/><rect class="f-pix" x="92" y="34" width="8" height="62" rx="1"/><line class="s-pix w15" x1="50" y1="44" x2="92" y2="64"/><line class="s-pix w15" x1="50" y1="86" x2="92" y2="66"/><rect class="f-muted" x="196" y="24" width="6" height="82" rx="1"/><line class="s-line dash" x1="50" y1="44" x2="196" y2="64"/><line class="s-line dash" x1="50" y1="86" x2="196" y2="66"/><text class="mid t-small t-pix" x="96" y="114">text</text><text class="mid t-small t-muted" x="198" y="122">focus</text></svg>
+                </div>
+                <h3>Eye strain when reading menus</h3>
+                <dl>
+                  <div><dt>Cause</dt><dd>The interface sits too close, or its two copies are drawn at the wrong depth so it fights with the scene behind it.</dd></div>
+                  <div><dt>Ask for</dt><dd>Menus in the world at about 2 metres, larger text instead of closer text, and nothing locked to the head.</dd></div>
+                </dl>
+              </article>
+            </div>
+            <p>Always confirm in the headset. A desktop preview shows one eye, without the lens, without the correction and without your balance organ.</p>
+          </section>
+
+          <!-- ============ 6. In the engines ============ -->
+          <section class="beat" id="engines" data-beat="engines">
+            <h2 class="beat-title"><span class="beat-num">6</span> In the engines</h2>
+            <p>All three engines talk to headsets through OpenXR, the common standard. The settings below are what to check first in a new VR project.</p>
+            <div class="table-wrap">
+              <table class="engines is-wide">
+                <thead><tr><td></td><th scope="col">Unreal Engine 5</th><th scope="col">Unity 6</th><th scope="col">Godot 4</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Draw once for both eyes</th><td>Project Settings, Rendering, VR: <strong>Instanced Stereo</strong> on PC and <strong>Mobile Multi-View</strong> on standalone headsets.</td><td>XR Plug-in Management, per plug-in: render mode <strong>Single Pass Instanced</strong> (multiview on Quest).</td><td>Automatic. Needs multiview, with a fallback for web browsers that lack it since 4.8.</td></tr>
+                  <tr><th scope="row">Renderer</th><td><strong>Forward Shading</strong> in the desktop renderer, or the mobile renderer.</td><td><strong>URP</strong> with Forward or Forward+.</td><td>The <strong>Mobile</strong> renderer is recommended for PC and standalone. Forward+ runs but is not well optimised for XR yet.</td></tr>
+                  <tr><th scope="row">Edges</th><td>Anti-Aliasing Method <strong>MSAA</strong>, with <code>r.MSAACount</code>.</td><td>MSAA in the URP asset.</td><td>MSAA 3D in Project Settings.</td></tr>
+                  <tr><th scope="row">Foveation</th><td><code>xr.OpenXRFBFoveationLevel</code> and <code>xr.OpenXRFBFoveationDynamic</code>, changeable at run time since 5.9. On PC, <code>vr.VRS.HMDFixedFoveationLevel</code>.</td><td><code>XRDisplaySubsystem.foveatedRenderingLevel</code> from 0 to 1, off by default; <code>foveatedRenderingFlags</code> allows eye tracking.</td><td>Project Settings, XR, OpenXR: <strong>Foveation Level</strong> and <strong>Foveation Dynamic</strong>, plus <strong>VRS Mode</strong> set to XR on the viewport. 4.8 adds foveated inset rendering.</td></tr>
+                  <tr><th scope="row">Render scale</th><td>Screen percentage for the headset, set per platform.</td><td><code>XRDisplaySubsystem.scaleOfAllRenderTargets</code></td><td><code>render_target_size_multiplier</code> on the OpenXR interface.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="stamp" id="engine-stamp">Names checked against the documentation for Unreal Engine 5.9, Unity 6.6 and Godot 4.8 in December 2026. Engines rename settings between versions; if one is missing, search for it in your version's documentation.</p>
+            <aside class="note" data-kind="warning">
+              <p class="note-label">Not every combination works</p>
+              <p>Epic's page lists limits for desktop foveation: DirectX 12 with a certain hardware tier or Vulkan, no DLSS, no eye tracking. Unity's shaders need extra handling on headsets that use non-uniform rasterisation, visionOS for one. Read the support page for your exact headset before promising a saving.</p>
+            </aside>
+          </section>
+
+          <!-- ============ 7. Say it to your AI ============ -->
+          <section class="beat" id="ai" data-beat="ai">
+            <h2 class="beat-title"><span class="beat-num">7</span> Say it to your AI</h2>
+            <p>General rendering advice is often wrong for headsets. An AI trained mostly on flat games will suggest TAA, screen-space reflections and a deferred renderer. State the platform's rules first.</p>
+            <div class="prompt" id="brief-1">
+              <div class="prompt-head"><span class="label">Brief</span><span class="use-when">Use when planning the renderer for a VR game</span></div>
+              <pre class="prompt-body">Target: Meta Quest 3, standalone, 90 Hz. Engine: Unity 6.6, URP. Two people on rendering.
+Game: seated puzzle rooms, up to 3 m of reach, mostly static, a few glowing props.
+Propose a rendering setup. Constraints:
+- 11.1 ms per frame with 2 ms of headroom. Never rely on SpaceWarp to hit it.
+- Forward, 4x MSAA, no TAA, no screen-space reflections, no depth of field.
+- At most 700 draw calls and 1.5 million triangles per frame.
+- Menus in world space at 2 m. Nothing locked to the head.
+For each setting name the exact option, what it costs and how to check it on the device.
+List what we must bake, what may be dynamic, and the three effects most likely to break the budget.</pre>
+              <ul class="prompt-why">
+                <li>The refresh rate and headroom come first, so everything else has to fit.</li>
+                <li>It rules out the effects an AI would otherwise suggest.</li>
+                <li>It asks for a check on the device, because the editor lies about all of this.</li>
+              </ul>
+            </div>
+            <div class="prompt" id="brief-2">
+              <div class="prompt-head"><span class="label">Bug report</span><span class="use-when">Use when an effect looks wrong in one eye</span></div>
+              <pre class="prompt-body">Unreal Engine 5.9, mobile renderer, multi-view on, Quest 3. Our water shader reflects the sky correctly in the left eye. In the right eye the reflection is offset and swims when the head tilts. With multi-view off both eyes are correct.
+Find the cause. Check every place the shader or its inputs use a view matrix, camera position, screen position or scene texture, and tell me which one is still using the first eye's value.
+Give me the corrected node or code, and a test scene that would show the same mistake in our other materials.</pre>
+              <ul class="prompt-why">
+                <li>Right with multi-view off, wrong with it on: that isolates the class of bug.</li>
+                <li>It lists the four usual suspects.</li>
+                <li>It asks for a test that protects the rest of the game.</li>
+              </ul>
+            </div>
+            <h3>Questions to ask in review</h3>
+            <ol class="review-list">
+              <li>What is the 99th percentile frame time on the device, in the heaviest room?<span class="why">Averages hide the frames that make people ill.</span></li>
+              <li>Which custom shaders have been checked in each eye?<span class="why">Single-pass stereo fails silently in one of them.</span></li>
+              <li>What happens on screen while the game is loading or hitching?<span class="why">Head tracking has to continue through both.</span></li>
+              <li>Does anything move the camera other than the player?<span class="why">That includes shake, recoil, cutscenes and lifts.</span></li>
+              <li>Was the saving from foveation measured, or assumed?<span class="why">It is zero when pixels were not the limit.</span></li>
+            </ol>
+          </section>
+
+          <!-- ============ 8. Check yourself ============ -->
+          <section class="beat" id="check" data-beat="check">
+            <h2 class="beat-title"><span class="beat-num">8</span> Check yourself</h2>
+            <ol class="quiz">
+              <li>
+                <p class="q">Your game runs at 72 fps on a 72 Hz headset on average, and testers feel sick. Name two things to check.</p>
+                <details><summary>Show answer</summary><p>The slowest frames, because an average hides drops that trigger reprojection. And camera motion the player did not cause, such as shake, smooth turning or a cutscene.</p></details>
+              </li>
+              <li>
+                <p class="q">Turning on strong foveation changes your GPU time from 12.8 to 12.6 ms. What does that tell you?</p>
+                <details><summary>Show answer</summary><p>Pixel shading was not the limit. Look at triangle counts, draw calls, full-screen passes and bandwidth instead, and turn foveation down again.</p></details>
+              </li>
+              <li>
+                <p class="q">Why do most VR games use forward rendering, when most large flat games use deferred?</p>
+                <details><summary>Show answer</summary><p>MSAA. It gives sharp edges without the blur that TAA shows when the head is always moving slightly, and it is only practical with forward rendering.</p></details>
+              </li>
+            </ol>
+            <h3>Terms introduced</h3>
+            <ul class="chips">
+              <li><a class="chip" href="glossary.html#stereo-rendering">stereo rendering</a></li>
+              <li><a class="chip" href="glossary.html#ipd">interpupillary distance</a></li>
+              <li><a class="chip" href="glossary.html#multiview">multiview</a></li>
+              <li><a class="chip" href="glossary.html#hidden-area-mesh">hidden area mesh</a></li>
+              <li><a class="chip" href="glossary.html#foveated-rendering">foveated rendering</a></li>
+              <li><a class="chip" href="glossary.html#motion-to-photon">motion-to-photon latency</a></li>
+              <li><a class="chip" href="glossary.html#application-spacewarp">Application SpaceWarp</a></li>
+              <li><a class="chip" href="glossary.html#vergence-accommodation">vergence-accommodation conflict</a></li>
+            </ul>
+            <div class="next-card">
+              <span class="label">Next in the book</span>
+              <p><a class="xref" data-ch="11.1" href="11-1-frame-budgets.html">11.1 Frame budgets</a> turns deadlines like these into budgets, for a headset, a console or a PC, and shows how to divide them between systems.</p>
+            </div>
+          </section>
+
+          <section class="sources" id="sources" aria-labelledby="sources-title">
+            <h2 id="sources-title" class="beat-title">Sources and further reading</h2>
+            <ul>
+              <li><a href="https://media.steampowered.com/apps/valve/2015/Alex_Vlachos_Advanced_VR_Rendering_GDC2015.pdf">Advanced VR Rendering</a>, Alex Vlachos, Valve, GDC 2015, and <a href="https://media.steampowered.com/apps/valve/2016/Alex_Vlachos_Advanced_VR_Rendering_Performance_GDC2016.pdf">Advanced VR Rendering Performance</a>, GDC 2016. Still the clearest explanation of the whole frame.</li>
+              <li><a href="https://developers.meta.com/horizon/documentation/unity/unity-perf/">Testing and performance analysis</a>, Meta. The draw call and triangle ranges quoted above.</li>
+              <li><a href="https://developers.meta.com/horizon/resources/vrc-quest-performance-1/">Frame rate requirements</a> and <a href="https://developers.meta.com/horizon/blog/introducing-application-spacewarp/">Introducing Application SpaceWarp</a>, Meta.</li>
+              <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/xr-performance-features-in-unreal-engine">XR Performance Features</a> and <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/forward-shading-renderer-in-unreal-engine">Forward Shading Renderer</a>, Unreal Engine documentation.</li>
+              <li><a href="https://docs.unity3d.com/6000.6/Documentation/Manual/xr-foveated-rendering-introduction.html">Introduction to foveated rendering</a> and <a href="https://docs.unity3d.com/6000.6/Documentation/Manual/SinglePassStereoRendering.html">Stereo rendering</a>, Unity documentation.</li>
+              <li><a href="https://docs.godotengine.org/en/latest/tutorials/xr/setting_up_xr.html">Setting up XR</a> and <a href="https://docs.godotengine.org/en/latest/tutorials/xr/openxr_settings.html">OpenXR settings</a>, Godot documentation.</li>
+              <li><a href="https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort">Comfort</a>, Microsoft, and <a href="https://developers.meta.com/horizon/design/comfort/">Comfort</a>, Meta. Distances, motion and text.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Pupillary_distance">Pupillary distance</a> and <a href="https://en.wikipedia.org/wiki/Meta_Quest_3">Meta Quest 3</a>, Wikipedia. The 2012 survey figures for eye distance, and panel sizes.</li>
+            </ul>
+          </section>
+
+        </article>
+        <nav class="pager" id="pager" aria-label="Chapter navigation"><a href="10-3-modern-feature-stack.html" rel="prev"><span class="dir">Previous</span><span class="title">10.3 A modern feature stack</span></a><a href="11-1-frame-budgets.html" rel="next" class="is-next"><span class="dir">Next</span><span class="title">11.1 Frame budgets</span></a></nav>
+      </div>
+    </main>
+    <aside class="rail" id="rail" aria-label="On this page"></aside>
+  </div>
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="assets/js/log.js"></script>
+  <script src="assets/js/data/nav.js"></script>
+  <script src="assets/js/data/glossary.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/demos/kit.js"></script>
+  <script src="assets/demos/vr-pixels.js"></script>
+</body>
+</html>

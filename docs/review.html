@@ -43,7 +43,7 @@
         <section class="hero" aria-labelledby="review-title">
           <p class="eyebrow">Reference</p>
           <h1 id="review-title">Review</h1>
-          <p class="lead">All 198 questions from the chapters. Answer in your head, check, and say how it went. The ones you miss come back tomorrow; the ones you know come back later and later. Progress is kept in this browser only.</p>
+          <p class="lead">All 201 questions from the chapters. Answer in your head, check, and say how it went. The ones you miss come back tomorrow; the ones you know come back later and later. Progress is kept in this browser only.</p>
         </section>
         <section class="section needs-js" id="quiz-session" aria-label="Review session"></section>
         <div id="quiz-all">
@@ -1028,6 +1028,23 @@
               <li data-q="10.3-3">
                 <p class="q">The team wants MegaLights for a night market and also plans a phone version of the game. What do you ask?</p>
                 <details><summary>Show answer</summary><p>MegaLights needs hardware ray tracing and Epic lists mobile as unsupported, so the phone version needs a fallback: MegaLights off, with r.MegaLights.Allowed 0 in its device profile, and the market lit with a small number of classic lights and baked or cheap shadows. Ask to see the market in that fallback early, and who owns lighting it twice.</p></details>
+              </li>
+            </ol>
+            </section>
+            <section data-ch="10.4" aria-labelledby="q-10-4">
+            <h3 id="q-10-4"><a href="10-4-vr-frame.html">10.4 A VR frame</a></h3>
+            <ol class="quiz">
+              <li data-q="10.4-1">
+                <p class="q">Your game runs at 72 fps on a 72 Hz headset on average, and testers feel sick. Name two things to check.</p>
+                <details><summary>Show answer</summary><p>The slowest frames, because an average hides drops that trigger reprojection. And camera motion the player did not cause, such as shake, smooth turning or a cutscene.</p></details>
+              </li>
+              <li data-q="10.4-2">
+                <p class="q">Turning on strong foveation changes your GPU time from 12.8 to 12.6 ms. What does that tell you?</p>
+                <details><summary>Show answer</summary><p>Pixel shading was not the limit. Look at triangle counts, draw calls, full-screen passes and bandwidth instead, and turn foveation down again.</p></details>
+              </li>
+              <li data-q="10.4-3">
+                <p class="q">Why do most VR games use forward rendering, when most large flat games use deferred?</p>
+                <details><summary>Show answer</summary><p>MSAA. It gives sharp edges without the blur that TAA shows when the head is always moving slightly, and it is only practical with forward rendering.</p></details>
               </li>
             </ol>
             </section>
